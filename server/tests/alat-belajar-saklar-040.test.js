@@ -304,12 +304,16 @@ describe('Membuka langsung rute Alat belajar -> pengalihan ramah ke /arah-saya; 
     }
   });
 
-  test('AppShellV2 sungguh mengalihkan rute tertutup ke /arah-saya tanpa melepas Slot (bukan layar kosong atau galat)', () => {
+  test('AppShellV2 sungguh mengalihkan rute tertutup ke /arah-saya tanpa me-mount {children} v1 di latar belakang', () => {
+    // Diperbarui LANJUT_049: mengganti mount tersembunyi {children} menjadi pengalihan bersih sebelum children v1 di-mount
+    // agar tidak memicu request API latar belakang pada rute tertutup (/arsip, /latihan, dll.).
     const shell = baca('components/screens/v2/AppShellV2.tsx');
     assert.match(shell, /alatBelajar:\s*alatBelajarAktif\(EXTRA\)/);
     assert.match(shell, /const ruteTertutup = ruteAlatBelajarTertutup\(pathname, SAKLAR\.alatBelajar\);/);
-    assert.match(shell, /if \(ruteTertutup\) \{\s*router\.replace\('\/arah-saya' as any\);\s*\}/);
-    assert.match(shell, /\{ruteTertutup \? \([\s\S]*<View style=\{s\.tersembunyi\}>\{children\}<\/View>/);
+    assert.match(shell, /const tujuanLama = tujuanPengalihanV1DiV2\(pathname\);/);
+    assert.match(shell, /const tujuanAlih = tujuanLama \?\? \(ruteTertutup \? '\/arah-saya' : null\);/);
+    assert.match(shell, /if \(tujuanAlih\) \{\s*router\.replace\(tujuanAlih as any\);\s*\}/);
+    assert.match(shell, /\{tujuanAlih \? \([\s\S]*<View style=\{s\.akar\} \/>/);
   });
 });
 

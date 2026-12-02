@@ -15,8 +15,8 @@ import { judulEksplorasi } from './eksplorasiKampus';
 import { navigasiV2Aktif } from './fiturApp';
 import type { Kelas } from './jenjang';
 
-export type IdTabV2 = 'arah_saya' | 'jelajah' | 'jejak_waktu' | 'profil_saya';
-export type NamaIkonTabV2 = 'arah' | 'jelajah' | 'waktu' | 'profil';
+export type IdTabV2 = 'arah_saya' | 'jelajah' | 'langkah_saya' | 'jejak_waktu' | 'jalur_saya';
+export type NamaIkonTabV2 = 'arah' | 'jelajah' | 'langkah' | 'waktu' | 'jalur';
 export type KunciSaklarV2 = 'discover' | 'jalurTujuan' | 'portofolio' | 'kelolaDataAkun' | 'alatBelajar';
 
 export type SaklarNavigasiV2 = {
@@ -26,6 +26,20 @@ export type SaklarNavigasiV2 = {
   kelolaDataAkun?: boolean;
   alatBelajar?: boolean;
 };
+
+/** TEKS DRAF — label navigasi v2 tambahan (LANJUT_049, tercatat di docs/draf-teks-navigasi-v2.md). */
+export const TEKS_NAVIGASI_V2 = {
+  lewatiKeKonten: 'Lewati ke konten utama',
+  navigasiBawah: 'Navigasi utama',
+  tombolAkunLabel: 'Akun & Privasi',
+  tombolAkunSingkat: 'Akun',
+  kembali: 'Kembali',
+} as const;
+
+/** Menormalisasi pathname Web/Native agar tanpa query string maupun garis miring akhir. */
+export function normalisasiPathnameV2(pathname: string): string {
+  return pathname.split('?')[0].replace(/\/+$/, '') || '/';
+}
 
 export type DefinisiTabV2 = {
   id: IdTabV2;
@@ -53,23 +67,17 @@ export type TabV2Aktif = {
 };
 
 /**
- * Satu-satunya sumber susunan tab bawah v2 (nilai awal LANJUT_031).
- * Rekam Jejak sengaja bukan tab: berada di balik saklar mati (EXPO_PUBLIC_PORTOFOLIO)
- * sehingga dihadirkan sebagai kartu utama di Arah Saya.
+ * Satu-satunya sumber susunan tab bawah v2 (diperbarui LANJUT_049):
+ * Empat pilar perjalanan siswa di navigasi utama (`Arah Saya`, `Langkah Saya`, `Jejak Waktu`, `Jalur Saya`)
+ * selaras dengan Sidebar Utama Desktop/Tablet, sementara `Akun & Privasi` (`/akun`) berdiri sebagai
+ * utilitas sekunder di area pendukung (tombol header Mobile `Akun` dan bagian bawah pemisah Sidebar).
  */
 export const KONFIGURASI_TAB_V2: readonly DefinisiTabV2[] = [
   { id: 'arah_saya', href: '/arah-saya', label: 'Arah Saya', ikon: 'arah', wajib: true },
   { id: 'jelajah', href: '/discover', label: 'Jelajah', ikon: 'jelajah', saklar: 'discover' },
+  { id: 'langkah_saya', href: '/langkah-saya', label: 'Langkah Saya', ikon: 'langkah', wajib: true },
   { id: 'jejak_waktu', href: '/jejak-waktu', label: 'Jejak Waktu', ikon: 'waktu', wajib: true },
-  {
-    id: 'profil_saya',
-    href: '/discover-profil',
-    saklarHref: 'discover',
-    hrefCadangan: '/akun',
-    label: 'Profil Saya',
-    ikon: 'profil',
-    wajib: true,
-  },
+  { id: 'jalur_saya', href: '/jalur-tujuan', label: 'Jalur Saya', ikon: 'jalur', saklar: 'jalurTujuan' },
 ];
 
 /** Jumlah tab wajib minimal yang selalu tampil pada kombinasi saklar apa pun. */
@@ -124,9 +132,8 @@ export type PintuTabV2 = {
   label: string;
 };
 
-/** Pintu tambahan yang disediakan shell v2 pada layar tab tanpa mengubah layar v1. */
+/** Pintu tambahan yang disediakan shell v2 pada layar sekunder tanpa mengubah layar v1. */
 export const PINTU_TAB_V2: readonly PintuTabV2[] = [
-  { diRute: '/jejak-waktu', keHref: '/langkah-saya', label: 'Langkah Saya' },
   { diRute: '/discover-profil', keHref: '/akun', label: 'Akun & Privasi' },
 ];
 
@@ -166,29 +173,58 @@ export const JUDUL_ANAK_V2: Readonly<Record<string, string>> = {
   '/cerita-alumni': 'Cerita Alumni',
 };
 
+const RUTE_AREA_AKUN_SET = new Set(['/akun', '/hapus-akun', '/terima-kebijakan', '/kebijakan-privasi']);
+const RUTE_SEKUNDER_NON_TAB = new Set([
+  '/akun',
+  '/hapus-akun',
+  '/terima-kebijakan',
+  '/kebijakan-privasi',
+  '/discover-profil',
+  '/portofolio',
+  '/portofolio-tulis',
+  '/portofolio-butir',
+]);
+
+/** True bila `pathname` termasuk utilitas Akun & Privasi (menyalakan tombol Akun di header Mobile). */
+export function adalahAreaAkunV2(pathname: string): boolean {
+  return RUTE_AREA_AKUN_SET.has(normalisasiPathnameV2(pathname));
+}
+
 /** Tab induk untuk setiap rute dalam sesi. */
 const TAB_INDUK_V2: Readonly<Record<string, IdTabV2>> = {
   '/arah-saya': 'arah_saya',
   '/discover': 'jelajah',
   '/discover-refleksi': 'jelajah',
+  '/langkah-saya': 'langkah_saya',
+  '/daftar-periksa': 'langkah_saya',
   '/jejak-waktu': 'jejak_waktu',
-  '/langkah-saya': 'jejak_waktu',
   '/linimasa': 'jejak_waktu',
-  '/discover-profil': 'profil_saya',
-  '/akun': 'profil_saya',
-  '/hapus-akun': 'profil_saya',
-  '/terima-kebijakan': 'profil_saya',
+  '/jalur-tujuan': 'jalur_saya',
+  '/jalur-tujuan-tulis': 'jalur_saya',
+};
+
+const INDUK_RUTE_SEKUNDER: Readonly<Record<string, string>> = {
+  '/hapus-akun': '/akun',
+  '/terima-kebijakan': '/akun',
+  '/jalur-tujuan-tulis': '/jalur-tujuan',
+  '/portofolio-tulis': '/portofolio',
+  '/portofolio-butir': '/portofolio',
+  '/discover-refleksi': '/discover',
+  '/discover-profil': '/discover',
 };
 
 export function adalahRuteTab(pathname: string, tabs: readonly TabV2Aktif[]): boolean {
-  return tabs.some((t) => t.href === pathname);
+  const bersih = normalisasiPathnameV2(pathname);
+  return tabs.some((t) => t.href === bersih);
 }
 
-/** Menentukan tab yang aktif untuk `pathname`. */
+/** Menentukan tab bawah yang aktif untuk `pathname` (`null` bila berada di layar utilitas/akun). */
 export function tabAktifV2(pathname: string, tabs: readonly TabV2Aktif[]): IdTabV2 | null {
-  const langsung = tabs.find((t) => t.href === pathname);
+  const bersih = normalisasiPathnameV2(pathname);
+  const langsung = tabs.find((t) => t.href === bersih);
   if (langsung) return langsung.id;
-  const induk = TAB_INDUK_V2[pathname] ?? 'arah_saya';
+  if (RUTE_SEKUNDER_NON_TAB.has(bersih)) return null;
+  const induk = TAB_INDUK_V2[bersih] ?? 'arah_saya';
   return tabs.some((t) => t.id === induk) ? induk : (tabs[0]?.id ?? null);
 }
 
@@ -198,9 +234,10 @@ export function judulHalamanAnakV2(
   kelas: Kelas | null | undefined,
   tabs: readonly TabV2Aktif[]
 ): string | null {
-  if (adalahRuteTab(pathname, tabs)) return null;
-  if (pathname === '/eksplorasi-tujuan') return judulEksplorasi(kelas);
-  return JUDUL_ANAK_V2[pathname] ?? null;
+  const bersih = normalisasiPathnameV2(pathname);
+  if (adalahRuteTab(bersih, tabs)) return null;
+  if (bersih === '/eksplorasi-tujuan') return judulEksplorasi(kelas);
+  return JUDUL_ANAK_V2[bersih] ?? null;
 }
 
 export type AksiKembaliV2 =
@@ -212,7 +249,7 @@ export type AksiKembaliV2 =
  * Perilaku tombol kembali (Android & bilah atas) agar wajar dan bebas perulangan antar-tab:
  * - Di tab pertama (`tabs[0]`): keluar aplikasi seperti biasa (`keluar`).
  * - Di tab lain: pindah sekali ke tab pertama (`ganti` ke `tabs[0].href`), bukan bolak-balik tab.
- * - Di layar anak: kembali ke layar asal bila riwayat ada, atau ke tab induknya.
+ * - Di layar anak/sekunder: kembali ke layar asal bila riwayat ada, atau ke induk eksplisitnya.
  */
 export function tujuanKembaliV2(p: {
   pathname: string;
@@ -220,13 +257,16 @@ export function tujuanKembaliV2(p: {
   tabs: readonly TabV2Aktif[];
   dariBilahAtas?: boolean;
 }): AksiKembaliV2 {
+  const bersih = normalisasiPathnameV2(p.pathname);
   const pertama = p.tabs[0]?.href ?? '/arah-saya';
-  if (!p.dariBilahAtas && adalahRuteTab(p.pathname, p.tabs)) {
-    if (p.pathname === pertama) return { aksi: 'keluar' };
+  if (!p.dariBilahAtas && adalahRuteTab(bersih, p.tabs)) {
+    if (bersih === pertama) return { aksi: 'keluar' };
     return { aksi: 'ganti', href: pertama };
   }
   if (p.canGoBack) return { aksi: 'kembali' };
-  const indukId = tabAktifV2(p.pathname, p.tabs);
+  const indukEksplisit = INDUK_RUTE_SEKUNDER[bersih];
+  if (indukEksplisit) return { aksi: 'ganti', href: indukEksplisit };
+  const indukId = tabAktifV2(bersih, p.tabs);
   const indukHref = p.tabs.find((t) => t.id === indukId)?.href ?? pertama;
   return { aksi: 'ganti', href: indukHref };
 }
@@ -348,22 +388,23 @@ export const RUTE_V1_DI_SHELL_V2: readonly string[] = [
  * Rute v2 (dan `/terima-kebijakan` yang memakai `TerimaKebijakanV2`) mengembalikan `false`.
  */
 export function butuhWadahTerangV1(pathname: string, saklar: SaklarNavigasiV2): boolean {
+  const bersih = normalisasiPathnameV2(pathname);
   if (
-    pathname === '/arah-saya' ||
-    pathname === '/jejak-waktu' ||
-    pathname === '/langkah-saya' ||
-    pathname === '/terima-kebijakan'
+    bersih === '/arah-saya' ||
+    bersih === '/jejak-waktu' ||
+    bersih === '/langkah-saya' ||
+    bersih === '/terima-kebijakan'
   ) {
     return false;
   }
-  if (pathname === '/jalur-tujuan' || pathname === '/jalur-tujuan-tulis') return !saklar.jalurTujuan;
-  if (pathname === '/discover' || pathname === '/discover-refleksi' || pathname === '/discover-profil') {
+  if (bersih === '/jalur-tujuan' || bersih === '/jalur-tujuan-tulis') return !saklar.jalurTujuan;
+  if (bersih === '/discover' || bersih === '/discover-refleksi' || bersih === '/discover-profil') {
     return !saklar.discover;
   }
-  if (pathname === '/portofolio' || pathname === '/portofolio-tulis' || pathname === '/portofolio-butir') {
+  if (bersih === '/portofolio' || bersih === '/portofolio-tulis' || bersih === '/portofolio-butir') {
     return !saklar.portofolio;
   }
-  if (pathname === '/akun' || pathname === '/hapus-akun') return !saklar.kelolaDataAkun;
+  if (bersih === '/akun' || bersih === '/hapus-akun') return !saklar.kelolaDataAkun;
   return true;
 }
 
@@ -387,11 +428,50 @@ export const RUTE_V1_DIGANTIKAN_V2: Readonly<
   },
 };
 
+export const PENGALIHAN_V1_DI_V2: Readonly<Record<string, '/arah-saya' | '/langkah-saya'>> = {
+  '/linimasa': '/arah-saya',
+  '/daftar-periksa': '/langkah-saya',
+};
+
+/** Mengembalikan rute pengganti v2 saat user membuka URL v1 lama `/linimasa` atau `/daftar-periksa` di dalam `AppShellV2`. */
+export function tujuanPengalihanV1DiV2(pathname: string): '/arah-saya' | '/langkah-saya' | null {
+  return PENGALIHAN_V1_DI_V2[normalisasiPathnameV2(pathname)] ?? null;
+}
+
 /**
  * Menghitung himpunan seluruh rute dalam sesi yang dapat dijangkau di navigasi v2
- * untuk kombinasi saklar tertentu (tab + pintu Arah Saya + Alat belajar + pintu tab + rute anak).
+ * untuk kombinasi saklar tertentu (tab + utilitas Akun + pintu Arah Saya + Alat belajar + pintu tab + rute anak).
  */
-export function ruteTerjangkauV2(saklar: SaklarNavigasiV2, pintuArahSaya: readonly { href: string }[]): Set<string> {
+/** Judul halaman Web (`document.title` & pengumuman rute pembaca layar) untuk rute v2. */
+export function judulHalamanWebV2(pathname: string, namaAnak?: string | null): string {
+  const bersih = normalisasiPathnameV2(pathname);
+  const petaJudul: Record<string, string> = {
+    '/arah-saya': 'Arah Saya',
+    '/langkah-saya': 'Langkah Saya',
+    '/jejak-waktu': 'Jejak Waktu',
+    '/jalur-tujuan': 'Jalur Saya',
+    '/jalur-tujuan-tulis': 'Tulis tujuan',
+    '/akun': 'Akun & Privasi',
+    '/hapus-akun': 'Hapus Akun',
+    '/terima-kebijakan': 'Kebijakan Privasi',
+    '/kebijakan-privasi': 'Kebijakan Privasi',
+    '/masuk': 'Masuk',
+    '/daftar': 'Daftar',
+    '/discover': 'Jelajah',
+    '/discover-refleksi': 'Refleksi',
+    '/discover-profil': 'Profil Saya',
+    '/portofolio': 'Rekam Jejak',
+    '/portofolio-tulis': 'Tulis bukti',
+    '/portofolio-butir': 'Detail bukti',
+  };
+  const dasar = petaJudul[bersih] ?? (namaAnak?.trim() || null);
+  return dasar ? `${dasar} — LANJUT` : 'LANJUT';
+}
+
+export function ruteTerjangkauV2(
+  saklar: SaklarNavigasiV2,
+  pintuArahSaya: readonly { href: string }[] = []
+): Set<string> {
   const terlihat = new Set<string>();
   const antre: string[] = [];
   const tambah = (href: string) => {
@@ -402,8 +482,10 @@ export function ruteTerjangkauV2(saklar: SaklarNavigasiV2, pintuArahSaya: readon
   };
 
   for (const t of daftarTabV2(saklar)) tambah(t.href);
+  // Akun & Privasi selalu 1 ketuk dari Sidebar Pendukung dan tombol Akun di AppBar Mobile.
+  tambah('/akun');
   if (terlihat.has('/arah-saya')) {
-    for (const p of pintuArahSaya) tambah(p.href);
+    for (const p of pintuArahSaya ?? []) tambah(p.href);
     if (saklar.alatBelajar) {
       for (const a of ALAT_BELAJAR_V2) tambah(a.href);
     }

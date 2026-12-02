@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { garis, radius, ruang, ukuran } from '../../theme/v2';
@@ -9,9 +9,9 @@ import { Sentuh } from './Sentuh';
 import { Teks } from './Teks';
 
 /**
- * Kotak centang tunggal v2 (LANJUT_030, dua mode + Phosphor LANJUT_031b), mis. "Tetap masuk di
- * HP ini" dan "Saya sudah membaca kebijakan privasi". Tercentang ditandai bentuk (tanda centang),
- * bukan hanya warna, dan dibacakan lewat peran "checkbox" dan aria-checked.
+ * Kotak centang tunggal v2 (LANJUT_030, disempurnakan LANJUT_051), mis. "Tetap masuk di perangkat ini"
+ * dan persetujuan kebijakan. Tercentang ditandai bentuk & warna, keterangan dan galat ditautkan via
+ * aria-describedby agar dibacakan penuh oleh screen reader Web maupun native.
  */
 export function Centang({
   label,
@@ -29,39 +29,51 @@ export function Centang({
   galat?: string;
 }) {
   const { warna } = useTemaV2();
+  const idDasar = useId();
+  const idKet = `${idDasar}-ket`;
+  const idGalat = `${idDasar}-galat`;
+  const dijelaskanOleh = [keterangan ? idKet : null, galat ? idGalat : null].filter(Boolean).join(' ') || undefined;
+
   return (
     <View style={s.wadah}>
       <Sentuh
         peran="checkbox"
         label={label}
         petunjuk={keterangan}
+        dijelaskanOleh={dijelaskanOleh}
+        tidakSah={!!galat}
         dicentang={dicentang}
         nonaktif={nonaktif}
         onPress={() => onUbah(!dicentang)}
-        gaya={({ ditekan }) => [s.baris, ditekan && { backgroundColor: warna.permukaanLembut }]}
+        gaya={({ ditekan, hover }) => [s.baris, (ditekan || hover) && { backgroundColor: warna.permukaanLembut }]}
       >
         <View
           style={StyleSheet.flatten([
             s.kotak,
-            { borderColor: warna.garisKontrol },
+            { borderColor: nonaktif ? warna.nonaktifTeks : warna.garisKontrol },
             dicentang && !nonaktif && { backgroundColor: warna.aksen, borderColor: warna.aksen },
+            dicentang && nonaktif && { backgroundColor: warna.nonaktifLatar, borderColor: warna.nonaktifTeks },
             !!galat && !dicentang && { borderColor: warna.galat },
           ])}
         >
-          {dicentang ? <Ikon nama="centang" ukuran={ukuran.ikon} warna={nonaktif ? warna.nonaktifTeks : warna.teksPadaAksen} /> : null}
+          {dicentang ? <Ikon nama="centang" ukuran={ukuran.ikonCentang} warna={nonaktif ? warna.nonaktifTeks : warna.teksPadaAksen} /> : null}
         </View>
         <View style={s.isi}>
           <Teks varian="badan" warna={nonaktif ? 'nonaktifTeks' : 'teks'}>
             {label}
           </Teks>
           {keterangan ? (
-            <Teks varian="keterangan" warna={nonaktif ? 'nonaktifTeks' : 'teksSekunder'}>
+            <Teks varian="keterangan" nativeID={idKet} warna={nonaktif ? 'nonaktifTeks' : 'teksSekunder'}>
               {keterangan}
             </Teks>
           ) : null}
         </View>
       </Sentuh>
-      {galat ? <PesanStatus jenis="galat">{galat}</PesanStatus> : null}
+      {galat ? (
+        <PesanStatus jenis="galat" nativeID={idGalat}>
+          {galat}
+        </PesanStatus>
+      ) : null}
     </View>
   );
 }

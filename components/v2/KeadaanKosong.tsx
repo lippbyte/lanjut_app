@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { radius, ruang, ukuran } from '../../theme/v2';
 import { useTemaV2 } from '../../theme/v2/konteks';
@@ -8,8 +8,7 @@ import { Teks } from './Teks';
 import { Tombol } from './Tombol';
 
 /**
- * Keadaan kosong v2 (LANJUT_029, dua mode + Phosphor LANJUT_031b): ikon dalam lingkaran brand,
- * judul, satu kalimat, dan paling banyak satu aksi. Ikon hiasan disembunyikan dari pembaca layar.
+ * Keadaan kosong v2 (LANJUT_029, dua mode + Phosphor LANJUT_031b).
  */
 export function KeadaanKosong({
   judul,
@@ -26,7 +25,8 @@ export function KeadaanKosong({
   return (
     <View style={StyleSheet.flatten([s.wadah, { backgroundColor: warna.halaman }])}>
       <View
-        style={StyleSheet.flatten([s.lingkaran, { backgroundColor: warna.brand }])}
+        style={StyleSheet.flatten([s.lingkaran, { backgroundColor: warna.latarMaskot }])}
+        aria-hidden={Platform.OS === 'web' ? true : undefined}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >

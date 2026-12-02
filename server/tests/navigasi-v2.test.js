@@ -147,38 +147,45 @@ describe('Saklar mati: navigasi v1 tidak berubah', () => {
 
 // ---------------------------------------------------------------------------------------------
 describe('Konfigurasi tab dari satu berkas', () => {
-  test('4 tab pada saklar penuh, 3 tab saat Jelajah mati, tidak pernah kurang dari wajib dan tanpa celah', () => {
+  test('4 pilar utama saat saklar rilis menyala (5 bila Jelajah menyala), paritas dengan sidebar, tanpa celah', () => {
+    // Diperbarui LANJUT_049: tab bawah menjadi 4 pilar utama (Arah Saya, Langkah Saya, Jejak Waktu, Jalur Saya)
+    // sementara Akun & Privasi berdiri sebagai layar pendukung 1 ketukan di AppBar Mobile & Sidebar Desktop.
     const penuh = navV2.daftarTabV2({ discover: true, jalurTujuan: true, portofolio: true });
     assert.deepEqual(
       penuh.map((t) => ({ id: t.id, label: t.label, href: t.href })),
       [
         { id: 'arah_saya', label: 'Arah Saya', href: '/arah-saya' },
         { id: 'jelajah', label: 'Jelajah', href: '/discover' },
+        { id: 'langkah_saya', label: 'Langkah Saya', href: '/langkah-saya' },
         { id: 'jejak_waktu', label: 'Jejak Waktu', href: '/jejak-waktu' },
-        { id: 'profil_saya', label: 'Profil Saya', href: '/discover-profil' },
+        { id: 'jalur_saya', label: 'Jalur Saya', href: '/jalur-tujuan' },
       ]
     );
-    const tanpaJelajah = navV2.daftarTabV2({ discover: false, jalurTujuan: true, portofolio: true });
+    const rilisAwal = navV2.daftarTabV2({ discover: false, jalurTujuan: true, portofolio: false });
     assert.deepEqual(
-      tanpaJelajah.map((t) => ({ id: t.id, label: t.label, href: t.href })),
+      rilisAwal.map((t) => ({ id: t.id, label: t.label, href: t.href })),
       [
         { id: 'arah_saya', label: 'Arah Saya', href: '/arah-saya' },
+        { id: 'langkah_saya', label: 'Langkah Saya', href: '/langkah-saya' },
         { id: 'jejak_waktu', label: 'Jejak Waktu', href: '/jejak-waktu' },
-        { id: 'profil_saya', label: 'Profil Saya', href: '/akun' },
+        { id: 'jalur_saya', label: 'Jalur Saya', href: '/jalur-tujuan' },
       ]
     );
 
     for (const s of KOMBINASI_SAKLAR) {
       const tabs = navV2.daftarTabV2(s);
       assert.ok(tabs.length >= navV2.JUMLAH_TAB_WAJIB, JSON.stringify(s));
-      assert.equal(tabs.length, s.discover ? 4 : 3, JSON.stringify(s));
+      const diharapkan = navV2.JUMLAH_TAB_WAJIB + (s.discover ? 1 : 0) + (s.jalurTujuan ? 1 : 0);
+      assert.equal(tabs.length, diharapkan, JSON.stringify(s));
       // Tidak ada celah/entri kosong atau rute Discover saat Discover mati.
       for (const t of tabs) {
         assert.ok(t && t.id && t.href.startsWith('/') && t.label.trim().length > 0 && t.ikon);
         if (!s.discover) assert.ok(!t.href.startsWith('/discover'), t.href);
+        if (!s.jalurTujuan) assert.ok(!t.href.startsWith('/jalur-tujuan'), t.href);
       }
-      // Rekam Jejak bukan tab.
+      // Rekam Jejak bukan tab, dan Akun & Privasi ada di ruteTerjangkauV2 + AppBar/Sidebar.
       assert.ok(!tabs.some((t) => t.href === '/portofolio'));
+      assert.ok(!tabs.some((t) => t.href === '/akun'));
     }
   });
 
@@ -512,16 +519,18 @@ describe('Teks, aksesibilitas, reduce motion, dan tombol kembali', () => {
     assert.ok(galatKata <= arahSaya.BATAS_KATA_ARAH_SAYA, `galat: ${galatKata} kata`);
   });
 
-  test('Bilah tab: ikon + label, target 44 pt, peran tab + selected, status aktif bukan hanya warna', () => {
+  test('Bilah tab: ikon + label, target 44 pt, landmark nav + peran link + aria-current, status aktif bukan hanya warna', () => {
+    // Diperbarui LANJUT_049: ganti peran="tab" terpilih tanpa tablist menjadi landmark <Nav> + peran="link" saatIni={sedang}.
     const tb = baca('components/screens/v2/TabBarV2.tsx');
-    assert.match(tb, /<Sentuh[\s\S]*peran="tab"[\s\S]*label=\{t\.label\}[\s\S]*terpilih=\{sedang\}/);
+    assert.match(tb, /<Nav[\s\S]*accessibilityLabel=\{TEKS_NAVIGASI_V2\.navigasiBawah\}/);
+    assert.match(tb, /<Sentuh[\s\S]*peran="link"[\s\S]*label=\{t\.label\}[\s\S]*saatIni=\{sedang\}/);
     assert.match(tb, /<IkonTab nama=\{t\.ikon\} terisi=\{sedang\} warnaIkon=\{warnaIkon\} \/>/);
     assert.match(tb, /<Teks[\s\S]*?>\s*\{t\.label\}\s*<\/Teks>/, 'tab harus menampilkan label teks, bukan hanya ikon');
     assert.match(tb, /fontFamily: keluargaHuruf\.badanTebal/);
     assert.match(tb, /pilAktif/);
     assert.doesNotMatch(tb, /\b(Pressable|TouchableOpacity|TouchableHighlight)\b/);
-    // Hanya satu <Sentuh peran="tab"> (di dalam tabs.map), bukan tab tambahan di luar konfigurasi.
-    assert.equal((tb.match(/peran="tab"/g) || []).length, 1);
+    assert.doesNotMatch(tb, /peran="tab"/);
+    assert.equal((tb.match(/peran="link"/g) || []).length, 1);
   });
 
   test('Semua kontrol berlabel, target sentuh 44 pt, dan reduce motion diikuti', () => {
@@ -547,13 +556,14 @@ describe('Teks, aksesibilitas, reduce motion, dan tombol kembali', () => {
     // Tab pertama → keluar aplikasi seperti biasa
     assert.deepEqual(navV2.tujuanKembaliV2({ pathname: '/arah-saya', canGoBack: true, tabs }), { aksi: 'keluar' });
     // Tab lain → kembali sekali ke tab pertama (tanpa bolak-balik antar-tab)
-    for (const href of ['/discover', '/jejak-waktu', '/discover-profil']) {
+    for (const href of ['/discover', '/langkah-saya', '/jejak-waktu', '/jalur-tujuan']) {
       assert.deepEqual(navV2.tujuanKembaliV2({ pathname: href, canGoBack: true, tabs }), { aksi: 'ganti', href: '/arah-saya' }, href);
     }
     // Layar anak dengan riwayat → kembali ke asalnya
     assert.deepEqual(navV2.tujuanKembaliV2({ pathname: '/arsip', canGoBack: true, tabs }), { aksi: 'kembali' });
-    // Layar anak tanpa riwayat → kembali ke tab induknya
-    assert.deepEqual(navV2.tujuanKembaliV2({ pathname: '/akun', canGoBack: false, tabs }), { aksi: 'ganti', href: '/discover-profil' });
+    // Layar sekunder tanpa riwayat → kembali ke induknya (/akun -> /arah-saya, /hapus-akun -> /akun, /discover-refleksi -> /discover)
+    assert.deepEqual(navV2.tujuanKembaliV2({ pathname: '/akun', canGoBack: false, tabs }), { aksi: 'ganti', href: '/arah-saya' });
+    assert.deepEqual(navV2.tujuanKembaliV2({ pathname: '/hapus-akun', canGoBack: false, tabs }), { aksi: 'ganti', href: '/akun' });
     assert.deepEqual(navV2.tujuanKembaliV2({ pathname: '/discover-refleksi', canGoBack: false, tabs }), { aksi: 'ganti', href: '/discover' });
 
     // AppShellV2 memakai router.replace saat berpindah tab dan memasang BackHandler di Android.

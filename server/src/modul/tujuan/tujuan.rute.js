@@ -7,7 +7,8 @@
 //   GET    /perjalanan          babak jalur dan versi tujuan, menurut waktu
 //   GET    /:id/riwayat         semua versi satu tujuan, lama ke baru
 //   POST   /:id/versi           perbarui tujuan: versi baru, versi lama tetap ada
-//   PATCH  /:id/status          tandai tercapai atau ditinggalkan
+//   PATCH  /:id/status          tandai tercapai, ditinggalkan, atau aktif lagi
+//   PATCH  /:id/prioritas       tandai atau lepas prioritas tujuan aktif
 //   PATCH  /bukti/:butirId      tautkan butir bukti ke jalur dan/atau tujuan
 //
 // Tidak ada rute hapus dan tidak ada rute yang menimpa isi tujuan.
@@ -17,7 +18,7 @@ const wajibLogin = require('../../middleware/wajibLogin');
 const { validasiBody } = require('../../middleware/validasi');
 const { GalatApi, sukses } = require('../../util/respons');
 const { POLA_UUID } = require('../butir-bukti/butir-bukti.skema');
-const { buatTujuanSkema, versiTujuanSkema, akhiriTujuanSkema, kaitanBuktiSkema } = require('./tujuan.skema');
+const { buatTujuanSkema, versiTujuanSkema, akhiriTujuanSkema, prioritasTujuanSkema, kaitanBuktiSkema } = require('./tujuan.skema');
 const { pastikanBoleh } = require('../jalur-minat/jalur-minat.layanan');
 const layanan = require('./tujuan.layanan');
 
@@ -52,6 +53,7 @@ router.get('/perjalanan', tangani(async (req, res) => sukses(res, await layanan.
 router.get('/:id/riwayat', tangani(async (req, res) => sukses(res, await layanan.riwayat(req.pengguna.id, req.params.id))));
 router.post('/:id/versi', validasiBody(versiTujuanSkema), tangani(async (req, res) => sukses(res, await layanan.perbarui(req.pengguna.id, req.params.id, req.body), undefined, 201)));
 router.patch('/:id/status', validasiBody(akhiriTujuanSkema), tangani(async (req, res) => sukses(res, await layanan.akhiri(req.pengguna.id, req.params.id, req.body))));
+router.patch('/:id/prioritas', validasiBody(prioritasTujuanSkema), tangani(async (req, res) => sukses(res, await layanan.aturPrioritas(req.pengguna.id, req.params.id, req.body))));
 router.patch('/bukti/:butirId', validasiBody(kaitanBuktiSkema), tangani(async (req, res) => sukses(res, await layanan.tautkanBukti(req.pengguna.id, req.params.butirId, req.body))));
 
 module.exports = router;

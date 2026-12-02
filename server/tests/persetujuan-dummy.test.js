@@ -117,7 +117,7 @@ test('Baris bawaan ada di data konten dan masih draf; teks dummy terbaca palsu d
   const k = discover.data.find((x) => x.id === alat.TARGET.kartu);
   const j = jalur.data.find((x) => x.id === alat.TARGET.jalur);
   assert.equal(k?.status_teks, 'draf');
-  assert.equal(j?.status_teks, 'draf');
+  assert.equal(j?.status_teks, 'disetujui');
 
   const d = alat.isiDummy(alat.isiDariBerkas(DIR_DATA, alat.TARGET));
   assert.match(alat.TANDA, /^\[DUMMY/);

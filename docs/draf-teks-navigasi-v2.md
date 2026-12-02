@@ -10,14 +10,17 @@ Nama rute, kunci API, tabel, dan saklar tidak berubah.
 
 | Teks | Letak | Sumber |
 |---|---|---|
-| Arah Saya | Tab 1 (wajib) | DRAF |
-| Jelajah | Tab 2 (`EXPO_PUBLIC_DISCOVER=1`) dan pintu besar Arah Saya | DRAF |
-| Jejak Waktu | Tab 3 (wajib, membuka `/linimasa`) | DRAF |
-| Profil Saya | Tab 4 (wajib, membuka `/discover-profil` atau `/akun`) | DRAF |
-| Jalur Saya | Pintu besar Arah Saya dan judul bilah atas `/jalur-tujuan` | DRAF |
-| Langkah Saya | Pintu besar Arah Saya, pintu di Jejak Waktu, dan judul bilah atas `/daftar-periksa` | DRAF |
+| Arah Saya | Tab 1 (wajib, `/arah-saya`) | DRAF |
+| Jelajah | Tab 2 (`EXPO_PUBLIC_DISCOVER=1`, `/discover`) dan pintu besar Arah Saya | DRAF |
+| Langkah Saya | Tab wajib (`/langkah-saya`), pintu besar Arah Saya, dan judul bilah atas | DRAF |
+| Jejak Waktu | Tab wajib (`/jejak-waktu`) dan judul bilah atas | DRAF |
+| Jalur Saya | Tab utama saat `EXPO_PUBLIC_JALUR_TUJUAN=1` (`/jalur-tujuan`), pintu besar Arah Saya, dan judul bilah atas | DRAF |
 | Rekam Jejak | Pintu besar utama Arah Saya dan judul bilah atas `/portofolio` | DRAF |
-| Akun & Privasi | Pintu di tab Profil Saya dan judul bilah atas `/akun` | DRAF |
+| Akun | Tombol pendukung di kanan AppBar Mobile (`aria-label`: `Akun & Privasi`) membuka `/akun` | DRAF |
+| Akun & Privasi | Item pendukung di Sidebar Desktop (`SidebarV2`), label tombol Akun Mobile, dan judul bilah atas `/akun` | DRAF |
+| Profil Saya | Rute eksplorasi `/discover-profil` (saat `EXPO_PUBLIC_DISCOVER=1`) | DRAF |
+| Navigasi utama | Label aksesibilitas `<nav>` pada `TabBarV2` dan `SidebarV2` | DRAF |
+| Lewati ke konten utama | Skip link Web untuk lompat langsung ke `<main id="konten-utama">` | DRAF |
 | Kembali | Label aksesibilitas tombol kembali bilah atas | DRAF |
 | Tutup | Tombol tutup jendela pilih arah | DRAF |
 
@@ -31,10 +34,12 @@ Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaa
 | Sapaan (dengan nama) | Halo, | DRAF |
 | Arahku — judul | Arahku | DRAF |
 | Arahku — belum memilih | Pilih arahmu | DRAF |
-| Arahku — belum tahu | Belum menentukan arah. | DRAF |
+| Arahku — belum tahu | Belum memilih jalur. Eksplorasi dulu. | DRAF |
 | Arahku — tautan ubah | Ubah | DRAF |
 | Arahku — jalur draf/nonaktif | Jalur belum tersedia | DRAF |
 | Langkah berikutnya — judul | Langkah berikutnya | DRAF |
+| Langkah berikutnya — tambah langkah | Tambah langkah | DRAF |
+| Langkah berikutnya — eksplorasi awal | Kenali 3 jalur setelah lulus | DRAF |
 | Langkah berikutnya — kosong judul | Belum ada langkah | DRAF |
 | Langkah berikutnya — kosong teks | Mulai pelan saja. | DRAF |
 | Langkah berikutnya — tombol kosong (Discover menyala) | Jelajah | DRAF |

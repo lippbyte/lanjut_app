@@ -9,10 +9,11 @@
  * - Butir pribadi tetap memakai `/butir-pribadi` (centang/batal-centang PUT/DELETE `/selesai`, hapus DELETE).
  * - Siswa SMP (kelas 7–9) tetap dapat menambah, mengubah, dan menghapus `event_sekolah` saat saklar server aktif.
  */
-import type { Prodi, SimpanButirPribadi } from '../api/types';
+import type { ButirPribadi, JalurMinat, Prodi, SimpanButirPribadi, Tujuan } from '../api/types';
 import { hitungKata } from './arahSaya';
 import type { Progres, StatusProgres } from './daftarPeriksa';
 import { untukPersiapanEvent } from './eventSekolah';
+import { labelJalur } from './jalurSayaV2';
 import { untukKelas12, type Kelas } from './jenjang';
 
 /** Batas maksimal kata teks tetap di layar Langkah Saya (di luar data milik siswa/konten). */
@@ -29,6 +30,10 @@ export const TEKS_LANGKAH_SAYA = {
   saringKelasLabel: 'Kelas',
   saringJalurLabel: 'Jalur',
   awalanKelas: 'Kelas',
+  filterSemua: 'Semua',
+  ptnBagianJudul: 'Persiapan seleksi PTN (opsional)',
+  ptnLihatOpsi: 'Tampilkan daftar PTN',
+  ptnSembunyikanOpsi: 'Tutup daftar PTN',
   pilihJalurJudul: 'Pilih jalur seleksimu dulu',
   pilihJalurTeks: 'Supaya daftar langkah sesuai kebutuhanmu.',
 
@@ -40,6 +45,25 @@ export const TEKS_LANGKAH_SAYA = {
   kalimatSemuaSelesai: 'Semua langkah di daftar ini sudah siap. Istirahat sejenak juga boleh.',
   lencanaSelesai: 'Selesai',
 
+  tambahLangkah: 'Tambah langkah',
+  tabSaran: 'Saran jalur',
+  tabKustom: 'Tulis sendiri',
+  tambahModalJudul: 'Tambah Langkah',
+  tambahJudulLabel: 'Langkah yang ingin dilakukan',
+  tambahJudulPetunjuk: 'Mis. Latihan menyusun profil diri 1 halaman',
+  tambahCatatanLabel: 'Catatan (opsional)',
+  tambahJalurLabel: 'Jalur (opsional)',
+  tambahTujuanLabel: 'Tujuan terkait (opsional)',
+  tanpaTujuan: 'Belum terkait tujuan',
+  tanpaJalur: 'Belum terkait jalur',
+  simpanLangkahBaru: 'Simpan langkah',
+  langkahSudahAdaDiDaftar: 'Sudah ada',
+  galatJudulLangkahKosong: 'Tulis langkahnya dulu.',
+  galatLangkahDuplikat: 'Langkah yang sama sudah ada.',
+
+  tunda: 'Tunda',
+  aktifkanLagi: 'Aktifkan lagi',
+  bagianDitunda: 'Ditunda',
   hapus: 'Hapus',
   awalanHapusButir: 'Hapus langkah:',
   konfirmasiHapusButir: 'Hapus langkah pribadi ini?',
@@ -52,9 +76,10 @@ export const TEKS_LANGKAH_SAYA = {
   pintuEksplorasi: 'Eksplorasi Kampus',
 
   kosongJudul: 'Belum ada langkah tersimpan',
-  kosongTeks: 'Simpan langkah saat kamu siap.',
+  kosongTeks: 'Simpan langkah atau atur tujuanmu saat kamu siap.',
   kosongTombolMapel: 'Pilih Mapel',
   kosongTombolTambahJadwal: 'Tambah jadwal',
+  kosongTombolTujuan: 'Atur tujuan',
 
   jadwalSmpJudul: 'Jadwal sekolah',
   tambahJadwal: 'Tambah jadwal',
@@ -84,6 +109,17 @@ export const TEKS_LANGKAH_SAYA = {
   galatJudul: 'Belum bisa memuat langkah',
   galatPesan: 'Periksa sambunganmu, lalu coba lagi.',
   cobaLagi: 'Coba lagi',
+  filterKosongJudul: 'Belum ada langkah di filter ini',
+  filterKosongTeks: 'Tambahkan langkah atau lihat semua langkah.',
+  filterResetSemua: 'Tampilkan semua',
+  statusDitambah: 'Langkah ditambahkan.',
+  statusDiperbarui: 'Status langkah diperbarui.',
+  statusDitunda: 'Langkah ditunda.',
+  statusDiaktifkan: 'Langkah diaktifkan kembali.',
+  statusDihapus: 'Langkah dihapus.',
+  statusFilterSemua: 'Menampilkan semua langkah.',
+  statusFilterKonteks: 'Filter langkah diperbarui.',
+  tutup: 'Tutup',
 } as const;
 
 /** Ringkasan angka progres tertulis: mis. `"3 dari 8 selesai"`. */
@@ -205,12 +241,75 @@ export function kelompokkanProdiPerRumpun<T extends Pick<Prodi, 'id' | 'nama' | 
   return [...peta.entries()].map(([rumpun, anggota]) => ({ rumpun, anggota }));
 }
 
-/** Memetakan galat simpan butir pribadi (jaringan atau batas laju 429) ke kalimat ramah. */
+/** Memetakan galat simpan butir pribadi (duplikasi, batas laju 429, atau jaringan) ke kalimat ramah. */
 export function pesanGalatRisetProdi(galat?: { status?: number; kode?: string } | null): string {
-  if (galat?.status === 429 || galat?.kode === 'TERLALU_BANYAK_PERMINTAAN') {
+  if (galat?.status === 429 || galat?.kode === 'TERLALU_BANYAK_PERMINTAAN' || galat?.kode === 'TERLALU_SERING') {
     return TEKS_LANGKAH_SAYA.risetGalatBatasLaju;
   }
+  if (galat?.kode === 'LANGKAH_SUDAH_ADA') {
+    return TEKS_LANGKAH_SAYA.galatLangkahDuplikat;
+  }
   return TEKS_LANGKAH_SAYA.risetGalatSimpan;
+}
+
+export type FilterKonteksLangkah =
+  | { jenis: 'semua' }
+  | { jenis: 'jalur'; id: string }
+  | { jenis: 'tujuan'; id: string };
+
+export type TampilanBagianPtn = 'tidak' | 'terbuka' | 'lipatan_opsional';
+
+/**
+ * Menentukan cara menampilkan bagian persiapan seleksi PTN (SNBP/SNBT/TKA):
+ * - `'tidak'`: untuk SMP kelas 7–9.
+ * - `'terbuka'`: untuk kelas 10–12 yang mengaktifkan jalur Melanjutkan Pendidikan, mengisi prodi impian,
+ *   atau sudah punya langkah/kemajuan PTN sebelumnya (atau ketika konteks jalur belum dimuat).
+ * - `'lipatan_opsional'`: untuk siswa Bekerja/Wirausaha/Belum tahu agar PTN tetap ada secara setara
+ *   sebagai lipatan opsional dan tidak pernah memaksa mereka memilih jalur seleksi PTN dulu.
+ */
+export function tampilanBagianSeleksiPtnV2(p: {
+  kelas: Kelas | null | undefined;
+  jalurAktifIds?: readonly string[] | null;
+  prodiImpian?: string | null;
+  sudahAdaProgresPtn?: boolean;
+}): TampilanBagianPtn {
+  if (untukPersiapanEvent(p.kelas) || !p.kelas) return 'tidak';
+  const diketahui = p.jalurAktifIds !== undefined && p.jalurAktifIds !== null;
+  if (!diketahui) return untukKelas12(p.kelas) ? 'terbuka' : 'lipatan_opsional';
+  const setJalur = new Set(p.jalurAktifIds);
+  if (setJalur.has('melanjutkan') || Boolean(p.prodiImpian) || Boolean(p.sudahAdaProgresPtn)) {
+    return untukKelas12(p.kelas) ? 'terbuka' : 'lipatan_opsional';
+  }
+  return 'lipatan_opsional';
+}
+
+/** Menyaring butir pribadi menurut filter jalur atau tujuan aktif. */
+export function saringButirPribadiKonteksV2(
+  butir: readonly ButirPribadi[],
+  filter: FilterKonteksLangkah,
+  daftarTujuan?: readonly Pick<Tujuan, 'id' | 'jalur_minat_id'>[]
+): ButirPribadi[] {
+  if (filter.jenis === 'semua') return [...butir];
+  if (filter.jenis === 'tujuan') {
+    return butir.filter((b) => b.tujuan_id === filter.id);
+  }
+  const tujuanDiJalur = new Set((daftarTujuan ?? []).filter((t) => t.jalur_minat_id === filter.id).map((t) => t.id));
+  return butir.filter((b) => b.jalur_minat_id === filter.id || (b.tujuan_id ? tujuanDiJalur.has(b.tujuan_id) : false));
+}
+
+/** Menyusun keterangan singkat jalur/tujuan dan catatan untuk satu item Langkah Pribadi. */
+export function ringkasanMetaLangkahPribadiV2(
+  b: ButirPribadi,
+  daftarTujuan?: readonly Pick<Tujuan, 'id' | 'judul'>[] | null,
+  daftarJalur?: readonly JalurMinat[] | null
+): { labelJalur: string | null; labelTujuan: string | null; catatan: string | null } {
+  const tujuan = b.tujuan_id ? (daftarTujuan ?? []).find((t) => t.id === b.tujuan_id) : null;
+  const namaJalur = b.jalur_minat_id || b.jalur_belum_tersedia ? labelJalur(b, daftarJalur) : null;
+  return {
+    labelJalur: namaJalur,
+    labelTujuan: tujuan ? tujuan.judul : null,
+    catatan: b.catatan?.trim() || null,
+  };
 }
 
 /** Daftar teks tetap di layar Langkah Saya untuk verifikasi batas maksimal 40 kata. */
@@ -225,7 +324,9 @@ export function teksTetapLangkahSaya(p: {
     | 'riset_kosong'
     | 'riset_cari_kosong'
     | 'riset_galat'
-    | 'riset_konfirmasi';
+    | 'riset_konfirmasi'
+    | 'tambah_saran'
+    | 'tambah_kustom';
   statusProgres?: StatusProgres;
   adaCatatanSnpmb?: boolean;
   bisaEventSmp?: boolean;
@@ -233,6 +334,29 @@ export function teksTetapLangkahSaya(p: {
   alatBelajar?: boolean;
   adaGalatBatasLaju?: boolean;
 }): string[] {
+  if (p.keadaan === 'tambah_saran') {
+    return [
+      TEKS_LANGKAH_SAYA.tambahModalJudul,
+      TEKS_LANGKAH_SAYA.batal,
+      TEKS_LANGKAH_SAYA.tabSaran,
+      TEKS_LANGKAH_SAYA.tabKustom,
+      TEKS_LANGKAH_SAYA.tambahLangkah,
+      TEKS_LANGKAH_SAYA.langkahSudahAdaDiDaftar,
+    ];
+  }
+  if (p.keadaan === 'tambah_kustom') {
+    return [
+      TEKS_LANGKAH_SAYA.tambahModalJudul,
+      TEKS_LANGKAH_SAYA.batal,
+      TEKS_LANGKAH_SAYA.tabSaran,
+      TEKS_LANGKAH_SAYA.tabKustom,
+      TEKS_LANGKAH_SAYA.tambahJudulLabel,
+      TEKS_LANGKAH_SAYA.tambahJalurLabel,
+      TEKS_LANGKAH_SAYA.tambahTujuanLabel,
+      TEKS_LANGKAH_SAYA.tambahCatatanLabel,
+      TEKS_LANGKAH_SAYA.simpanLangkahBaru,
+    ];
+  }
   if (p.keadaan === 'riset_pilih') {
     return [
       TEKS_LANGKAH_SAYA.risetJudulPilih,
@@ -281,7 +405,7 @@ export function teksTetapLangkahSaya(p: {
     ];
   }
 
-  const daftar: string[] = [TEKS_LANGKAH_SAYA.ringkasan];
+  const daftar: string[] = [TEKS_LANGKAH_SAYA.judul, TEKS_LANGKAH_SAYA.ringkasan];
   if (p.keadaan === 'galat') {
     daftar.push(TEKS_LANGKAH_SAYA.galatJudul, TEKS_LANGKAH_SAYA.galatPesan, TEKS_LANGKAH_SAYA.cobaLagi);
     return daftar;
@@ -293,9 +417,10 @@ export function teksTetapLangkahSaya(p: {
       alatBelajar: p.alatBelajar,
     });
     const aksiRiset = aksiTambahRisetProdi(p.kelas);
-    daftar.push(TEKS_LANGKAH_SAYA.kosongJudul, TEKS_LANGKAH_SAYA.kosongTeks);
+    daftar.push(TEKS_LANGKAH_SAYA.kosongJudul, TEKS_LANGKAH_SAYA.kosongTeks, TEKS_LANGKAH_SAYA.tambahLangkah);
     if (aksi) daftar.push(aksi.label);
     else if (aksiRiset) daftar.push(aksiRiset.label);
+    else daftar.push(TEKS_LANGKAH_SAYA.kosongTombolTujuan);
     return daftar;
   }
   if (p.keadaan === 'kelas12_pilih_jalur') {
@@ -303,7 +428,8 @@ export function teksTetapLangkahSaya(p: {
       TEKS_LANGKAH_SAYA.saringKelasLabel,
       TEKS_LANGKAH_SAYA.saringJalurLabel,
       TEKS_LANGKAH_SAYA.pilihJalurJudul,
-      TEKS_LANGKAH_SAYA.pilihJalurTeks
+      TEKS_LANGKAH_SAYA.pilihJalurTeks,
+      TEKS_LANGKAH_SAYA.tambahLangkah
     );
     if (bolehTambahRisetProdi(p.kelas)) daftar.push(TEKS_LANGKAH_SAYA.tambahRisetProdi);
     return daftar;
@@ -312,6 +438,7 @@ export function teksTetapLangkahSaya(p: {
     daftar.push(TEKS_LANGKAH_SAYA.saringKelasLabel, TEKS_LANGKAH_SAYA.saringJalurLabel);
   }
   daftar.push(
+    TEKS_LANGKAH_SAYA.tambahLangkah,
     TEKS_LANGKAH_SAYA.progresDari,
     TEKS_LANGKAH_SAYA.progresSelesai,
     kalimatProgresLangkah(p.statusProgres ?? 'berjalan')

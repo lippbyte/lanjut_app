@@ -21,7 +21,7 @@
 | Pilihan mode tampilan | `Ikuti sistem` / `Terang` / `Gelap` | Memakai `TEKS_MODE_TAMPILAN.opsi` |
 | Penanda tertulis mode aktif | `Aktif` | Tampil bersama ikon centang agar status aktif bukan warna saja |
 | Judul kartu 3 (unduh data) | `Datamu` | Hanya saat `EXPO_PUBLIC_KELOLA_DATA_AKUN=1` |
-| Penjelasan unduh data (1 kalimat) | `Salinan data akunmu (JSON); isi foto tidak ikut.` | Jujur sesuai kontrak `GET /pengguna/saya/ekspor` (sama dengan v1, tanpa klaim baru) |
+| Penjelasan unduh data (1 kalimat) | `Salinan teks (JSON) data akunmu; foto tidak ikut.` | Jujur sesuai kontrak `GET /pengguna/saya/ekspor` (sama dengan v1, tanpa klaim baru) |
 | Tombol unduh data | `Unduh data saya` | Memanggil `useUnduhDataSaya()` |
 | Tombol unduh saat memuat | `Menyiapkan data…` | Menggantikan label tombol saat memuat |
 | Status unduh berhasil | `Berkas disiapkan.` | Ditampilkan bersama ikon centang |
@@ -38,7 +38,7 @@
 | Data melewati batas (`EKSPOR_TERLALU_BESAR`) | `Datamu terlalu besar. Hubungi tim LANJUT.` |
 | Terlalu sering (`TERLALU_SERING`) | `Terlalu banyak percobaan. Coba nanti.` |
 | Galat jaringan (`JARINGAN`) | `Gagal terhubung ke server.` |
-| Berbagi tidak tersedia di HP (`BAGIKAN_TIDAK_TERSEDIA`) | `Buka di peramban untuk mengunduh.` |
+| Berbagi tidak tersedia di HP (`BAGIKAN_TIDAK_TERSEDIA`) | `Buka lewat browser untuk mengunduh.` |
 | Galat lain | `Data belum bisa diunduh.` |
 
 ---
@@ -94,3 +94,17 @@
 | `/hapus-akun` — galat jaringan | 39 kata | Lolos (`≤ 40`) |
 | `/hapus-akun` — galat belum lengkap | 39 kata | Lolos (`≤ 40`) |
 | `/hapus-akun` — mode kode email + kode terkirim | 38 kata | Lolos (`≤ 40`) |
+
+---
+
+## 4. Teks Pemulihan Profil & Status Persetujuan di Kartu `Akunku` (`TEKS_PROFIL_AKUN_V2`, LANJUT_048)
+
+| Bagian | Teks (DRAF) | Catatan |
+|---|---|---|
+| Label baris profil | `Kelas & Sekolah` / `Prodi impian` / `Gaya belajar` / `Persetujuan orang tua/wali` | Ringkasan bacaan di kartu `Akunku` |
+| Nilai kosong | `Belum diisi` / `Belum dipilih (opsional)` / `Prodi tersimpan` | Menegaskan `prodi_impian` & `gaya_belajar` opsional |
+| Tombol & judul modal | `Ubah profil` | Membuka dialog ubah profil di atas `Akunku` |
+| Opsi kosongkan prodi / gaya | `Belum memilih / Jalur non-kuliah (opsional)` / `Belum dipilih (opsional)` | Tidak memblokir siswa jalur non-kuliah |
+| Status persetujuan pendamping | `Sudah tercatat` / `Belum tercatat` / `Belum tersedia` / `Memeriksa…` | Read-only dari server; tidak dapat dimanipulasi di klien |
+| Aksi dialog | `Simpan perubahan` / `Menyimpan…` / `Batal` / `Profil diperbarui.` | Menyimpan parsial via `PATCH /pengguna/saya` |
+| Aksesibilitas & validasi (`LANJUT_051`) | `Centang pernyataan paham dulu.` / `Isi kata sandi dulu.` / `Isi kode email dulu.` / `Mode tampilan diperbarui.` | Galat isian spesifik di `/hapus-akun` dan pengumuman perubahan mode tampilan |

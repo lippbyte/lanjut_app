@@ -8,5 +8,6 @@ export function useProdi() {
   return useQuery({
     queryKey: ['prodi'],
     queryFn: () => apiFetch<Prodi[]>('/konten/prodi'),
+    staleTime: 5 * 60 * 1000,
   });
 }

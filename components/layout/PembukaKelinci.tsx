@@ -19,6 +19,7 @@ import {
 } from '../../lib/pembuka';
 import { useSesi } from '../../providers/AuthProvider';
 import { color } from '../../theme/tokens';
+import { useTemaV2 } from '../screens/v2/TemaV2Provider';
 
 // Animated di web tidak punya native driver; di Android/iOS animasi jalan di thread native.
 const NATIVE = Platform.OS !== 'web';
@@ -56,8 +57,15 @@ export function usePembukaMenutup(): boolean {
  * `siap`: huruf sudah termuat dan sesi selesai dipulihkan.
  */
 export function PembukaKelinci({ siap }: { siap: boolean }) {
+  const { mode, warna, saklarAktif } = useTemaV2();
+  const gelap = saklarAktif && mode === 'gelap';
   const [selesai, setSelesai] = useState(false);
-  const [tanpaGerak, setTanpaGerak] = useState(false);
+  const [tanpaGerak, setTanpaGerak] = useState(() =>
+    Platform.OS === 'web' &&
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const [gambarSiap, setGambarSiap] = useState(false);
   // Saat animasi masuk dimulai; waktu tampil minimum dihitung dari sini, bukan dari pemasangan.
   const [mulaiMs, setMulaiMs] = useState<number | null>(null);
@@ -147,7 +155,7 @@ export function PembukaKelinci({ siap }: { siap: boolean }) {
   if (selesai) return null;
   return (
     <Animated.View
-      style={[StyleSheet.absoluteFill, s.layar, { opacity: gerak.layar }]}
+      style={[StyleSheet.absoluteFill, s.layar, gelap && { backgroundColor: warna.halaman }, { opacity: gerak.layar }]}
       pointerEvents="none"
       aria-hidden
       importantForAccessibility="no-hide-descendants"

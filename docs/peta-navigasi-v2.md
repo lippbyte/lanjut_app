@@ -5,18 +5,19 @@
 > **Saklar Alat belajar (LANJUT_040):** `EXPO_PUBLIC_ALAT_BELAJAR` (**mati bawaan**). Hanya berpengaruh saat `EXPO_PUBLIC_NAVIGASI_V2=1`. Saat mati, bagian lipat **"Alat belajar"** dan seluruh jalan masuk v2 ke 10 rute v1 Alat belajar (+ 7 rute anak/aliasnya) disembunyikan, dan membuka salah satunya secara langsung mengalihkan dengan ramah ke `/arah-saya`. Rute v1 tidak dihapus; saat `EXPO_PUBLIC_ALAT_BELAJAR=1` tampil kembali seperti LANJUT_031; saat `EXPO_PUBLIC_NAVIGASI_V2` mati perilaku v1 100% utuh.
 > **Aturan nama:** nama rute, kunci API, tabel, dan saklar yang sudah ada **tidak diubah**. Hanya label tampilan yang disesuaikan (K47: Arah Saya, Jelajah, Jalur Saya, Jejak Waktu, Langkah Saya, Rekam Jejak, Profil Saya, Akun & Privasi).
 
-## 1. Susunan tab bawah v2
+## 1. Susunan tab bawah v2 (diperbarui LANJUT_049)
 
-Dibaca dari satu berkas konfigurasi (`lib/navigasiV2.ts`, `KONFIGURASI_TAB_V2`):
+Dibaca dari satu berkas konfigurasi (`lib/navigasiV2.ts`, `KONFIGURASI_TAB_V2`), sejajar 1-ke-1 dengan bagian `utama` di `SidebarV2`:
 
 | Urutan | Label tampilan v2 | Rute utama | Rute cadangan | Muncul bila |
 |---|---|---|---|---|
 | 1 | Arah Saya | `/arah-saya` | — | selalu (wajib) |
 | 2 | Jelajah | `/discover` | — | `EXPO_PUBLIC_DISCOVER=1` |
-| 3 | Jejak Waktu | `/jejak-waktu` | — | selalu (wajib) |
-| 4 | Profil Saya | `/discover-profil` | `/akun` (saat `EXPO_PUBLIC_DISCOVER` mati) | selalu (wajib) |
+| 3 | Langkah Saya | `/langkah-saya` | — | selalu (wajib) |
+| 4 | Jejak Waktu | `/jejak-waktu` | — | selalu (wajib) |
+| 5 | Jalur Saya | `/jalur-tujuan` | — | `EXPO_PUBLIC_JALUR_TUJUAN=1` |
 
-Saat `EXPO_PUBLIC_DISCOVER` mati, hanya tiga tab yang tampil (`Arah Saya`, `Jejak Waktu`, `Profil Saya`), merata penuh tanpa celah, dan tab `Profil Saya` langsung membuka `/akun`. Saat `EXPO_PUBLIC_DISCOVER=1`, tab `Profil Saya` membuka `/discover-profil` (layar profil 026) disertai pintu langsung ke **Akun & Privasi** (`/akun`). Di tab **Jejak Waktu** (`/jejak-waktu`) tersedia pintu langsung ke **Langkah Saya** (`/langkah-saya`).
+Saat flag rilis awal aktif (`EXPO_PUBLIC_JALUR_TUJUAN=1`, `EXPO_PUBLIC_DISCOVER=0`), keempat pilar utama (`Arah Saya`, `Langkah Saya`, `Jejak Waktu`, `Jalur Saya`) tampil penuh pada bottom tab bar mobile maupun grup `utama` di Sidebar Desktop/Tablet. **Akun & Privasi** (`/akun`) berdiri sebagai layar pendukung 1 ketukan di tombol kanan bilah atas Mobile (`Akun`) serta grup `pendukung` di Sidebar Desktop, bukan lagi disatukan atau ditukar dengan `Profil Saya` (`/discover-profil`). Saat `EXPO_PUBLIC_DISCOVER=1`, `Profil Saya` (`/discover-profil`) dapat dibuka lewat alur Jelajah dengan pintu ke `/akun`.
 
 ## 2. Inventaris seluruh layar dan rute v1 → tempatnya di v2
 
@@ -82,7 +83,7 @@ Diperiksa langsung dari seluruh berkas `.tsx` di `app/` (3 `_layout.tsx`, 1 `+ht
 |---|---|---|---|---|
 | Arah Saya (Beranda v2, 031) | `/arah-saya` | `EXPO_PUBLIC_NAVIGASI_V2=1` (keluar dari bundel di `metro.config.js` bila mati) | **Tab:** Arah Saya (tab pertama dan halaman awal sesudah masuk) | Arah Saya |
 | Jejak Waktu (032) | `/jejak-waktu` | `EXPO_PUBLIC_NAVIGASI_V2=1` (keluar dari bundel di `metro.config.js` bila mati) | **Tab:** Jejak Waktu; **Kartu Langkah berikutnya** di Arah Saya (untuk tahapan linimasa) | Jejak Waktu |
-| Langkah Saya (032) | `/langkah-saya` | `EXPO_PUBLIC_NAVIGASI_V2=1` (keluar dari bundel di `metro.config.js` bila mati) | **Kartu pintu besar** Langkah Saya di Arah Saya; **Kartu Langkah berikutnya** di Arah Saya; **Pintu** di tab Jejak Waktu (`/jejak-waktu`) | Langkah Saya |
+| Langkah Saya (032) | `/langkah-saya` | `EXPO_PUBLIC_NAVIGASI_V2=1` (keluar dari bundel di `metro.config.js` bila mati) | **Tab:** Langkah Saya (dan `SidebarV2`); **Kartu pintu besar** & **Kartu Langkah berikutnya** di Arah Saya | Langkah Saya |
 
 ## 3. Ringkasan cakupan
 

@@ -1,10 +1,9 @@
-// Aturan Tujuan Saya (LANJUT_023 seri v2).
+// Aturan Tujuan Saya (LANJUT_023 seri v2, diperluas Task 050).
 // - Memperbarui tujuan selalu membuat versi baru (`diubah_dari_id`), versi lama menjadi `diubah`
-//   dan tetap tersimpan. Isi tujuan tidak pernah ditimpa.
-// - `pengguna.prodi_tujuan` (medan API `prodi_impian`) tidak dipindah. Ia ditampilkan sebagai
-//   salah satu tujuan, dengan sumber Data Akun, dan hanya bisa diubah dari Data Akun.
+//   dan tetap tersimpan; langkah pribadi aktif ikut tersambung ke versi terbaru.
+// - Duplikasi identik tujuan aktif ditolak (`409 TUJUAN_SUDAH_ADA`).
+// - `pengguna.prodi_tujuan` (medan API `prodi_impian`) tetap opsional di Data Akun / Akun & Privasi.
 // - Perjalanan: babak jalur dan versi tujuan disusun menurut waktu.
-// Semua akses data lewat repositori, yang memeriksa pemilik di dalam SQL.
 
 const { GalatApi } = require('../../util/respons');
 const { buatUuid } = require('../../util/id');
@@ -19,6 +18,8 @@ const { pastikanJalurTersedia, idJalurTersedia, samarkanJalur } = require('../ja
 const tujuanTidakAda = () => new GalatApi('TIDAK_DITEMUKAN', 'Tujuan tidak ditemukan.');
 const bukanTerkini = () =>
   new GalatApi('TUJUAN_BUKAN_TERKINI', 'Tujuan ini sudah diperbarui atau sudah berakhir. Buka versi terbarunya.');
+const tujuanSudahAda = () =>
+  new GalatApi('TUJUAN_SUDAH_ADA', 'Tujuan aktif dengan judul dan jalur yang sama sudah ada.', { judul: 'sudah ada' });
 
 const tanggal = (nilai) => (nilai instanceof Date ? nilai.toISOString().slice(0, 10) : nilai ?? null);
 
@@ -29,6 +30,7 @@ function bentukTujuan(t, tersedia) {
     judul: t.judul,
     uraian: t.uraian,
     target_pada: tanggal(t.target_pada),
+    prioritas: Boolean(t.prioritas),
     status: t.status,
     diubah_dari_id: t.diubah_dari_id,
     dibuat_pada: keIso(t.dibuat_pada),
@@ -62,7 +64,7 @@ async function prodiImpian(penggunaId) {
   return { prodi_id: profil.prodi_tujuan, nama: prodi ? prodi.nama : null, sumber: 'data_akun' };
 }
 
-/** Tujuan terkini (semua kecuali versi lama), dan prodi impian dari Data Akun. */
+/** Tujuan terkini (semua kecuali versi lama), dan prodi impian opsional dari Akun. */
 async function daftar(penggunaId) {
   const [semua, tersedia, prodi] = await Promise.all([
     tujuanRepo.daftarMilikSendiri(penggunaId),
@@ -77,16 +79,19 @@ async function daftar(penggunaId) {
 
 async function buat(penggunaId, data) {
   await pastikanJalurTersedia(data.jalur_minat_id);
+  const jalurMinatId = data.jalur_minat_id ?? null;
   const id = buatUuid();
-  await tujuanRepo.buat({
+  const hasil = await tujuanRepo.buatAktifJikaUnik({
     id,
     penggunaId,
-    jalurMinatId: data.jalur_minat_id ?? null,
+    jalurMinatId,
     judul: data.judul,
     uraian: data.uraian ?? null,
     targetPada: data.target_pada ?? null,
+    prioritas: Boolean(data.prioritas),
     waktu: sekarangUntukDb(),
   });
+  if (hasil === 'duplikat') throw tujuanSudahAda();
   return bentukTujuan(await tujuanRepo.ambilMilikSendiri(penggunaId, id), await idJalurTersedia());
 }
 
@@ -102,12 +107,14 @@ async function perbarui(penggunaId, id, data) {
     uraian: pilih('uraian', lama.uraian),
     targetPada: pilih('target_pada', tanggal(lama.target_pada)),
     jalurMinatId: pilih('jalur_minat_id', lama.jalur_minat_id),
+    prioritas: data.prioritas !== undefined ? Boolean(data.prioritas) : Boolean(lama.prioritas),
   };
   if (
     baru.judul === lama.judul &&
     baru.uraian === lama.uraian &&
     baru.targetPada === tanggal(lama.target_pada) &&
-    baru.jalurMinatId === lama.jalur_minat_id
+    baru.jalurMinatId === lama.jalur_minat_id &&
+    baru.prioritas === Boolean(lama.prioritas)
   ) {
     throw new GalatApi('VALIDASI_GAGAL', 'Tidak ada perubahan.', { _: 'Tidak ada perubahan.' });
   }
@@ -115,19 +122,34 @@ async function perbarui(penggunaId, id, data) {
   const hasil = await tujuanRepo.buatVersiMilikSendiri(penggunaId, id, { id: idBaru, ...baru, waktu: sekarangUntukDb() });
   if (hasil === 'tidak_ada') throw tujuanTidakAda();
   if (hasil === 'bukan_terkini') throw bukanTerkini();
+  if (hasil === 'duplikat') throw tujuanSudahAda();
   return bentukTujuan(await tujuanRepo.ambilMilikSendiri(penggunaId, idBaru), await idJalurTersedia());
 }
 
 async function akhiri(penggunaId, id, { status }) {
+  const waktu = sekarangUntukDb();
+  if (status === 'aktif') {
+    const hasil = await tujuanRepo.aktifkanKembaliJikaUnik(penggunaId, id, waktu);
+    if (hasil === 'tidak_ada') throw tujuanTidakAda();
+    if (hasil === 'duplikat') throw tujuanSudahAda();
+    if (hasil === 'bukan_terkini') throw bukanTerkini();
+  } else {
+    const ada = await tujuanRepo.ambilMilikSendiri(penggunaId, id);
+    if (!ada) throw tujuanTidakAda();
+    if (!(await tujuanRepo.akhiriMilikSendiri(penggunaId, id, status, waktu))) throw bukanTerkini();
+  }
+  return bentukTujuan(await tujuanRepo.ambilMilikSendiri(penggunaId, id), await idJalurTersedia());
+}
+
+async function aturPrioritas(penggunaId, id, { prioritas }) {
   if (!(await tujuanRepo.ambilMilikSendiri(penggunaId, id))) throw tujuanTidakAda();
-  if (!(await tujuanRepo.akhiriMilikSendiri(penggunaId, id, status, sekarangUntukDb()))) throw bukanTerkini();
+  if (!(await tujuanRepo.aturPrioritasMilikSendiri(penggunaId, id, prioritas, sekarangUntukDb()))) throw bukanTerkini();
   return bentukTujuan(await tujuanRepo.ambilMilikSendiri(penggunaId, id), await idJalurTersedia());
 }
 
 /**
  * Semua versi satu tujuan, lama ke baru. `versi_ke` (LANJUT_026) dihitung dari urutan rantai
- * `diubah_dari_id`, bukan dari waktu, jadi dua versi pada detik yang sama tetap terbedakan dan
- * nomornya tidak berubah antarpanggilan. Tidak ada kolom baru.
+ * `diubah_dari_id`, bukan dari waktu.
  */
 async function riwayat(penggunaId, id) {
   const [semua, tersedia] = await Promise.all([tujuanRepo.daftarMilikSendiri(penggunaId), idJalurTersedia()]);
@@ -151,11 +173,7 @@ async function tautkanBukti(penggunaId, butirId, data) {
   return { id: b.id, ...samarkanJalur(b.jalur_minat_id, tersedia), tujuan_id: b.tujuan_id };
 }
 
-/**
- * Peristiwa jalur dan tujuan, lama ke baru. Hanya membaca data akun ini. Jalur yang kini draf atau
- * nonaktif disamarkan (`jalur_minat_id: null`, `jalur_belum_tersedia: true`), sama dengan daftar
- * pilihan jalur (LANJUT_026, K37).
- */
+/** Peristiwa jalur dan tujuan, lama ke baru. */
 async function perjalanan(penggunaId) {
   const [pilihan, semuaTujuan, tersedia] = await Promise.all([
     pilihanRepo.daftarMilikSendiri(penggunaId),
@@ -170,7 +188,6 @@ async function perjalanan(penggunaId) {
       peristiwa.push({ jenis: `jalur_${p.status}`, pada: keIso(p.berakhir_pada ?? p.diubah_pada), ...jalur, pilihan_id: p.id });
     }
   }
-  // Per rantai versi, supaya versi baru selalu sesudah induknya walau dibuat pada detik yang sama.
   const perId = new Set(semuaTujuan.map((t) => t.id));
   const akar = semuaTujuan.filter((t) => !t.diubah_dari_id || !perId.has(t.diubah_dari_id));
   for (const t of akar.flatMap((a) => rantaiVersi(semuaTujuan, a.id))) {
@@ -180,8 +197,7 @@ async function perjalanan(penggunaId) {
       peristiwa.push({ jenis: `tujuan_${t.status}`, pada: keIso(t.diubah_pada), ...dasar });
     }
   }
-  // Urutan stabil: peristiwa dengan waktu sama tetap dalam urutan dicatat.
   return peristiwa.map((p, i) => [p, i]).sort((a, b) => a[0].pada.localeCompare(b[0].pada) || a[1] - b[1]).map(([p]) => p);
 }
 
-module.exports = { daftar, buat, perbarui, akhiri, riwayat, tautkanBukti, perjalanan, rantaiVersi };
+module.exports = { daftar, buat, perbarui, akhiri, aturPrioritas, riwayat, tautkanBukti, perjalanan, rantaiVersi };

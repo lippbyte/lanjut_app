@@ -185,6 +185,8 @@ export async function apiFetch<T>(path: string, opsi: ApiFetchOpsi = {}): Promis
 
   // FormData (unggah modul, LANJUT_049): Content-Type & batas multipart diatur fetch sendiri.
   const formulir = typeof FormData !== 'undefined' && opsi.body instanceof FormData;
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 20_000) : null;
   let res: Response;
   try {
     res = await fetch(url.toString(), {
@@ -194,12 +196,21 @@ export async function apiFetch<T>(path: string, opsi: ApiFetchOpsi = {}): Promis
         ...(opsi.token ? { Authorization: `Bearer ${opsi.token}` } : {}),
       },
       body: formulir ? (opsi.body as FormData) : opsi.body ? JSON.stringify(opsi.body) : undefined,
+      ...(controller ? { signal: controller.signal } : {}),
     });
   } catch (err) {
-    // Network-level failure (server mati, salah IP, dsb) — bukan galat API
-    // terstruktur, jadi dibungkus supaya tetap dikenali sebagai ApiError
+    // Network-level failure / request timeout — dibungkus supaya tetap dikenali sebagai ApiError
     // oleh pemanggil (React Query `isError`) alih-alih TypeError mentah.
-    throw new ApiError(0, `Gagal menghubungi ${url.origin}: ${(err as Error).message}`, 'JARINGAN');
+    const waktuHabis = (err as Error)?.name === 'AbortError';
+    throw new ApiError(
+      0,
+      waktuHabis
+        ? `Permintaan ke ${url.origin} melewati batas waktu.`
+        : `Gagal menghubungi ${url.origin}: ${(err as Error).message}`,
+      'JARINGAN'
+    );
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 
   let json: ResponsSukses<T> | ResponsGalat;

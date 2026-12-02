@@ -106,14 +106,16 @@ describe('Saklar mati vs menyala, isolasi v1, dan muara tab Profil Saya', () => 
       /const FITUR_AKTIF = discoverAktif\(EXTRA\) && navigasiV2Aktif\(EXTRA\);/
     );
 
-    // Tab Profil Saya tetap membuka /discover-profil saat Discover menyala dan /akun saat Discover mati (sabotase #8)
+    // Diperbarui LANJUT_049: Langkah Saya & Jalur Saya tampil di tab utama; Jelajah muncul saat Discover menyala,
+    // sedangkan /akun berada di AppBar Mobile & Sidebar Desktop serta tetap terjangkau lewat pintu di /discover-profil.
     const tabPenuh = navV2.daftarTabV2({ discover: true, jalurTujuan: true, portofolio: true });
     assert.equal(tabPenuh.find((t) => t.id === 'jelajah')?.href, '/discover');
-    assert.equal(tabPenuh.find((t) => t.id === 'profil_saya')?.href, '/discover-profil');
+    assert.equal(tabPenuh.find((t) => t.id === 'langkah_saya')?.href, '/langkah-saya');
+    assert.equal(tabPenuh.find((t) => t.id === 'jalur_saya')?.href, '/jalur-tujuan');
 
     const tabMati = navV2.daftarTabV2({ discover: false, jalurTujuan: true, portofolio: true });
     assert.equal(tabMati.find((t) => t.id === 'jelajah'), undefined);
-    assert.equal(tabMati.find((t) => t.id === 'profil_saya')?.href, '/akun');
+    assert.ok(navV2.ruteTerjangkauV2({ discover: false, jalurTujuan: true, portofolio: true }).has('/akun'));
 
     // Kartu pintu Akun & Privasi di /discover-profil tetap disediakan AppShellV2 dari LANJUT_031
     assert.deepEqual(

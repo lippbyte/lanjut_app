@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 
 import * as authApi from '../../../api/auth';
@@ -8,7 +8,7 @@ import { useAuth } from '../../../hooks/useAuth';
 import { TEKS_MASUK } from '../../../lib/alurMasukV2';
 import { TEKS_DATA_AKUN } from '../../../lib/dataAkun';
 import { useSesi } from '../../../providers/AuthProvider';
-import { Centang, HeaderLayar, Isian, Kartu, PesanStatus, Tombol } from '../../v2';
+import { Centang, HeaderLayar, Isian, Kartu, PesanStatus, Tombol, type RefTeksIsian } from '../../v2';
 import { TombolGoogle } from '../auth/TombolGoogle';
 import { KerangkaV2 } from './KerangkaV2';
 
@@ -20,13 +20,15 @@ import { KerangkaV2 } from './KerangkaV2';
  */
 export function MasukV2() {
   const router = useRouter();
-  const { login, loginKode, loading, error, medan } = useAuth();
+  const { login, loginKode, resetGalat, loading, error, medan } = useAuth();
   const { alasanKeluar } = useSesi();
   const [cara, setCara] = useState<'sandi' | 'kode'>('sandi');
   const [tetapMasuk, setTetapMasuk] = useState(true);
   const [namaPengguna, setNamaPengguna] = useState('');
   const [kataSandi, setKataSandi] = useState('');
   const [galatLokal, setGalatLokal] = useState<string | null>(null);
+  const [galatNama, setGalatNama] = useState<string | undefined>(undefined);
+  const [galatSandi, setGalatSandi] = useState<string | undefined>(undefined);
   // Mode kode email (logika MasukKodeEmail v1).
   const [tahapKode, setTahapKode] = useState<'email' | 'kode'>('email');
   const [email, setEmail] = useState('');
@@ -34,12 +36,33 @@ export function MasukV2() {
   const [mengirim, setMengirim] = useState(false);
   const [galatKirim, setGalatKirim] = useState<string | null>(null);
   const [galatEmail, setGalatEmail] = useState<string | undefined>(undefined);
+  const namaRef = useRef<RefTeksIsian>(null);
+  const sandiRef = useRef<RefTeksIsian>(null);
+  const emailRef = useRef<RefTeksIsian>(null);
+  const kodeRef = useRef<RefTeksIsian>(null);
+
+  useEffect(() => {
+    if (cara === 'sandi') {
+      if (medan.nama_pengguna) namaRef.current?.focus();
+      else if (medan.kata_sandi) sandiRef.current?.focus();
+    } else if (tahapKode === 'kode' && medan.kode) {
+      kodeRef.current?.focus();
+    }
+  }, [cara, tahapKode, medan]);
 
   const masukSandi = () => {
-    if (!namaPengguna.trim() || !kataSandi) {
+    const namaKosong = !namaPengguna.trim();
+    const sandiKosong = !kataSandi;
+    if (namaKosong || sandiKosong) {
+      setGalatNama(namaKosong ? TEKS_MASUK.isiNama : undefined);
+      setGalatSandi(sandiKosong ? TEKS_MASUK.isiSandi : undefined);
       setGalatLokal(TEKS_MASUK.isiDulu);
+      if (namaKosong) namaRef.current?.focus();
+      else sandiRef.current?.focus();
       return;
     }
+    setGalatNama(undefined);
+    setGalatSandi(undefined);
     setGalatLokal(null);
     login(namaPengguna.trim(), kataSandi, { tetapMasuk });
   };
@@ -47,6 +70,7 @@ export function MasukV2() {
   const kirimKode = async () => {
     if (!email.trim()) {
       setGalatEmail(TEKS_MASUK.isiEmail);
+      emailRef.current?.focus();
       return;
     }
     setMengirim(true);
@@ -59,6 +83,7 @@ export function MasukV2() {
     } catch (err) {
       setGalatKirim(authApi.pesanUntuk(err));
       if (err instanceof ApiError && err.medan?.email && err.kode === 'VALIDASI_GAGAL') setGalatEmail(TEKS_MASUK.emailSalah);
+      emailRef.current?.focus();
     } finally {
       setMengirim(false);
     }
@@ -67,6 +92,7 @@ export function MasukV2() {
   const masukKode = () => {
     if (!/^\d{6}$/.test(kode.trim())) {
       setGalatLokal(TEKS_MASUK.kodeEnamAngka);
+      kodeRef.current?.focus();
       return;
     }
     setGalatLokal(null);
@@ -74,8 +100,12 @@ export function MasukV2() {
   };
 
   const gantiCara = (baru: 'sandi' | 'kode') => {
+    resetGalat();
     setCara(baru);
     setGalatLokal(null);
+    setGalatNama(undefined);
+    setGalatSandi(undefined);
+    setGalatEmail(undefined);
     setGalatKirim(null);
   };
 
@@ -88,8 +118,39 @@ export function MasukV2() {
   if (cara === 'sandi') {
     isi = (
       <>
-        <Isian label={TEKS_MASUK.namaPengguna} nilai={namaPengguna} onUbah={setNamaPengguna} jenis="namaPengguna" galat={medan.nama_pengguna} fokusAwal />
-        <Isian label={TEKS_MASUK.kataSandi} nilai={kataSandi} onUbah={setKataSandi} jenis="sandi" galat={medan.kata_sandi} kunciKirim="go" onKirim={masukSandi} />
+        <Isian
+          label={TEKS_MASUK.namaPengguna}
+          nilai={namaPengguna}
+          onUbah={(t) => {
+            setNamaPengguna(t);
+            setGalatNama(undefined);
+            setGalatLokal(null);
+            if (error || medan.nama_pengguna) resetGalat();
+          }}
+          jenis="namaPengguna"
+          galat={medan.nama_pengguna ?? galatNama}
+          inputRef={namaRef}
+          kunciKirim="next"
+          onKirim={() => sandiRef.current?.focus()}
+          wajib
+          fokusAwal
+        />
+        <Isian
+          label={TEKS_MASUK.kataSandi}
+          nilai={kataSandi}
+          onUbah={(t) => {
+            setKataSandi(t);
+            setGalatSandi(undefined);
+            setGalatLokal(null);
+            if (error || medan.kata_sandi) resetGalat();
+          }}
+          jenis="sandi"
+          galat={medan.kata_sandi ?? galatSandi}
+          inputRef={sandiRef}
+          kunciKirim="go"
+          onKirim={masukSandi}
+          wajib
+        />
         {pilihanTetapMasuk}
       </>
     );
@@ -103,7 +164,23 @@ export function MasukV2() {
   } else if (tahapKode === 'email') {
     isi = (
       <>
-        <Isian label={TEKS_MASUK.email} petunjuk={TEKS_MASUK.emailKet} nilai={email} onUbah={setEmail} jenis="email" galat={galatEmail} kunciKirim="send" onKirim={kirimKode} fokusAwal />
+        <Isian
+          label={TEKS_MASUK.email}
+          petunjuk={TEKS_MASUK.emailKet}
+          nilai={email}
+          onUbah={(t) => {
+            setEmail(t);
+            setGalatEmail(undefined);
+            setGalatKirim(null);
+          }}
+          jenis="email"
+          galat={galatEmail}
+          inputRef={emailRef}
+          kunciKirim="send"
+          onKirim={kirimKode}
+          wajib
+          fokusAwal
+        />
         {pilihanTetapMasuk}
       </>
     );
@@ -121,11 +198,17 @@ export function MasukV2() {
         <Isian
           label={TEKS_MASUK.kodeMasuk}
           nilai={kode}
-          onUbah={(t) => setKode(t.replace(/\D/g, '').slice(0, 6))}
+          onUbah={(t) => {
+            setKode(t.replace(/\D/g, '').slice(0, 6));
+            setGalatLokal(null);
+            if (error || medan.kode) resetGalat();
+          }}
           jenis="kode"
-          galat={medan.kode ? TEKS_MASUK.periksaKode : undefined}
+          galat={medan.kode ? TEKS_MASUK.periksaKode : galatLokal ?? undefined}
+          inputRef={kodeRef}
           kunciKirim="go"
           onKirim={masukKode}
+          wajib
           fokusAwal
         />
         {pilihanTetapMasuk}
@@ -136,7 +219,17 @@ export function MasukV2() {
         {galatLokal ?? error ?? galatKirim ? <PesanStatus jenis="galat">{(galatLokal ?? error ?? galatKirim) as string}</PesanStatus> : null}
         <Tombol label={TEKS_MASUK.masuk} penuh memuat={loading} onPress={masukKode} />
         <Tombol varian="sekunder" label={TEKS_MASUK.kirimUlang} penuh memuat={mengirim} onPress={kirimKode} />
-        <Tombol varian="teks" label={TEKS_MASUK.gantiEmail} penuh onPress={() => setTahapKode('email')} />
+        <Tombol
+          varian="teks"
+          label={TEKS_MASUK.gantiEmail}
+          penuh
+          onPress={() => {
+            resetGalat();
+            setGalatLokal(null);
+            setGalatKirim(null);
+            setTahapKode('email');
+          }}
+        />
       </>
     );
   }
@@ -144,6 +237,7 @@ export function MasukV2() {
   return (
     <KerangkaV2
       kunciLangkah={`${cara}-${tahapKode}`}
+      padatAksi={cara === 'kode'}
       aksi={
         <>
           {aksi}

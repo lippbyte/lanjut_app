@@ -24,12 +24,17 @@ function useAmbilV2<T>(subkunci: string, ruteApi: string, aktif = true) {
   });
 }
 
-function useUbahV2<V, H>(fn: (v: V, token: string) => Promise<H>) {
+function useUbahV2<V, H>(fn: (v: V, token: string) => Promise<H>, jugaSegarkanPribadi = false) {
   const { token } = useSesi();
   const queryClient = useQueryClient();
   return useMutation<H, ApiError, V>({
     mutationFn: (v) => fn(v, token!),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: KUNCI }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: KUNCI });
+      if (jugaSegarkanPribadi) {
+        void queryClient.invalidateQueries({ queryKey: ['butir_pribadi'] });
+      }
+    },
   });
 }
 
@@ -55,12 +60,14 @@ export const useJedaJalurV2 = () =>
   );
 
 export const useSimpanTujuanV2 = () =>
-  useUbahV2<{ id?: string; badan: BadanTujuan }, Tujuan>(({ id, badan }, token) =>
-    apiFetch(id ? `/tujuan/${encodeURIComponent(id)}/versi` : '/tujuan', {
-      method: 'POST',
-      body: badan,
-      token,
-    })
+  useUbahV2<{ id?: string; badan: BadanTujuan }, Tujuan>(
+    ({ id, badan }, token) =>
+      apiFetch(id ? `/tujuan/${encodeURIComponent(id)}/versi` : '/tujuan', {
+        method: 'POST',
+        body: badan,
+        token,
+      }),
+    true
   );
 
 export const useTandaiTercapaiV2 = () =>
@@ -68,6 +75,33 @@ export const useTandaiTercapaiV2 = () =>
     apiFetch(`/tujuan/${encodeURIComponent(id)}/status`, {
       method: 'PATCH',
       body: { status: 'tercapai' },
+      token,
+    })
+  );
+
+export const useHentikanTujuanV2 = () =>
+  useUbahV2<string, Tujuan>((id, token) =>
+    apiFetch(`/tujuan/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      body: { status: 'ditinggalkan' },
+      token,
+    })
+  );
+
+export const useAktifkanTujuanV2 = () =>
+  useUbahV2<string, Tujuan>((id, token) =>
+    apiFetch(`/tujuan/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      body: { status: 'aktif' },
+      token,
+    })
+  );
+
+export const useAturPrioritasTujuanV2 = () =>
+  useUbahV2<{ id: string; prioritas: boolean }, Tujuan>(({ id, prioritas }, token) =>
+    apiFetch(`/tujuan/${encodeURIComponent(id)}/prioritas`, {
+      method: 'PATCH',
+      body: { prioritas },
       token,
     })
   );

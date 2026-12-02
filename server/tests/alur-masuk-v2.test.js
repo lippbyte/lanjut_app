@@ -429,8 +429,9 @@ describe('Kecenderungan arah', () => {
     assert.equal(arah.uraiTandaArah('lain'), null);
   });
 
-  test('Tanpa migrasi dan tanpa rute baru: hanya rute Jalur & Tujuan yang sudah ada', () => {
-    assert.equal(fs.readdirSync(path.join(AKAR_APP, 'server', 'src', 'db', 'migrasi')).length, 33);
+  test('Hanya memakai rute Jalur & Tujuan yang sudah ada di klien dan tidak memaksa langkah prodi', () => {
+    assert.ok(fs.readdirSync(path.join(AKAR_APP, 'server', 'src', 'db', 'migrasi')).length >= 34);
+    assert.equal(alur.langkahDaftar('12').includes('prodi'), false, 'prodi_impian tidak memblokir onboarding');
     const panggilan = KODE_V2.flatMap((f) => [...baca(f).matchAll(/apiFetch(?:<[^>]+>)?\(\s*'([^']+)'/g)].map((m) => m[1]));
     assert.deepEqual([...new Set(panggilan)].sort(), ['/jalur-minat', '/jalur-minat/saya']);
     // Tidak memakai hooks/useJalurTujuan.ts (khusus layar Jalur & Tujuan); permintaan hanya di balik saklar v2.

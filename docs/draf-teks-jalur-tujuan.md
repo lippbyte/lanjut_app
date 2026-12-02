@@ -24,9 +24,9 @@ Nama fitur sengaja "Jalur & Tujuan", bukan "Jalur Saya", karena "Jalur Saya" sud
 
 | `id` | Nama | Deskripsi singkat |
 |---|---|---|
-| `melanjutkan` | Melanjutkan | Jalur untuk kamu yang ingin meneruskan pendidikan setelah lulus sekolah. |
-| `bekerja` | Bekerja | Jalur untuk kamu yang ingin masuk ke dunia kerja setelah lulus sekolah. |
-| `wirausaha` | Wirausaha | Jalur untuk kamu yang ingin merintis usaha sendiri. |
+| `melanjutkan` | Melanjutkan Pendidikan | Jalur untuk mengeksplorasi kuliah, politeknik, kedinasan, atau pelatihan setelah lulus. |
+| `bekerja` | Bekerja | Jalur untuk menyiapkan keterampilan, bukti kerja, dan peluang masuk dunia kerja. |
+| `wirausaha` | Wirausaha | Jalur untuk mengamati peluang sekitar, menguji ide, dan merintis usaha bertahap. |
 
 Pada LANJUT_025, isi ketiga jalur ini **belum** ditampilkan. Layar diperiksa dengan satu jalur (`melanjutkan`) yang ditandai disetujui hanya di `lanjut_dev`, dengan nama "[DUMMY] Melanjutkan" dan deskripsi dummy (`npm run benih-persetujuan-dummy`). Berkas di atas tetap draf.
 

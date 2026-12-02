@@ -10,7 +10,16 @@
  * - Id jalur mentah (mis. `melanjutkan`, `bekerja`, `wirausaha`) TIDAK PERNAH tampil di layar,
  *   label aksesibilitas, judul, atau pesan galat.
  */
-import type { ButirBukti, JalurMinat, PeristiwaPerjalanan, PilihanJalur, StatusTujuan, Tujuan, VersiTujuan } from '../api/types';
+import type {
+  ButirBukti,
+  ButirPribadi,
+  JalurMinat,
+  PeristiwaPerjalanan,
+  PilihanJalur,
+  StatusTujuan,
+  Tujuan,
+  VersiTujuan,
+} from '../api/types';
 import {
   BATAS_TUJUAN,
   GALAT_ISIAN_TUJUAN,
@@ -29,6 +38,7 @@ import {
   type IsianTujuan,
   type KeadaanData,
 } from './jalurTujuan';
+import { TEKS_PANDUAN_JALUR_V2 } from './panduanJalurV2';
 
 /** Batas maksimal kata teks tetap per keadaan layar Jalur Saya v2 (di luar data siswa & data jalur). */
 export const BATAS_KATA_JALUR_SAYA = 40;
@@ -45,11 +55,12 @@ export const LABEL_STATUS_TUJUAN_V2: Readonly<Record<StatusTujuan, string>> = {
 // TEKS DRAF — belum disetujui Khalifa (docs/draf-teks-jalur-saya-v2.md).
 export const TEKS_JALUR_SAYA_V2 = {
   judul: 'Jalur Saya',
-  ringkasan: 'Boleh lebih dari satu, dan boleh berubah.',
+  ringkasan: 'Boleh lebih dari satu.',
 
   penandaDipilih: 'Dipilih',
   petunjukKetukPilih: 'Ketuk untuk memilih jalur ini',
   petunjukKetukJeda: 'Ketuk untuk menjeda jalur ini',
+  lihatPanduan: TEKS_PANDUAN_JALUR_V2.lihatPanduan,
 
   jalurBelumTersedia: LABEL_JALUR_NETRAL,
   jalurDrafKeterangan: 'Sedang disiapkan kembali.',
@@ -64,12 +75,23 @@ export const TEKS_JALUR_SAYA_V2 = {
   tulisTujuan: 'Tulis tujuan',
   tambahTujuan: 'Tambah tujuan',
   ubahTujuan: 'Ubah',
-  tandaiTercapai: 'Tandai tercapai',
-  lihatRiwayat: 'Lihat perubahan',
-  tutupRiwayat: 'Tutup perubahan',
+  aksiLangkah: 'Langkah',
+  aksiFokus: 'Fokus',
+  lepasFokus: 'Lepas fokus',
+  lencanaFokus: 'Fokus',
+  tandaiTercapai: 'Selesai',
+  hentikanTujuan: 'Hentikan',
+  konfirmasiSelesai: 'Tandai tujuan ini selesai?',
+  konfirmasiHentikan: 'Hentikan tujuan ini?',
+  yaSelesai: 'Ya, selesai',
+  yaHentikan: 'Ya, hentikan',
+  lanjutkanLagi: 'Lanjutkan lagi',
+  arsipJudul: 'Selesai & dihentikan',
+  lihatRiwayat: 'Riwayat',
+  tutupRiwayat: 'Tutup riwayat',
   targetAwalan: 'Target',
 
-  prodiKeterangan: 'Prodi impian · Akun & Privasi',
+  prodiKeterangan: 'Prodi opsional · Ubah di Akun & Privasi',
   prodiBelumTersedia: 'Prodi pilihan',
 
   perjalananJudul: 'Perjalananmu',
@@ -83,14 +105,19 @@ export const TEKS_JALUR_SAYA_V2 = {
   tanpaJalur: 'Belum terkait jalur',
   labelUraian: 'Cerita singkat (opsional)',
   labelTarget: 'Target waktu (opsional)',
-  petunjukTarget: 'Contoh: 2027-06-30',
+  petunjukTarget: 'Format Tahun-Bulan-Tanggal, mis. 2027-06-30',
+  bersihkanTarget: 'Kosongkan',
+  labelPrioritas: 'Jadikan fokus utama',
   simpan: 'Simpan',
   batal: 'Batal',
 
   berhasilSimpanJalur: 'Pilihan jalur tersimpan.',
   berhasilJedaJalur: 'Jalur dijeda.',
   berhasilSimpanTujuan: 'Tujuanmu tersimpan.',
+  berhasilFokus: 'Fokus tujuan diperbarui.',
   berhasilTercapai: 'Tujuan ditandai tercapai.',
+  berhasilHentikan: 'Tujuan dihentikan dan masuk arsip.',
+  berhasilAktifkan: 'Tujuan diaktifkan kembali.',
 
   memuatLabel: 'Memuat Jalur Saya',
   fiturMatiJudul: 'Fitur ini belum tersedia',
@@ -128,9 +155,7 @@ export function jalurDisetujuiSaja(daftar: readonly JalurMinat[] | null | undefi
 
 export type MasukanLabelJalur =
   | JalurMinat
-  | Pick<PilihanJalur, 'jalur_minat_id' | 'jalur_belum_tersedia'>
-  | Pick<Tujuan, 'jalur_minat_id' | 'jalur_belum_tersedia'>
-  | Pick<ButirBukti, 'jalur_minat_id' | 'jalur_belum_tersedia'>
+  | { jalur_minat_id?: string | null; jalur_belum_tersedia?: boolean }
   | string
   | null
   | undefined;
@@ -293,9 +318,46 @@ export function teksPeristiwaAmanV2(
   });
 }
 
+/** Mengelompokkan tujuan menjadi aktif (prioritas di atas) dan arsip (`tercapai`/`ditinggalkan`). */
+export function kelompokTujuanV2(daftar: readonly (Tujuan & { jumlah_versi?: number })[] | null | undefined): {
+  aktif: (Tujuan & { jumlah_versi?: number })[];
+  arsip: (Tujuan & { jumlah_versi?: number })[];
+} {
+  const semua = daftar ?? [];
+  const aktif = semua
+    .filter((t) => t.status === 'aktif')
+    .sort((a, b) => Number(Boolean(b.prioritas)) - Number(Boolean(a.prioritas)));
+  const arsip = semua.filter((t) => t.status === 'tercapai' || t.status === 'ditinggalkan');
+  return { aktif, arsip };
+}
+
+/** Prodi impian opsional hanya tampil bila sudah diisi siswa atau jalur Melanjutkan Pendidikan aktif. */
+export function tampilProdiImpianV2(p: {
+  prodiImpian: { prodi_id: string; nama: string | null } | null | undefined;
+  pilihan: readonly PilihanJalur[] | null | undefined;
+}): boolean {
+  if (p.prodiImpian) return true;
+  return (p.pilihan ?? []).some((x) => x.status === 'aktif' && !x.jalur_belum_tersedia && x.jalur_minat_id === 'melanjutkan');
+}
+
+/** Ringkasan jumlah langkah aktif (`!ditunda_pada`) yang terhubung ke satu tujuan. */
+export function ringkasLangkahTujuanV2(
+  tujuanId: string,
+  butir: readonly ButirPribadi[] | null | undefined
+): { total: number; selesai: number } {
+  let total = 0;
+  let selesai = 0;
+  for (const b of butir ?? []) {
+    if (b.tujuan_id !== tujuanId || b.ditunda_pada) continue;
+    total += 1;
+    if (b.selesai_pada) selesai += 1;
+  }
+  return { total, selesai };
+}
+
 /** Daftar teks tetap per keadaan layar untuk verifikasi batas maksimal 40 kata. */
 export function teksTetapJalurSayaV2(
-  keadaan: 'siap_isi' | 'kosong_jalur' | 'form_tujuan' | 'galat' | 'fitur_mati' | 'perlu_kebijakan'
+  keadaan: 'siap_isi' | 'siap_draf' | 'kosong_jalur' | 'form_tujuan' | 'galat' | 'fitur_mati' | 'perlu_kebijakan'
 ): string[] {
   if (keadaan === 'galat') {
     return [
@@ -333,6 +395,7 @@ export function teksTetapJalurSayaV2(
       TEKS_JALUR_SAYA_V2.labelUraian,
       TEKS_JALUR_SAYA_V2.labelTarget,
       TEKS_JALUR_SAYA_V2.petunjukTarget,
+      TEKS_JALUR_SAYA_V2.labelPrioritas,
       TEKS_JALUR_SAYA_V2.simpan,
     ];
   }
@@ -343,9 +406,27 @@ export function teksTetapJalurSayaV2(
       TEKS_JALUR_SAYA_V2.kosongJalurJudul,
       TEKS_JALUR_SAYA_V2.kosongJalurTeks,
       TEKS_JALUR_SAYA_V2.tujuanJudul,
-      TEKS_JALUR_SAYA_V2.prodiKeterangan,
       TEKS_JALUR_SAYA_V2.kosongTujuanTeks,
       TEKS_JALUR_SAYA_V2.tulisTujuan,
+      TEKS_JALUR_SAYA_V2.perjalananJudul,
+    ];
+  }
+  if (keadaan === 'siap_draf') {
+    return [
+      TEKS_JALUR_SAYA_V2.judul,
+      TEKS_JALUR_SAYA_V2.ringkasan,
+      TEKS_JALUR_SAYA_V2.penandaDipilih,
+      TEKS_JALUR_SAYA_V2.jalurBelumTersedia,
+      TEKS_JALUR_SAYA_V2.jalurDrafKeterangan,
+      TEKS_JALUR_SAYA_V2.jeda,
+      TEKS_JALUR_SAYA_V2.tujuanJudul,
+      TEKS_JALUR_SAYA_V2.prodiKeterangan,
+      LABEL_STATUS_TUJUAN_V2.aktif,
+      TEKS_JALUR_SAYA_V2.targetAwalan,
+      TEKS_JALUR_SAYA_V2.ubahTujuan,
+      TEKS_JALUR_SAYA_V2.tandaiTercapai,
+      TEKS_JALUR_SAYA_V2.lihatRiwayat,
+      TEKS_JALUR_SAYA_V2.tambahTujuan,
       TEKS_JALUR_SAYA_V2.perjalananJudul,
     ];
   }
@@ -353,19 +434,26 @@ export function teksTetapJalurSayaV2(
     TEKS_JALUR_SAYA_V2.judul,
     TEKS_JALUR_SAYA_V2.ringkasan,
     TEKS_JALUR_SAYA_V2.penandaDipilih,
-    TEKS_JALUR_SAYA_V2.jalurBelumTersedia,
-    TEKS_JALUR_SAYA_V2.jalurDrafKeterangan,
+    TEKS_JALUR_SAYA_V2.lihatPanduan,
     TEKS_JALUR_SAYA_V2.jeda,
     TEKS_JALUR_SAYA_V2.tujuanJudul,
     TEKS_JALUR_SAYA_V2.prodiKeterangan,
     LABEL_STATUS_TUJUAN_V2.aktif,
+    TEKS_JALUR_SAYA_V2.lencanaFokus,
     TEKS_JALUR_SAYA_V2.targetAwalan,
     TEKS_JALUR_SAYA_V2.ubahTujuan,
+    TEKS_JALUR_SAYA_V2.aksiLangkah,
     TEKS_JALUR_SAYA_V2.tandaiTercapai,
+    TEKS_JALUR_SAYA_V2.hentikanTujuan,
     TEKS_JALUR_SAYA_V2.lihatRiwayat,
     TEKS_JALUR_SAYA_V2.tambahTujuan,
+    TEKS_JALUR_SAYA_V2.arsipJudul,
     TEKS_JALUR_SAYA_V2.perjalananJudul,
   ];
+}
+
+export function teksRingkasLangkah(selesai: number, total: number): string {
+  return `${selesai}/${total} langkah`;
 }
 
 export {

@@ -21,6 +21,7 @@ const medanTujuan = {
   uraian: z.string().trim().max(BATAS_TUJUAN.uraian).transform(kosongJadiNull).nullable().optional(),
   target_pada: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal tidak valid.').refine(tanggalSah, 'Tanggal tidak valid.').nullable().optional(),
   jalur_minat_id: idJalur.nullable().optional(),
+  prioritas: z.boolean().optional(),
 };
 
 const buatTujuanSkema = z.object(medanTujuan);
@@ -28,7 +29,9 @@ const buatTujuanSkema = z.object(medanTujuan);
 /** Versi baru: medan yang tidak dikirim disalin dari versi sebelumnya, `null` mengosongkan. */
 const versiTujuanSkema = z.object({ ...medanTujuan, judul: medanTujuan.judul.optional() }).refine(...adaPerubahan);
 
-const akhiriTujuanSkema = z.object({ status: z.enum(['tercapai', 'ditinggalkan']) });
+const akhiriTujuanSkema = z.object({ status: z.enum(['tercapai', 'ditinggalkan', 'aktif']) });
+
+const prioritasTujuanSkema = z.object({ prioritas: z.boolean() });
 
 const kaitanBuktiSkema = z
   .object({
@@ -37,4 +40,4 @@ const kaitanBuktiSkema = z
   })
   .refine(...adaPerubahan);
 
-module.exports = { buatTujuanSkema, versiTujuanSkema, akhiriTujuanSkema, kaitanBuktiSkema, BATAS_TUJUAN };
+module.exports = { buatTujuanSkema, versiTujuanSkema, akhiriTujuanSkema, prioritasTujuanSkema, kaitanBuktiSkema, BATAS_TUJUAN };

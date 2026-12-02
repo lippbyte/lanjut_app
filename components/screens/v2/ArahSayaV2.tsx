@@ -1,10 +1,11 @@
 import React, { useCallback, useState } from 'react';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { Image, Modal, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { useArahSaya } from '../../../hooks/useArahSaya';
 import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
+import { useResponsifV2 } from '../../../hooks/useResponsifV2';
 import {
   TEKS_ARAH_SAYA,
   aksiKosongLangkah,
@@ -17,6 +18,8 @@ import { useSesi } from '../../../providers/AuthProvider';
 import { garis, radius, ruang, ukuran } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
 import { BarisDaftar, Ikon, Kartu, KeadaanGalat, PlaceholderMemuat, Sentuh, Teks, Tombol } from '../../v2';
+import { DialogV2 } from './DialogV2';
+import { GridResponsifV2 } from './GridResponsifV2';
 import { GerbangArahV2 } from './KecenderunganV2';
 
 const EXTRA = Constants.expoConfig?.extra;
@@ -40,6 +43,7 @@ const AKSI_KOSONG = aksiKosongLangkah(SAKLAR.discover);
  */
 export function ArahSayaV2() {
   const { warna } = useTemaV2();
+  const { adalahDesktop, pakaiSidebar } = useResponsifV2();
   const router = useRouter();
   const { pengguna } = useSesi();
   const kurangiGerak = useKurangiGerak();
@@ -55,10 +59,8 @@ export function ArahSayaV2() {
   };
 
   return (
-    <View style={s.wadah}>
-      <Teks varian="h1" baris={2}>
-        {teksSapaanV2(pengguna)}
-      </Teks>
+    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
+      <Teks varian="h1">{teksSapaanV2(pengguna)}</Teks>
 
       {data.memuat ? (
         <View style={s.seksi}>
@@ -73,117 +75,118 @@ export function ArahSayaV2() {
         />
       ) : (
         <>
-          <View style={s.seksi}>
-            <Teks varian="h2">{TEKS_ARAH_SAYA.arahkuJudul}</Teks>
-            {data.arahku.keadaan === 'ada_jalur' ? (
-              <View style={s.daftarChip}>
-                {data.arahku.chip.map((c) => (
-                  <Sentuh
-                    key={c.id}
-                    peran="button"
-                    label={c.label}
-                    onPress={bukaChipArah}
-                    gaya={({ ditekan }) => [
-                      s.chip,
-                      {
-                        backgroundColor: ditekan ? warna.brand : warna.permukaanLembut,
-                        borderColor: warna.aksen,
-                      },
-                    ]}
-                  >
-                    <Teks varian="badanKecil" warna="teks">
-                      {c.label}
-                    </Teks>
-                    <Ikon nama="panah" ukuran={ukuran.ikon} warna={warna.aksen} />
-                  </Sentuh>
-                ))}
-              </View>
-            ) : data.arahku.keadaan === 'belum_tahu' ? (
-              <View
-                style={StyleSheet.flatten([
-                  s.barisBelumTahu,
-                  { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-                ])}
-              >
-                <Teks varian="badanKecil" warna="teksSekunder" gaya={s.fleks}>
-                  {TEKS_ARAH_SAYA.belumTahu}
-                </Teks>
-                <Tombol varian="teks" label={TEKS_ARAH_SAYA.ubahArah} onPress={() => setBukaArah(true)} />
-              </View>
-            ) : (
-              <Kartu
-                varian="lembut"
-                judul={TEKS_ARAH_SAYA.pilihArahmu}
-                onPress={() => setBukaArah(true)}
-              />
-            )}
-          </View>
-
-          <View style={s.seksi}>
-            <Teks varian="h2">{TEKS_ARAH_SAYA.langkahJudul}</Teks>
-            {data.langkah ? (
-              <Kartu
-                varian="biasa"
-                judul={data.langkah.judul}
-                keterangan={data.langkah.keterangan}
-                onPress={() => router.push(data.langkah!.href as any)}
-              />
-            ) : (
-              <View
-                style={StyleSheet.flatten([
-                  s.kosongKartu,
-                  { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-                ])}
-              >
-                <View
-                  style={StyleSheet.flatten([s.lingkaranMaskot, { backgroundColor: warna.latarMaskot }])}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                >
-                  <Image
-                    source={require('../../../assets/mascot-blue.png')}
-                    style={s.maskot}
-                    resizeMode="contain"
-                    accessible={false}
-                  />
+          <View style={adalahDesktop ? s.barisRingkasDesktop : s.tumpukSeksi}>
+            <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
+              <Teks varian="h2">{TEKS_ARAH_SAYA.arahkuJudul}</Teks>
+              {data.arahku.keadaan === 'ada_jalur' ? (
+                <View style={s.daftarChip}>
+                  {data.arahku.chip.map((c) => (
+                    <Sentuh
+                      key={c.id}
+                      peran="button"
+                      label={c.label}
+                      onPress={bukaChipArah}
+                      gaya={({ ditekan, hover }) => [
+                        s.chip,
+                        {
+                          backgroundColor: ditekan || hover ? warna.brand : warna.permukaanLembut,
+                          borderColor: warna.aksen,
+                        },
+                      ]}
+                    >
+                      <Teks varian="badanKecil" warna="teks" gaya={s.chipTeks}>
+                        {c.label}
+                      </Teks>
+                      <Ikon nama="panah" ukuran={ukuran.ikon} warna={warna.aksen} />
+                    </Sentuh>
+                  ))}
                 </View>
-                <Teks varian="judulKecil" rata="center">
-                  {TEKS_ARAH_SAYA.kosongJudul}
-                </Teks>
-                <Teks varian="badanKecil" warna="teksSekunder" rata="center">
-                  {TEKS_ARAH_SAYA.kosongTeks}
-                </Teks>
-                <Tombol
-                  varian="utama"
-                  label={AKSI_KOSONG.label}
-                  onPress={() => router.push(AKSI_KOSONG.href as any)}
-                />
-              </View>
-            )}
-          </View>
-
-          <View style={s.seksi}>
-            {PINTU.map((p) =>
-              p.bobot === 'utama' ? (
-                <View key={p.id} style={StyleSheet.flatten([s.kartuUtamaWadah, { borderColor: warna.aksen }])}>
-                  <Kartu
-                    varian="brand"
-                    judul={p.judul}
-                    keterangan={p.keterangan}
-                    onPress={() => router.push(p.href as any)}
-                  />
+              ) : data.arahku.keadaan === 'belum_tahu' ? (
+                <View
+                  style={StyleSheet.flatten([
+                    s.barisBelumTahu,
+                    { backgroundColor: warna.permukaan, borderColor: warna.garisKontrol },
+                  ])}
+                >
+                  <Teks varian="badanKecil" warna="teksSekunder" gaya={s.fleks}>
+                    {TEKS_ARAH_SAYA.belumTahu}
+                  </Teks>
+                  <Tombol varian="teks" label={TEKS_ARAH_SAYA.ubahArah} onPress={() => setBukaArah(true)} />
                 </View>
               ) : (
                 <Kartu
-                  key={p.id}
+                  varian="lembut"
+                  judul={TEKS_ARAH_SAYA.pilihArahmu}
+                  onPress={() => setBukaArah(true)}
+                />
+              )}
+            </View>
+
+            <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
+              <Teks varian="h2">{TEKS_ARAH_SAYA.langkahJudul}</Teks>
+              {data.langkah ? (
+                <Kartu
                   varian="biasa"
+                  judul={data.langkah.judul}
+                  keterangan={data.langkah.keterangan}
+                  onPress={() => router.push(data.langkah!.href as any)}
+                />
+              ) : (
+                <View
+                  style={StyleSheet.flatten([
+                    s.kosongKartu,
+                    { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
+                  ])}
+                >
+                  <View
+                    style={StyleSheet.flatten([s.lingkaranMaskot, { backgroundColor: warna.latarMaskot }])}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                  >
+                    <Image
+                      source={require('../../../assets/mascot-blue.png')}
+                      style={s.maskot}
+                      resizeMode="contain"
+                      accessible={false}
+                    />
+                  </View>
+                  <Teks varian="judulKecil" rata="center">
+                    {TEKS_ARAH_SAYA.kosongJudul}
+                  </Teks>
+                  <Teks varian="badanKecil" warna="teksSekunder" rata="center">
+                    {TEKS_ARAH_SAYA.kosongTeks}
+                  </Teks>
+                  <Tombol
+                    varian="utama"
+                    label={AKSI_KOSONG.label}
+                    onPress={() => router.push(AKSI_KOSONG.href as any)}
+                  />
+                </View>
+              )}
+            </View>
+          </View>
+
+          <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
+            {PINTU.map((p) =>
+              p.bobot === 'utama' ? (
+                <Kartu
+                  varian="brand"
+                  key={p.id}
+                  judul={p.judul}
+                  keterangan={p.keterangan}
+                  onPress={() => router.push(p.href as any)}
+                />
+              ) : (
+                <Kartu
+                  varian="biasa"
+                  key={p.id}
                   judul={p.judul}
                   keterangan={p.keterangan}
                   onPress={() => router.push(p.href as any)}
                 />
               )
             )}
-          </View>
+          </GridResponsifV2>
 
           {SAKLAR.alatBelajar ? (
             <View style={s.seksi}>
@@ -191,31 +194,34 @@ export function ArahSayaV2() {
                 peran="button"
                 label={TEKS_ARAH_SAYA.alatBelajarJudul}
                 terbuka={alatTerbuka}
+                kontrole="daftar-alat-belajar-v2"
                 onPress={() => setAlatTerbuka((v) => !v)}
-                gaya={({ ditekan }) => [
+                gaya={({ ditekan, hover }) => [
                   s.lipatTombol,
                   {
-                    backgroundColor: ditekan ? warna.brand : warna.permukaan,
-                    borderColor: warna.garisHalus,
+                    backgroundColor: ditekan ? warna.brand : hover ? warna.permukaanLembut : warna.permukaan,
+                    borderColor: warna.garisKontrol,
                   },
                 ]}
               >
                 <Teks varian="judulKecil" gaya={s.fleks}>
                   {TEKS_ARAH_SAYA.alatBelajarJudul}
                 </Teks>
-                <Ikon nama={alatTerbuka ? 'kembali' : 'panah'} ukuran={ukuran.ikon} warna={warna.teksSekunder} />
+                <Ikon nama={alatTerbuka ? 'bawah' : 'panah'} ukuran={ukuran.ikon} warna={warna.teksSekunder} />
               </Sentuh>
               {alatTerbuka ? (
                 <View
+                  nativeID="daftar-alat-belajar-v2"
                   style={StyleSheet.flatten([
                     s.daftarAlat,
                     { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
                   ])}
                 >
-                  {ALAT_BELAJAR_V2.map((a) => (
+                  {ALAT_BELAJAR_V2.map((a, idx) => (
                     <BarisDaftar
                       key={a.id}
                       judul={a.label}
+                      pemisah={idx < ALAT_BELAJAR_V2.length - 1}
                       onPress={() => router.push(a.href as any)}
                     />
                   ))}
@@ -226,10 +232,11 @@ export function ArahSayaV2() {
         </>
       )}
 
-      <Modal
-        visible={bukaArah}
+      <DialogV2
+        terbuka={bukaArah}
+        label={TEKS_ARAH_SAYA.pilihArahmu}
         animationType={kurangiGerak ? 'none' : 'slide'}
-        onRequestClose={tutupArah}
+        onTutup={tutupArah}
       >
         <View style={StyleSheet.flatten([s.modalWadah, { backgroundColor: warna.halaman }])}>
           <View style={StyleSheet.flatten([s.modalBar, { backgroundColor: warna.halaman }])}>
@@ -239,7 +246,7 @@ export function ArahSayaV2() {
             <GerbangArahV2 arah={data.arahModal} />
           </View>
         </View>
-      </Modal>
+      </DialogV2>
     </View>
   );
 }
@@ -250,11 +257,29 @@ const s = StyleSheet.create({
     paddingVertical: ruang.r3,
     gap: ruang.r3,
   },
+  wadahDesktop: {
+    paddingVertical: ruang.r4,
+    gap: ruang.r3,
+  },
+  tumpukSeksi: {
+    gap: ruang.r3,
+  },
+  barisRingkasDesktop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: ruang.r3,
+  },
+  kolomSeksi: {
+    flex: 1,
+    minWidth: 0,
+    gap: ruang.r2,
+  },
   seksi: {
     gap: ruang.r2,
   },
   fleks: {
     flex: 1,
+    minWidth: 0,
   },
   daftarChip: {
     flexDirection: 'row',
@@ -262,6 +287,7 @@ const s = StyleSheet.create({
     gap: ruang.r1,
   },
   chip: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: ruang.r1,
@@ -270,8 +296,12 @@ const s = StyleSheet.create({
     borderRadius: radius.pil,
     borderWidth: garis.tipis,
   },
+  chipTeks: {
+    flexShrink: 1,
+  },
   barisBelumTahu: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: ruang.r2,
     paddingHorizontal: ruang.r2,

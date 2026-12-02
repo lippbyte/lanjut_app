@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { JenisSekolah, Kelas } from '../lib/jenjang';
 import type { KesiapanUjian } from '../lib/kesiapanUjian';
 import { kunciProfilLokal } from '../lib/profilLokal';
-import { bacaToken, hapusToken, simpanToken, type TempatSimpan } from '../lib/sesiAman';
+import { KUNCI_TUNDA_KEBIJAKAN, bacaToken, hapusToken, simpanToken, type TempatSimpan } from '../lib/sesiAman';
 import { kunciTandaArah } from '../lib/tandaArah';
 import { ApiError, apiFetch } from './client';
 import { penyimpananAman } from './penyimpananAman';
@@ -222,7 +222,7 @@ export async function simpanPengguna(pengguna: Pengguna) {
 export async function hapusSesiLokal() {
   sesiSementara = false;
   await hapusToken(penyimpananAman, penyimpananLama);
-  await AsyncStorage.removeItem(KUNCI_PENGGUNA);
+  await AsyncStorage.multiRemove([KUNCI_PENGGUNA, KUNCI_TUNDA_KEBIJAKAN]);
 }
 
 /** Dipanggil saat akun dihapus (LANJUT_009): profil lokal akun itu ikut dibuang dari perangkat. */

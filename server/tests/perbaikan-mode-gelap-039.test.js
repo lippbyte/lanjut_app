@@ -122,7 +122,7 @@ describe('Kontras >= 4,5:1 untuk 18 rute v1 di shell gelap, ModalKebijakanV2, da
     assert.match(shell, /const ruteV1Terang = mode === 'gelap' && butuhWadahTerangV1\(pathname, SAKLAR\);/);
     assert.match(shell, /const latarIsi = ruteV1Terang \? warnaTerang\.halaman : warna\.halaman;/);
     assert.match(shell, /const latarPenuh = ruteV1Terang \? warnaTerang\.halaman : warna\.permukaan;/);
-    assert.match(shell, /<Main style=\{StyleSheet\.flatten\(\[s\.main, \{ backgroundColor: latarIsi \}\]\)\}>/);
+    assert.match(shell, /<Main\s+id="konten-utama"[\s\S]*StyleSheet\.flatten\(\[s\.main,\s*\{\s*backgroundColor:\s*latarIsi\s*\}/);
     assert.match(shell, /backgroundColor: latarPenuh/);
     // Baris 031b yang dikunci tetap utuh
     assert.match(shell, /const tampilPilihMode = modeGelap && pathname === '\/akun';/);
@@ -216,7 +216,8 @@ describe('Maskot PengantarV2, label TabBarV2 font besar, dan kebocoran istilah v
     assert.doesNotMatch(tb, /baris=\{1\}|numberOfLines=\{1\}/);
     assert.match(tb, /paddingHorizontal:\s*0/);
     assert.match(tb, /labelTab:\s*\{\s*width:\s*'100%',?\s*\}/);
-    assert.match(tb, /<Sentuh[\s\S]*peran="tab"[\s\S]*label=\{t\.label\}[\s\S]*terpilih=\{sedang\}/);
+    // Diperbarui LANJUT_049: memakai peran="link" saatIni={sedang} di dalam landmark <Nav>
+    assert.match(tb, /<Sentuh[\s\S]*peran="link"[\s\S]*label=\{t\.label\}[\s\S]*saatIni=\{sedang\}/);
     assert.match(tb, /<IkonTab nama=\{t\.ikon\} terisi=\{sedang\} warnaIkon=\{warnaIkon\} \/>/);
     assert.equal(audit.auditKontras().tabBarDuaBaris, true);
     assert.ok(tema.ukuran.sentuhMin >= 44);
@@ -230,7 +231,8 @@ describe('Maskot PengantarV2, label TabBarV2 font besar, dan kebocoran istilah v
 
   test('Tiga istilah "Data Akun" di teks v2 menjadi "Akun & Privasi"; kalimat persetujuan v1 utuh', () => {
     assert.equal(alurV2.TEKS_PENGANTAR.kelolaData, 'Data bisa diunduh atau dihapus di Akun & Privasi.');
-    assert.equal(jalurV2.TEKS_JALUR_SAYA_V2.prodiKeterangan, 'Prodi impian · Akun & Privasi');
+    // Diperbarui LANJUT_049: teks diperjelas menjadi "Prodi opsional · Ubah di Akun & Privasi" (tetap memakai "Akun & Privasi", bukan "Data Akun")
+    assert.equal(jalurV2.TEKS_JALUR_SAYA_V2.prodiKeterangan, 'Prodi opsional · Ubah di Akun & Privasi');
     assert.equal(jelajahV2.TEKS_JELAJAH_V2.bagianDataAkun, 'Akun & Privasi');
 
     // Tidak ada kebocoran "Data Akun" di hasil audit bahasa v2
@@ -243,7 +245,7 @@ describe('Maskot PengantarV2, label TabBarV2 font besar, dan kebocoran istilah v
 
     // Dokumen draf yang terkait ikut selaras
     assert.ok(baca('docs/draf-teks-alur-masuk-v2.md').includes('Data bisa diunduh atau dihapus di Akun & Privasi.'));
-    assert.ok(baca('docs/draf-teks-jalur-saya-v2.md').includes('Prodi impian · Akun & Privasi'));
+    assert.ok(baca('docs/draf-teks-jalur-saya-v2.md').includes('Prodi opsional · Ubah di Akun & Privasi'));
     assert.ok(baca('docs/draf-teks-jelajah-v2.md').includes('| `bagianDataAkun` | `Akun & Privasi` |'));
 
     // Kalimat persetujuan v1 yang sudah disetujui TIDAK diubah (tetap memuat "Daftar Periksamu")

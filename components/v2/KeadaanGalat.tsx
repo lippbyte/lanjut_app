@@ -35,7 +35,7 @@ export function KeadaanGalat({
       <View style={s.kepala}>
         <Ikon nama="waspada" ukuran={ukuran.ikon} warna={warna.galat} />
         <View style={s.isi}>
-          <Teks varian="judulKecil" warna="galat">
+          <Teks varian="label" warna="galat">
             {judul}
           </Teks>
         </View>

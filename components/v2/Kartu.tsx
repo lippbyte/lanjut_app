@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { elevasi, garis, radius, ruang, ukuran, type PeranWarna } from '../../theme/v2';
@@ -14,15 +14,14 @@ export type VarianKartu = 'biasa' | 'lembut' | 'brand';
 const LATAR: Record<VarianKartu, PeranWarna> = { biasa: 'permukaan', lembut: 'permukaanLembut', brand: 'brand' };
 
 /**
- * Kartu v2 (LANJUT_029, dua mode LANJUT_031b): judul, satu kalimat keterangan, dan isi opsional.
- * Bila onPress ada, seluruh kartu menjadi satu kontrol (peran "button", label = judul) dengan
- * tanda panah Phosphor. Bayangan tipis hanya di mode terang; teks di atas `brand` (`bagianBiru`)
- * memakai `teks` agar kontras tetap lolos.
+ * Kartu v2 (LANJUT_029, disempurnakan LANJUT_051): mendukung `varianJudul` agar tidak melompati H2,
+ * serta menghubungkan `keterangan` dan `galat` via `aria-describedby` pada kartu yang dapat ditekan.
  */
 export function Kartu({
   judul,
   keterangan,
   varian = 'biasa',
+  varianJudul = 'judulKecil',
   onPress,
   labelAksi,
   memuat = false,
@@ -33,6 +32,7 @@ export function Kartu({
   judul?: string;
   keterangan?: string;
   varian?: VarianKartu;
+  varianJudul?: 'h2' | 'judulKecil' | 'label';
   onPress?: () => void;
   /** Label untuk pembaca layar bila berbeda dari judul. */
   labelAksi?: string;
@@ -42,23 +42,31 @@ export function Kartu({
   children?: React.ReactNode;
 }) {
   const { mode, warna } = useTemaV2();
+  const idDasar = useId();
+  const idKet = `${idDasar}-ket`;
+  const idGalat = `${idDasar}-galat`;
+  const dijelaskanOleh = [keterangan ? idKet : null, galat ? idGalat : null].filter(Boolean).join(' ') || undefined;
   const warnaKeterangan = nonaktif ? 'nonaktifTeks' : varian === 'brand' ? 'teks' : 'teksSekunder';
   const isi = memuat ? (
     <PlaceholderMemuat baris={2} label={judul ? `Memuat ${judul}` : 'Memuat'} />
   ) : (
     <View style={s.isi}>
       {judul ? (
-        <Teks varian="judulKecil" warna={nonaktif ? 'nonaktifTeks' : 'teks'}>
+        <Teks varian={varianJudul} warna={nonaktif ? 'nonaktifTeks' : 'teks'}>
           {judul}
         </Teks>
       ) : null}
       {keterangan ? (
-        <Teks varian="badanKecil" warna={warnaKeterangan}>
+        <Teks varian="badanKecil" nativeID={idKet} warna={warnaKeterangan}>
           {keterangan}
         </Teks>
       ) : null}
       {children}
-      {galat ? <PesanStatus jenis="galat" berlatar>{galat}</PesanStatus> : null}
+      {galat ? (
+        <PesanStatus jenis="galat" berlatar nativeID={idGalat}>
+          {galat}
+        </PesanStatus>
+      ) : null}
     </View>
   );
   const latar = warna[nonaktif ? 'nonaktifLatar' : LATAR[varian]];
@@ -75,15 +83,18 @@ export function Kartu({
     <Sentuh
       peran="button"
       label={labelAksi ?? judul ?? 'Buka'}
+      petunjuk={keterangan}
+      dijelaskanOleh={dijelaskanOleh}
+      tidakSah={!!galat}
       onPress={onPress}
       nonaktif={nonaktif}
-      gaya={({ ditekan }) => [
+      gaya={({ ditekan, hover }) => [
         s.kartu,
         s.baris,
         bayangan,
         {
-          borderColor: warna.garisHalus,
-          backgroundColor: ditekan && !nonaktif ? warna.permukaanLembut : latar,
+          borderColor: hover && !nonaktif ? warna.aksen : warna.garisHalus,
+          backgroundColor: (ditekan || hover) && !nonaktif ? (varian === 'lembut' ? warna.permukaan : warna.permukaanLembut) : latar,
         },
       ]}
     >

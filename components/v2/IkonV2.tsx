@@ -1,5 +1,7 @@
 import React from 'react';
+import { Platform, View } from 'react-native';
 import {
+  Briefcase,
   CalendarBlank,
   Camera,
   CaretDown,
@@ -9,17 +11,30 @@ import {
   Compass,
   DeviceMobile,
   DownloadSimple,
+  Eye,
+  EyeSlash,
+  FolderSimple,
+  GraduationCap,
   ImageSquare,
   Info,
   LinkSimple,
+  ListChecks,
   MagnifyingGlass,
   Moon,
+  Pause,
+  Play,
   Plus,
+  ShieldCheck,
+  SidebarSimple,
   SignOut,
+  Signpost,
+  Star,
+  Storefront,
   Sun,
   Trash,
   User,
   Warning,
+  X,
   type Icon,
   type IconWeight,
 } from 'phosphor-react-native';
@@ -34,10 +49,24 @@ const IKON_V2 = {
   centang: Check,
   waspada: Warning,
   info: Info,
+  lihat: Eye,
+  sembunyi: EyeSlash,
   arah: Compass,
   jelajah: MagnifyingGlass,
   waktu: CalendarBlank,
+  langkah: ListChecks,
+  jalur: Signpost,
+  karier: Briefcase,
+  pendidikan: GraduationCap,
+  usaha: Storefront,
+  bintang: Star,
+  jeda: Pause,
+  putar: Play,
+  rekamJejak: FolderSimple,
   profil: User,
+  akun: ShieldCheck,
+  sidebar: SidebarSimple,
+  tutup: X,
   sistem: DeviceMobile,
   terang: Sun,
   gelap: Moon,
@@ -63,14 +92,40 @@ export function Ikon({
   ukuran: u = ukuranToken.ikon,
   warna: w,
   bobot,
+  dekoratif = true,
+  label,
 }: {
   nama: NamaIkonV2;
   ukuran?: number;
   warna?: string;
   bobot?: BobotIkonV2;
+  dekoratif?: boolean;
+  label?: string;
 }) {
   const { warna: warnaTema } = useTemaV2();
   const Komponen = IKON_V2[nama];
   const bobotAktif: IconWeight = bobot ?? (nama === 'centang' ? 'bold' : 'regular');
-  return <Komponen size={u} color={w ?? warnaTema.aksen} weight={bobotAktif} />;
+  const elemen = <Komponen size={u} color={w ?? warnaTema.aksen} weight={bobotAktif} />;
+  if (!dekoratif) {
+    if (!label) return elemen;
+    return (
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={label}
+        role={Platform.OS === 'web' ? 'img' : undefined}
+      >
+        {elemen}
+      </View>
+    );
+  }
+  return (
+    <View
+      aria-hidden={Platform.OS === 'web' ? true : undefined}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {elemen}
+    </View>
+  );
 }

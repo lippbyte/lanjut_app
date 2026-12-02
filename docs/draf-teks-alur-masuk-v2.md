@@ -15,7 +15,7 @@
 Kartu pengantar ketiga hanya menyebut hal yang benar menurut kode:
 - email boleh kosong;
 - kebijakan privasi bisa dibaca lengkap sebelum daftar;
-- pilihan "Tetap masuk di HP ini".
+- pilihan "Tetap masuk di perangkat ini".
 
 Kalimat "Data bisa diunduh atau dihapus di Akun & Privasi." **hanya tampil bila** `EXPO_PUBLIC_KELOLA_DATA_AKUN=1` pada build yang sama.
 
@@ -39,28 +39,30 @@ Kata di layar: **25** dari batas 60.
 
 ### Pengantar, kartu 2
 
-Kata di layar: **26** dari batas 60.
+Kata di layar: **27** dari batas 60.
 
 | Teks | Sumber |
 |---|---|
 | Lewati | DRAF |
 | Tiga jalur | DRAF |
-| Melanjutkan, Bekerja, atau Wirausaha. Boleh lebih dari satu. Belum tahu juga tidak apa-apa. | DRAF |
+| Melanjutkan Pendidikan, Bekerja, atau Wirausaha. Boleh lebih dari satu. Belum tahu juga tidak apa-apa. | DRAF |
 | Kartu 2 dari 3 | DRAF |
+| Sebelumnya | DRAF |
 | Berikutnya | DRAF |
 | Mulai | DRAF |
 | Saya sudah punya akun | DRAF |
 
 ### Pengantar, kartu 3
 
-Kata di layar: **27 (dengan kalimat unduh/hapus data: 35)** dari batas 60.
+Kata di layar: **28 (dengan kalimat unduh/hapus data: 36)** dari batas 60.
 
 | Teks | Sumber |
 |---|---|
 | Lewati | DRAF |
 | Pilihanmu | DRAF |
-| Email boleh kosong. Kebijakan privasi bisa dibaca lengkap. Tetap masuk di HP ini, kamu yang memilih. Data bisa diunduh atau dihapus di Akun & Privasi. | DRAF |
+| Email boleh kosong. Kebijakan privasi bisa dibaca lengkap. Tetap masuk di perangkat ini, kamu yang memilih. Data bisa diunduh atau dihapus di Akun & Privasi. | DRAF |
 | Kartu 3 dari 3 | DRAF |
+| Sebelumnya | DRAF |
 | Mulai | DRAF |
 | Saya sudah punya akun | DRAF |
 
@@ -74,8 +76,8 @@ Kata di layar: **32** dari batas 60.
 | Lanjutkan dengan akun yang sudah kamu buat. | DRAF |
 | Nama pengguna | DRAF |
 | Kata sandi | DRAF |
-| Tetap masuk di HP ini | DRAF |
-| Matikan bila HP ini dipakai bersama. | DRAF |
+| Tetap masuk di perangkat ini | DRAF |
+| Matikan bila perangkat ini dipakai bersama. | DRAF |
 | Masuk | DRAF |
 | Masuk dengan kode email | DRAF |
 | Belum punya akun? Daftar | DRAF |
@@ -90,8 +92,8 @@ Kata di layar: **36** dari batas 60.
 | Kami kirim kode masuk ke email akunmu. | DRAF |
 | Email | DRAF |
 | Email yang tersimpan di akun LANJUT-mu. | DRAF |
-| Tetap masuk di HP ini | DRAF |
-| Matikan bila HP ini dipakai bersama. | DRAF |
+| Tetap masuk di perangkat ini | DRAF |
+| Matikan bila perangkat ini dipakai bersama. | DRAF |
 | Kirim kode | DRAF |
 | Masuk dengan kata sandi | DRAF |
 | Belum punya akun? Daftar | DRAF |
@@ -106,8 +108,8 @@ Kata di layar: **47** dari batas 60.
 | Kami kirim kode masuk ke email akunmu. | DRAF |
 | Kalau nama@contoh.com terdaftar di LANJUT, kode masuk sudah kami kirim ke sana. Kode berlaku 5 menit. | DRAF |
 | Kode masuk | DRAF |
-| Tetap masuk di HP ini | DRAF |
-| Matikan bila HP ini dipakai bersama. | DRAF |
+| Tetap masuk di perangkat ini | DRAF |
+| Matikan bila perangkat ini dipakai bersama. | DRAF |
 | Masuk | DRAF |
 | Kirim ulang kode | DRAF |
 | Ganti email | DRAF |
@@ -259,8 +261,8 @@ Kata di layar: **33** dari batas 60.
 | Kelas | DRAF |
 | Sekolah | DRAF |
 | Prodi impian | DRAF |
-| Tetap masuk di HP ini | DRAF |
-| Matikan bila HP ini dipakai bersama. | DRAF |
+| Tetap masuk di perangkat ini | DRAF |
+| Matikan bila perangkat ini dipakai bersama. | DRAF |
 | Buat akun | DRAF |
 
 ### Daftar: kode dari email (hanya bila email diisi)
@@ -283,9 +285,9 @@ Kata di layar: **23** dari batas 60.
 | Teks | Sumber |
 |---|---|
 | Ke mana setelah lulus? | DRAF |
-| Boleh pilih lebih dari satu. | DRAF |
+| Pilih satu atau lebih jalur, atau mulai dari belum tahu. | DRAF |
 | Boleh pilih lebih dari satu · Belum ada yang dipilih | DRAF |
-| Belum tahu | DRAF |
+| Belum tahu — ingin eksplorasi dulu | DRAF |
 | Simpan dan lanjut | DRAF |
 
 ### Kecenderungan arah: belum ada jalur disetujui
@@ -314,6 +316,8 @@ Kata di layar: **18** dari batas 60.
 | Teks | Kapan tampil | Sumber |
 |---|---|---|
 | Isi nama pengguna dan kata sandi dulu. | Masuk tanpa mengisi | v1 (LoginScreen) |
+| Isi nama pengguna dulu. | Masuk tanpa mengisi nama pengguna | DRAF |
+| Isi kata sandi dulu. | Masuk tanpa mengisi kata sandi | DRAF |
 | Isi email dulu. | Kirim kode tanpa email | v1 (MasukKodeEmail) |
 | Email belum benar. | Email ditolak server | v1 |
 | Kode terdiri dari 6 angka. | Kode bukan 6 angka | v1 |

@@ -23,18 +23,31 @@ export const keluargaHuruf = {
 /** Nama keluarga untuk badan menurut design.md §3. */
 export const HURUF_BADAN_TUJUAN = 'Source Sans 3';
 
-export type VarianTeks = 'h1' | 'h2' | 'judulKecil' | 'badan' | 'badanKecil' | 'keterangan' | 'tombol';
+export type VarianTeks =
+  | 'h1'
+  | 'h2'
+  | 'judulKecil'
+  | 'label'
+  | 'badan'
+  | 'badanTebal'
+  | 'badanKecil'
+  | 'keterangan'
+  | 'tombol';
 
 /** Ukuran dasar dalam pt/dp. Rasio tinggi baris 1,3 untuk judul dan 1,45–1,55 untuk badan. */
 export const tipografi: Readonly<Record<VarianTeks, TextStyle & { fontSize: number; lineHeight: number }>> = {
   h1: { fontFamily: keluargaHuruf.judulTebal, fontSize: 28, lineHeight: 36 },
   h2: { fontFamily: keluargaHuruf.judulSedang, fontSize: 20, lineHeight: 28 },
   judulKecil: { fontFamily: keluargaHuruf.judulTebal, fontSize: 17, lineHeight: 24 },
+  label: { fontFamily: keluargaHuruf.judulTebal, fontSize: 17, lineHeight: 24 },
   badan: { fontFamily: keluargaHuruf.badan, fontSize: 17, lineHeight: 26 },
+  badanTebal: { fontFamily: keluargaHuruf.badanTebal, fontSize: 17, lineHeight: 26 },
   badanKecil: { fontFamily: keluargaHuruf.badan, fontSize: 15, lineHeight: 22 },
   keterangan: { fontFamily: keluargaHuruf.badan, fontSize: 14, lineHeight: 20 },
   tombol: { fontFamily: keluargaHuruf.judulTebal, fontSize: 16, lineHeight: 22 },
 };
+
+export const gayaAngkaTabular: TextStyle = { fontVariant: ['tabular-nums'] };
 
 /** Jarak: kelipatan 8. Tepi kiri-kanan layar 16 (360 px → kolom isi 328 px). */
 export const ruang = {
@@ -72,9 +85,13 @@ export const elevasi = {
  */
 export const ukuran = {
   sentuhMin: 44,
+  ikonCentang: 16,
   ikon: 20,
   ikonBesar: 32,
   lingkaranIkon: 64,
+  kolomGandaMin: 96,
+  pilMin: 96,
+  fokusNeg: -2,
   kerangkaBaris: 16,
   kerangkaPendek: '60%',
 } as const;

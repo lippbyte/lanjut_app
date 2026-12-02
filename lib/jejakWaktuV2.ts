@@ -10,9 +10,10 @@
  * - Tanggal tidak pernah dikarang: bila kosong/tidak sah di data, tampil "Tanggal resmi belum diumumkan".
  * - Butir yang sudah lewat tidak pernah tampil di "Segera" atau "Berikutnya".
  */
-import type { EventSekolah, TahapanLinimasa } from '../api/types';
+import type { EventSekolah, JalurMinat, TahapanLinimasa, Tujuan } from '../api/types';
 import { hitungKata } from './arahSaya';
 import { labelJenis, untukPersiapanEvent } from './eventSekolah';
+import { labelJalur } from './jalurSayaV2';
 import { kelompokJenjang, type Kelas } from './jenjang';
 import {
   STATUS_JADWAL_BERIKUTNYA,
@@ -32,7 +33,7 @@ export const JENDELA_SEGERA_HARI = 30;
 /** Batas maksimal kata teks tetap di layar Jejak Waktu (di luar data). */
 export const BATAS_KATA_JEJAK_WAKTU = 40;
 
-export type JenisButirWaktu = 'tenggat' | 'event' | 'pengumuman';
+export type JenisButirWaktu = 'tenggat' | 'event' | 'pengumuman' | 'tujuan';
 export type KelompokWaktu = 'segera' | 'berikutnya' | 'sudah_lewat';
 
 // TEKS DRAF — belum disetujui Khalifa (docs/draf-teks-jejak-waktu-v2.md).
@@ -53,6 +54,7 @@ export const TEKS_JEJAK_WAKTU = {
   jenisTenggat: 'Tenggat',
   jenisEvent: 'Event',
   jenisPengumuman: 'Pengumuman',
+  jenisTujuan: 'Target tujuan',
 
   labelTerverifikasi: 'Terverifikasi',
   awalanSumber: 'Sumber:',
@@ -61,9 +63,12 @@ export const TEKS_JEJAK_WAKTU = {
   bukaLangkah: 'Buka Langkah Saya',
   tutupRincian: 'Sembunyikan rincian',
   lihatRincian: 'Lihat rincian',
+  perjalananJudul: 'Perkembangan terbaru',
 
   kosongJudul: 'Belum ada jadwal saat ini',
   kosongTeks: 'Siapkan langkahmu pelan saja.',
+  kosongNonPtnJudul: 'Belum ada target waktu',
+  kosongNonPtnTeks: 'Tambahkan target tanggal di tujuanmu atau mulai dari Langkah Saya.',
   // LANJUT_042 (TEKS DRAF): keadaan kosong jujur per jenjang tanpa menunjuk layar kosong (Jalur Saya / Jelajah).
   kosongKelas12Judul: 'Jadwal seleksi 2027 belum diumumkan',
   kosongKelas12Teks: 'SNPMB belum merilis jadwal resmi 2027. Tanggal yang belum resmi tidak kami tampilkan.',
@@ -123,8 +128,9 @@ export function tanggalSahMs(iso: string | null | undefined): number {
   return ms;
 }
 
-/** Label jenis butir untuk tampilan (`Tenggat` / `Event` / `Pengumuman`). */
+/** Label jenis butir untuk tampilan (`Tenggat` / `Event` / `Pengumuman` / `Target tujuan`). */
 export function labelJenisButir(jenis: JenisButirWaktu): string {
+  if (jenis === 'tujuan') return TEKS_JEJAK_WAKTU.jenisTujuan;
   if (jenis === 'pengumuman') return TEKS_JEJAK_WAKTU.jenisPengumuman;
   if (jenis === 'event') return TEKS_JEJAK_WAKTU.jenisEvent;
   return TEKS_JEJAK_WAKTU.jenisTenggat;
@@ -326,26 +332,67 @@ function normalisasiEventSmp(
   };
 }
 
+function normalisasiTargetTujuan(
+  t: Tujuan,
+  daftarJalur: readonly JalurMinat[] | null | undefined,
+  hariIniMs: number
+): ButirJejakWaktu | null {
+  if (t.status !== 'aktif' || !t.target_pada) return null;
+  const tglMs = tanggalSahMs(t.target_pada);
+  if (Number.isNaN(tglMs)) return null;
+  const selisih = Math.round((tglMs - hariIniMs) / SEHARI_MS);
+  const kelompok: KelompokWaktu =
+    selisih < 0 ? 'sudah_lewat' : selisih <= JENDELA_SEGERA_HARI ? 'segera' : 'berikutnya';
+  return {
+    id: `tujuan:${t.id}`,
+    judul: t.judul,
+    kelompok,
+    tanggalTampil: formatTanggal(t.target_pada.trim()),
+    tanggalResmiAda: true,
+    jarakTeks: selisih < 0 ? TEKS_JEJAK_WAKTU.sudahLewatJudul : teksJarakHari(selisih),
+    selisihHari: selisih,
+    jenis: 'tujuan',
+    jenisLabel: TEKS_JEJAK_WAKTU.jenisTujuan,
+    terverifikasi: false,
+    sumberTeks: labelJalur(t, daftarJalur),
+    diperiksaTeks: null,
+    jalurSeleksi: null,
+    catatanRincian: t.uraian?.trim() || null,
+    urutMs: tglMs,
+  };
+}
+
 /**
- * Menyusun isi Jejak Waktu berdasarkan jenjang/kelas akun dan parameter waktu `"sekarang"` (ms UTC)
- * yang dikonversi ke tengah malam `Asia/Jakarta` (`hariIniWib`).
- * - Kelas 12: hanya `tahapan_linimasa` yang `status_verifikasi === 'terverifikasi'` dan `diperiksa_pada != null`.
- * - Kelas 7–9 (SMP): `event_sekolah` milik siswa.
- * - Kelas 10–11: kosong jujur (belum ada tabel jadwal di server; tidak memetakan jalur karangan).
+ * Menyusun isi Jejak Waktu berdasarkan jenjang/kelas akun, target tujuan pribadi semua jalur,
+ * serta jadwal resmi (tahapan SNPMB untuk kelas 12 bila relevan, event sekolah untuk SMP).
  */
 export function susunJejakWaktu(p: {
   kelas: Kelas | null | undefined;
   tahapanLinimasa?: readonly TahapanLinimasa[] | null;
   eventSekolah?: readonly EventSekolah[] | null;
   namaMapel?: Readonly<Record<string, string>>;
+  tujuanAktif?: readonly Tujuan[] | null;
+  daftarJalur?: readonly JalurMinat[] | null;
+  jalurAktifIds?: readonly string[] | null;
+  prodiImpian?: string | null;
   /** Waktu "sekarang" (ms epoch) yang disuntikkan; bawaan `Date.now()`. */
   sekarangMs?: number;
 }): HasilJejakWaktu {
   const hariIni = hariIniWib(p.sekarangMs ?? Date.now());
   const semua: ButirJejakWaktu[] = [];
   const jenjang = kelompokJenjang(p.kelas);
+  const jalurDiketahui = p.jalurAktifIds !== undefined && p.jalurAktifIds !== null;
+  const bolehJadwalPtn =
+    !jalurDiketahui ||
+    p.jalurAktifIds!.includes('melanjutkan') ||
+    Boolean(p.prodiImpian);
 
-  if (jenjang === 'kelas12') {
+  for (const t of p.tujuanAktif ?? []) {
+    const butir = normalisasiTargetTujuan(t, p.daftarJalur, hariIni);
+    if (butir) semua.push(butir);
+  }
+
+  if (jenjang === 'kelas12' && bolehJadwalPtn) {
     for (const t of p.tahapanLinimasa ?? []) {
       if (t.status_verifikasi !== 'terverifikasi' || !t.diperiksa_pada) continue;
       semua.push(normalisasiTahapanLinimasa(t, hariIni));
@@ -395,9 +442,22 @@ export type KeadaanKosongJejakWaktu = {
  */
 export function keadaanKosongJejakWaktu(
   kelas: Kelas | null | undefined,
-  statusJadwal: StatusJadwalBerikutnya = STATUS_JADWAL_BERIKUTNYA
+  statusJadwal: StatusJadwalBerikutnya = STATUS_JADWAL_BERIKUTNYA,
+  jalurAktifIds?: readonly string[] | null,
+  prodiImpian?: string | null
 ): KeadaanKosongJejakWaktu {
   const jenjang = kelompokJenjang(kelas);
+  const jalurDiketahui = jalurAktifIds !== undefined && jalurAktifIds !== null;
+  const fokusNonPtn = jalurDiketahui && !jalurAktifIds!.includes('melanjutkan') && !prodiImpian;
+  if (fokusNonPtn) {
+    return {
+      judul: TEKS_JEJAK_WAKTU.kosongNonPtnJudul,
+      teks: TEKS_JEJAK_WAKTU.kosongNonPtnTeks,
+      metaPeriksa: null,
+      tombolLabel: TEKS_JEJAK_WAKTU.kosongTombolLangkah,
+      tombolHref: '/langkah-saya',
+    };
+  }
   if (jenjang === 'kelas12') {
     const tanggalPeriksa = formatTanggal(statusJadwal.diperiksa_pada);
     const metaPeriksa = tanggalPeriksa

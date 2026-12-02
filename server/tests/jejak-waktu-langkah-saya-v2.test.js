@@ -115,19 +115,23 @@ describe('Saklar mati vs menyala: isolasi v1 dan sambungan navigasi v2', () => {
     assert.ok(!terblokir(mati, '/repo/app/(app)/daftar-periksa.tsx'));
   });
 
-  test('Saklar menyala: tab Jejak Waktu membuka /jejak-waktu (bukan /linimasa); pintu Langkah Saya ke /langkah-saya', () => {
+  test('Saklar menyala: Jejak Waktu (/jejak-waktu) dan Langkah Saya (/langkah-saya) keduanya tampil langsung di tab & pintu Arah Saya', () => {
+    // Diperbarui LANJUT_049: Langkah Saya kini tab utama sejajar dengan Jejak Waktu sehingga PINTU_TAB_V2 di /jejak-waktu tidak perlu menggandakan tautan.
     const tabJejak = navV2.KONFIGURASI_TAB_V2.find((t) => t.id === 'jejak_waktu');
+    const tabLangkah = navV2.KONFIGURASI_TAB_V2.find((t) => t.id === 'langkah_saya');
     assert.ok(tabJejak);
+    assert.ok(tabLangkah);
     assert.equal(tabJejak.href, '/jejak-waktu');
+    assert.equal(tabLangkah.href, '/langkah-saya');
     assert.notEqual(tabJejak.href, '/linimasa');
 
     for (const discover of [false, true]) {
       const aktif = navV2.daftarTabV2({ discover, jalurTujuan: false, portofolio: false });
       assert.equal(aktif.find((t) => t.id === 'jejak_waktu').href, '/jejak-waktu');
+      assert.equal(aktif.find((t) => t.id === 'langkah_saya').href, '/langkah-saya');
     }
 
-    const pintuJejak = navV2.PINTU_TAB_V2.find((p) => p.diRute === '/jejak-waktu');
-    assert.deepEqual(pintuJejak, { diRute: '/jejak-waktu', keHref: '/langkah-saya', label: 'Langkah Saya' });
+    assert.equal(navV2.PINTU_TAB_V2.find((p) => p.diRute === '/jejak-waktu'), undefined);
 
     const pintuArah = arahSaya.daftarPintuArahSaya({ discover: false, jalurTujuan: false, portofolio: false });
     assert.equal(pintuArah.find((p) => p.id === 'langkah_saya').href, '/langkah-saya');
@@ -304,7 +308,7 @@ describe('Langkah Saya v2: kontrak API kemajuan, progres 0/sebagian/semua, dan b
 
     const hook = baca('hooks/useLangkahSayaV2.ts');
     assert.match(hook, /import \{ useKemajuan, useTandaiKemajuan \} from '\.\/useKemajuan';/);
-    assert.match(hook, /import \{ useButirPribadi, useHapusButirPribadi, useTandaiButirPribadi \} from '\.\/useButirPribadi';/);
+    assert.match(hook, /useButirPribadi[\s\S]*useHapusButirPribadi[\s\S]*useTandaiButirPribadi[\s\S]*from '\.\/useButirPribadi';/);
     assert.match(hook, /tandaiKemajuan\.mutate\(\{ butirId: rencana\.butirId, selesai: rencana\.selesai \}\);/);
     assert.match(hook, /tandaiPribadi\.mutate\(\{ id: rencana\.id, selesai: rencana\.selesai \}\);/);
     assert.match(hook, /hapusPribadi\.mutate\(id\);/);
@@ -422,8 +426,8 @@ describe('Keadaan kosong (maskot #B4E1EB dua mode), memuat, galat, aksesibilitas
   test('Semua kontrol berlabel, target sentuh >= 44 pt (Sentuh), checkbox meneruskan checked, dan reduce motion dihormati', () => {
     assert.ok(tema.ukuran.sentuhMin >= 44);
     const sentuhSumber = baca('components/v2/Sentuh.tsx');
-    assert.match(sentuhSumber, /accessibilityState=\{\{ disabled: mati, busy: sibuk, selected: terpilih, checked: dicentang, expanded: terbuka \}\}/);
-    assert.match(sentuhSumber, /aria-checked=\{dicentang\}/);
+    assert.match(sentuhSumber, /accessibilityState=\{\{ disabled: mati, busy: sibuk, selected: ariaSelected, checked: ariaChecked, expanded: terbuka \}\}/);
+    assert.match(sentuhSumber, /aria-checked=\{ariaChecked\}/);
 
     let jumlahCheckbox = 0;
     for (const rel of ['components/screens/v2/JejakWaktuV2.tsx', 'components/screens/v2/LangkahSayaV2.tsx']) {

@@ -31,15 +31,16 @@ after(async () => {
   }
 });
 
-test('Berkas memuat tiga jalur, semua deskripsi bertanda draf, satu kalimat, dan metadata lengkap', () => {
+test('Berkas memuat tiga jalur PO-approved, satu kalimat netral, dan metadata lengkap', () => {
   assert.deepEqual(BERKAS.data.map((d) => d.id), ['melanjutkan', 'bekerja', 'wirausaha']);
-  assert.match(BERKAS._peringatan, /DRAF/);
+  assert.deepEqual(BERKAS.data.map((d) => d.nama), ['Melanjutkan Pendidikan', 'Bekerja', 'Wirausaha']);
+  assert.match(BERKAS._peringatan, /disetujui PO/i);
   assert.equal(BERKAS.asal, 'Product Strategy v2.1');
   assert.equal(BERKAS.sumber, 'resmi');
   assert.equal(BERKAS.pemilik, 'tim');
   assert.ok('diperiksa_pada' in BERKAS);
   for (const d of BERKAS.data) {
-    assert.equal(d.status_teks, 'draf', d.id);
+    assert.equal(d.status_teks, 'disetujui', d.id);
     assert.equal(d.deskripsi_singkat.match(/\./g).length, 1, `${d.id}: satu kalimat`);
   }
 });
@@ -58,7 +59,7 @@ test('Benih dua kali: tiga baris dari berkas, tanpa duplikat, isi sama', async (
     assert.equal(b.id, d.id);
     assert.equal(b.nama, d.nama);
     assert.equal(b.deskripsi_singkat, d.deskripsi_singkat);
-    assert.equal(b.status_teks, 'draf');
+    assert.equal(b.status_teks, 'disetujui');
     assert.equal(b.urutan, d.urutan);
     assert.equal(b.aktif, 1);
     assert.equal(b.sumber, 'resmi');

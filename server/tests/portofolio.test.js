@@ -188,9 +188,9 @@ test('jalur_minat: hanya jalur aktif yang disetujui (K37); draf, tak dikenal, ti
   const b = await akun();
   await UJI.siapkan();
   for (const id of Object.values(UJI.id)) assert.equal((await buatButir(a, { jalur_minat_id: id })).jalur_minat_id, id);
-  // K37 (LANJUT_023): jalur yang teksnya masih draf tidak bisa ditautkan, sama dengan memilih jalur.
+  // K37 (LANJUT_023): jalur yang teksnya masih draf atau nonaktif tidak bisa ditautkan, sama dengan memilih jalur.
   const milik = await buatButir(a);
-  for (const id of ['melanjutkan', 'bekerja', 'wirausaha', UJI.idMati]) {
+  for (const id of [UJI.idDraf, UJI.idMati]) {
     for (const res of [
       await panggil('POST', '/butir-bukti', a.token, { judul: 'x', jenis: 'karya', jalur_minat_id: id }),
       await panggil('PATCH', `/butir-bukti/${milik.id}`, a.token, { jalur_minat_id: id }),

@@ -82,10 +82,15 @@ export function TemaV2Provider({ children }: { children: React.ReactNode }) {
     if (!SAKLAR_MODE_GELAP || Platform.OS !== 'web' || typeof document === 'undefined') return;
     document.documentElement.style.backgroundColor = warna.halaman;
     document.documentElement.style.colorScheme = mode === 'gelap' ? 'dark' : 'light';
+    document.documentElement.style.setProperty('--lanjut-fokus', warna.fokus);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', mode === 'gelap' ? warna.halaman : warna.aksen);
+    }
     if (document.body) {
       document.body.style.backgroundColor = warna.halaman;
     }
-  }, [mode, warna.halaman]);
+  }, [mode, warna.halaman, warna.fokus, warna.aksen]);
 
   const nilai = useMemo(
     () => ({

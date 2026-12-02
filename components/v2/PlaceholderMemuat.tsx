@@ -35,7 +35,14 @@ export function PlaceholderMemuat({ baris = 3, label = 'Memuat' }: { baris?: num
   }, [kurangiGerak, denyut]);
 
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityState={{ busy: true }} style={s.wadah}>
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityState={{ busy: true }}
+      aria-busy={Platform.OS === 'web' ? true : undefined}
+      style={s.wadah}
+    >
       {Array.from({ length: baris }, (_, i) => (
         <Animated.View
           key={i}

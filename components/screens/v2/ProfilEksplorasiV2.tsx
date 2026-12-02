@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { ProfilEksplorasi } from '../../../api/types';
 import {
@@ -9,6 +9,7 @@ import {
   useRiwayatProfilV2,
 } from '../../../hooks/useJelajahV2';
 import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
+import { useResponsifV2 } from '../../../hooks/useResponsifV2';
 import {
   BATAS_DISCOVER,
   GALAT_ISIAN_DISCOVER,
@@ -26,6 +27,7 @@ import {
 import { elevasi, garis, radius, ruang, tataLetak } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
 import { Isian, PesanStatus, PlaceholderMemuat, Teks, Tombol } from '../../v2';
+import { DialogV2 } from './DialogV2';
 import { KartuMaskotKosongJelajahV2, KeadaanNonSiapJelajahV2 } from './JelajahV2';
 
 const PERILAKU_PAPAN_KETIK = Platform.OS === 'ios' ? 'padding' : undefined;
@@ -40,6 +42,7 @@ const PERILAKU_PAPAN_KETIK = Platform.OS === 'ios' ? 'padding' : undefined;
  */
 export function ProfilEksplorasiV2() {
   const { mode, warna } = useTemaV2();
+  const { pakaiSidebar, lebarKonten } = useResponsifV2();
   const kurangiGerak = useKurangiGerak();
   const profil = useProfilEksplorasiV2();
   const [modalTerbuka, setModalTerbuka] = useState(false);
@@ -61,7 +64,7 @@ export function ProfilEksplorasiV2() {
   const bayangan = mode === 'terang' ? elevasi.angkat : elevasi.datar;
 
   return (
-    <View style={s.wadah}>
+    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
       <View style={s.kepala}>
         <Teks varian="h1">{T.judulProfil}</Teks>
         <Teks varian="badan" warna="teksSekunder">
@@ -123,10 +126,11 @@ export function ProfilEksplorasiV2() {
 
       {jumlahVersi > 1 && bukaRiwayat ? <DaftarRiwayatProfilV2 /> : null}
 
-      <Modal
-        visible={modalTerbuka}
+      <DialogV2
+        terbuka={modalTerbuka}
+        label={terkini ? T.formProfilJudulUbah : T.formProfilJudulBaru}
         animationType={kurangiGerak ? 'none' : 'slide'}
-        onRequestClose={() => setModalTerbuka(false)}
+        onTutup={() => setModalTerbuka(false)}
       >
         <KeyboardAvoidingView
           behavior={PERILAKU_PAPAN_KETIK}
@@ -145,7 +149,12 @@ export function ProfilEksplorasiV2() {
           </View>
 
           <ScrollView contentContainerStyle={s.modalGulir} keyboardShouldPersistTaps="handled">
-            <View style={s.modalKolom}>
+            <View
+              style={StyleSheet.flatten([
+                s.modalKolom,
+                pakaiSidebar && { maxWidth: lebarKonten('modal') },
+              ])}
+            >
               <FormProfilV2
                 key={terkini?.id ?? 'baru'}
                 awal={terkini}
@@ -158,7 +167,7 @@ export function ProfilEksplorasiV2() {
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
-      </Modal>
+      </DialogV2>
     </View>
   );
 }
@@ -370,6 +379,10 @@ const s = StyleSheet.create({
   wadah: {
     paddingHorizontal: ruang.tepi,
     paddingVertical: ruang.r3,
+    gap: ruang.r3,
+  },
+  wadahDesktop: {
+    paddingVertical: ruang.r4,
     gap: ruang.r3,
   },
   kepala: {

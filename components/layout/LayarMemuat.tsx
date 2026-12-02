@@ -8,7 +8,13 @@ export function LayarMemuat() {
   const { mode, warna, saklarAktif } = useTemaV2();
   const gelap = saklarAktif && mode === 'gelap';
   return (
-    <View style={[styles.layar, gelap && { backgroundColor: warna.halaman }]}>
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Memuat aplikasi"
+      accessibilityState={{ busy: true }}
+      style={[styles.layar, gelap && { backgroundColor: warna.halaman }]}
+    >
       <ActivityIndicator size="large" color={gelap ? warna.aksen : color.blue500} />
     </View>
   );

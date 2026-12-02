@@ -1,6 +1,7 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
 
+import { TEKS_AKUN_PRIVASI_V2 } from '../../../lib/akunPrivasiV2';
 import { TEKS_MODE_TAMPILAN } from '../../../lib/modeTampilan';
 import { garis, keluargaHuruf, radius, ruang, ukuran } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
@@ -16,10 +17,30 @@ import { Ikon, Kartu, Sentuh, Teks } from '../../v2';
  */
 export function PilihModeTampilanV2() {
   const { warna, pilihan, ubahPilihan, saklarAktif } = useTemaV2();
+  const [pengumumanStatus, setPengumumanStatus] = useState('');
+  const pilihanAwalRef = useRef(pilihan);
+
+  useEffect(() => {
+    if (pilihan !== pilihanAwalRef.current) {
+      pilihanAwalRef.current = pilihan;
+      setPengumumanStatus(TEKS_AKUN_PRIVASI_V2.statusTemaBerubah);
+    }
+  }, [pilihan]);
+
   if (!saklarAktif) return null;
 
   return (
     <Kartu judul={TEKS_MODE_TAMPILAN.judul} keterangan={TEKS_MODE_TAMPILAN.ringkasan}>
+      {Platform.OS === 'web' ? (
+        <View
+          nativeID="status-pilih-mode"
+          style={s.srOnlyWeb}
+          accessibilityLiveRegion="polite"
+          {...({ tabIndex: -1, role: 'status', 'aria-live': 'polite' } as any)}
+        >
+          <Teks varian="keterangan">{pengumumanStatus}</Teks>
+        </View>
+      ) : null}
       <View
         style={s.daftar}
         accessibilityRole="radiogroup"
@@ -35,12 +56,12 @@ export function PilihModeTampilanV2() {
               terpilih={aktif}
               dicentang={aktif}
               onPress={() => ubahPilihan(o.nilai)}
-              gaya={({ ditekan }) => [
+              gaya={({ ditekan, hover }) => [
                 s.opsi,
                 { borderColor: warna.garisKontrol, backgroundColor: warna.halaman },
                 aktif
                   ? { backgroundColor: warna.permukaanLembut, borderColor: warna.aksen, borderWidth: garis.fokus }
-                  : ditekan
+                  : ditekan || hover
                     ? { backgroundColor: warna.permukaanLembut }
                     : null,
               ]}
@@ -69,6 +90,13 @@ export function PilihModeTampilanV2() {
 
 const s = StyleSheet.create({
   daftar: { gap: ruang.r1 },
+  srOnlyWeb: {
+    position: 'absolute',
+    left: -9999,
+    width: garis.tipis,
+    height: garis.tipis,
+    overflow: 'hidden',
+  },
   opsi: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -78,6 +106,6 @@ const s = StyleSheet.create({
     borderRadius: radius.kecil,
     borderWidth: garis.tipis,
   },
-  label: { flex: 1 },
+  label: { flex: 1, minWidth: 0, flexShrink: 1 },
   labelAktif: { fontFamily: keluargaHuruf.badanTebal },
 });

@@ -169,23 +169,37 @@ export type Kemajuan = {
   selesai_pada: string | null;
 };
 
-// Butir Daftar Periksa milik akun (LANJUT_034, butir-pribadi.layanan.js
-// `bentukButir`). Hasil "Simpan" di F3 (mapel_tka) dan F10 (riset_kampus);
-// centangnya ada di butir ini sendiri, bukan di /kemajuan.
-export type JenisButirPribadi = 'mapel_tka' | 'riset_kampus';
+// Butir Daftar Periksa / Langkah Pribadi milik akun (LANJUT_034, diperluas Task 050,
+// butir-pribadi.layanan.js `bentukButir`). Mendukung langkah prodi (mapel_tka, riset_kampus),
+// saran jalur terkurasi (langkah_jalur), dan langkah pribadi bebas (langkah_kustom).
+export type JenisButirPribadi = 'mapel_tka' | 'riset_kampus' | 'langkah_jalur' | 'langkah_kustom';
 export type ButirPribadi = {
   id: string;
   jenis: JenisButirPribadi;
-  prodi_id: string;
+  prodi_id: string | null;
+  jalur_minat_id?: string | null;
+  jalur_belum_tersedia?: boolean;
+  tujuan_id?: string | null;
+  kode_templat?: string | null;
   judul: string;
+  catatan?: string | null;
   kategori_id: string;
   kategori_nama: string;
   selesai_pada: string | null;
+  ditunda_pada?: string | null;
   dibuat_pada: string;
 };
 export type SimpanButirPribadi =
-  | { jenis: 'mapel_tka'; prodi_id: string; mapel_ids: string[] }
-  | { jenis: 'riset_kampus'; prodi_id: string };
+  | { jenis: 'mapel_tka'; prodi_id: string; mapel_ids: string[]; tujuan_id?: string | null; catatan?: string | null }
+  | { jenis: 'riset_kampus'; prodi_id: string; tujuan_id?: string | null; catatan?: string | null }
+  | { jenis: 'langkah_jalur'; kode_templat: string; judul: string; jalur_minat_id?: string | null; tujuan_id?: string | null; catatan?: string | null }
+  | { jenis: 'langkah_kustom'; judul: string; jalur_minat_id?: string | null; tujuan_id?: string | null; catatan?: string | null };
+export type UbahButirPribadi = {
+  judul?: string;
+  jalur_minat_id?: string | null;
+  tujuan_id?: string | null;
+  catatan?: string | null;
+};
 
 // F6 Arsip Belajar (LANJUT_039) — kartu.layanan.js `bentukKartu`. Kategori
 // kartu = `mapel_id` (tabel `mapel`, daftar yang sama dengan F3). "Soal" bila
@@ -403,6 +417,7 @@ export type Tujuan = {
   judul: string;
   uraian: string | null;
   target_pada: string | null;
+  prioritas?: boolean;
   status: StatusTujuan;
   diubah_dari_id: string | null;
   dibuat_pada: string;

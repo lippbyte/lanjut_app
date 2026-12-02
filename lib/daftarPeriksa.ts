@@ -63,6 +63,7 @@ const URUTAN_PRIBADI = 1000;
 export function gabungButirPribadi(kategori: KategoriDaftarPeriksa[], pribadi: ButirPribadi[]): KategoriDaftarPeriksa[] {
   const hasil = kategori.map((k) => ({ ...k, butir: [...k.butir] }));
   pribadi.forEach((p, i) => {
+    if (p.ditunda_pada) return;
     const butir: ButirDaftarPeriksa = {
       id: p.id,
       judul: p.judul,

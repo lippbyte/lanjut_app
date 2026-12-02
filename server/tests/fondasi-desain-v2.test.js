@@ -153,9 +153,9 @@ describe('Target sentuh dan aksesibilitas bawaan', () => {
     assert.match(s, /\n  peran: PeranSentuh;\n  label: string;\n/);
     assert.match(s, /accessibilityRole=\{peran\}/);
     assert.match(s, /accessibilityLabel=\{label\}/);
-    assert.match(s, /accessibilityState=\{\{ disabled: mati, busy: sibuk, selected: terpilih, checked: dicentang, expanded: terbuka \}\}/);
-    // react-native-web 0.21 tidak membaca accessibilityState; keadaan harus juga lewat aria-*.
-    for (const a of ['aria-disabled={mati}', 'aria-busy={sibuk}', 'aria-selected={terpilih}', 'aria-checked={dicentang}', 'aria-expanded={terbuka}']) assert.ok(s.includes(a), a);
+    assert.match(s, /accessibilityState=\{\{ disabled: mati, busy: sibuk, selected: ariaSelected, checked: ariaChecked, expanded: terbuka \}\}/);
+    // react-native-web 0.21 tidak membaca accessibilityState; keadaan harus juga lewat aria-* yang sah per peran WAI-ARIA.
+    for (const a of ['aria-disabled={mati}', 'aria-busy={sibuk}', 'aria-selected={ariaSelected}', 'aria-checked={ariaChecked}', 'aria-expanded={terbuka}']) assert.ok(s.includes(a), a);
     assert.match(s, /onFocus=\{\(\) => setFokus\(true\)\}/);
   });
 

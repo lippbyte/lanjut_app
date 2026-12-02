@@ -27,5 +27,6 @@ export function useButirDaftarPeriksa(filter: Filter = {}, enabled = true) {
         query: { kelas: filter.kelas, jalur_seleksi: filter.jalur_seleksi, rumpun: filter.rumpun },
       }),
     enabled,
+    staleTime: 5 * 60 * 1000,
   });
 }

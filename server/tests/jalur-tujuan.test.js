@@ -102,6 +102,7 @@ const SEMUA_RUTE = [
   ['GET', `/tujuan/${ID}/riwayat`],
   ['POST', `/tujuan/${ID}/versi`],
   ['PATCH', `/tujuan/${ID}/status`],
+  ['PATCH', `/tujuan/${ID}/prioritas`],
   ['PATCH', `/tujuan/bukti/${ID}`],
 ];
 
@@ -117,20 +118,21 @@ test('Gerbang: 401 tanpa sesi, 403 bila kebijakan privasi belum diterima', async
 
 // --- jalur ----------------------------------------------------------------------------
 
-// K37 (13 Nov 2026): daftar jalur hanya berisi jalur yang teksnya sudah disetujui.
-test('K37: jalur draf tidak pernah terkirim; selama semua teks jalur masih draf, daftarnya kosong', async () => {
+// K37 (13 Nov 2026) & Task 050: tiga jalur inti PO sudah disetujui dan tampil setara; jalur draf/nonaktif tidak pernah terkirim.
+test('K37 & Task 050: tiga jalur inti disetujui tampil, sementara jalur draf dan nonaktif tidak pernah terkirim', async () => {
+  await siapkanJalurUji();
   const konten = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'data-konten', 'jalur-minat.json'), 'utf8'));
-  assert.ok(konten.data.every((j) => j.status_teks === 'draf'), 'tes ini mengandaikan teks jalur di data konten masih draf');
-  const [draf] = await pool.query("SELECT id, nama, deskripsi_singkat FROM jalur_minat WHERE status_teks <> 'disetujui'");
-  assert.ok(draf.length >= 3);
+  assert.ok(konten.data.every((j) => j.status_teks === 'disetujui'));
   const a = await akun();
   const res = await panggil('GET', '/jalur-minat', a.token);
   assert.equal(res.status, 200);
-  assert.deepEqual(res.json.data, []);
+  const ids = res.json.data.map((j) => j.id);
+  for (const id of ['melanjutkan', 'bekerja', 'wirausaha']) {
+    assert.ok(ids.includes(id), `jalur disetujui ${id} harus tampil`);
+  }
   const teks = JSON.stringify(res.json);
-  for (const j of draf) {
-    assert.ok(!teks.includes(j.deskripsi_singkat), `deskripsi draf terkirim: ${j.id}`);
-    assert.ok(!teks.includes(`"${j.id}"`), `id jalur draf terkirim: ${j.id}`);
+  for (const tersembunyi of [UJI.idDraf, JALUR_UJI_MATI]) {
+    assert.ok(!teks.includes(`"${tersembunyi}"`), `jalur non-aktif/draf terkirim: ${tersembunyi}`);
   }
 });
 
@@ -150,7 +152,10 @@ test('K37: jalur yang sudah disetujui terkirim, draf dan nonaktif tidak (SQL asl
     await sisip(`uji-k37-mati-${akhiran}`, 'disetujui', 0);
     await sisip(`uji-k37-draf-${akhiran}`, 'draf', 1);
     const hasil = await jalurMinatRepo.daftarDisetujui(koneksi);
-    assert.deepEqual(hasil.map((j) => j.id), [`uji-k37-setuju-${akhiran}`]);
+    const ids = hasil.map((j) => j.id);
+    assert.ok(ids.includes(`uji-k37-setuju-${akhiran}`));
+    assert.equal(ids.includes(`uji-k37-mati-${akhiran}`), false);
+    assert.equal(ids.includes(`uji-k37-draf-${akhiran}`), false);
     assert.ok(hasil.every((j) => j.status_teks === 'disetujui'));
   } finally {
     await koneksi.rollback();
@@ -199,10 +204,8 @@ test('Memilih dua jalur sekaligus, menjeda, lalu memilih lagi: riwayat tidak per
 test('K37 lanjutan: jalur draf, nonaktif, atau tidak ada ditolak dengan jawaban yang sama, "Jalur belum tersedia"', async () => {
   await siapkanJalurUji();
   const a = await akun();
-  const [[draf]] = await pool.query("SELECT id FROM jalur_minat WHERE id = 'melanjutkan' AND aktif = 1 AND status_teks = 'draf'");
-  assert.ok(draf, 'jalur melanjutkan diharapkan masih draf di data konten');
   const jawaban = [];
-  for (const id of ['melanjutkan', 'bekerja', 'wirausaha', JALUR_UJI_MATI, 'tidak-ada']) {
+  for (const id of [UJI.idDraf, JALUR_UJI_MATI, 'tidak-ada']) {
     const res = await panggil('POST', '/jalur-minat/saya', a.token, { jalur_minat_id: id });
     assert.equal(res.status, 400, id);
     assert.equal(res.json.galat.kode, 'JALUR_BELUM_TERSEDIA', id);
@@ -212,8 +215,10 @@ test('K37 lanjutan: jalur draf, nonaktif, atau tidak ada ditolak dengan jawaban 
   assert.equal(new Set(jawaban).size, 1, 'draf, nonaktif, dan tidak ada tidak boleh bisa dibedakan');
   const [[{ n }]] = await pool.query('SELECT COUNT(*) AS n FROM pengguna_jalur_minat WHERE pengguna_id = ?', [a.id]);
   assert.equal(n, 0, 'tidak ada babak yang tercatat untuk jalur yang ditolak');
-  const ok = await panggil('POST', '/jalur-minat/saya', a.token, { jalur_minat_id: JALUR_UJI.wirausaha });
-  assert.equal(ok.status, 201, 'jalur yang disetujui tetap bisa dipilih');
+  for (const inti of ['melanjutkan', 'bekerja', 'wirausaha']) {
+    const ok = await panggil('POST', '/jalur-minat/saya', a.token, { jalur_minat_id: inti });
+    assert.equal(ok.status, 201, `jalur inti disetujui ${inti} harus bisa dipilih`);
+  }
 });
 
 test('Jalur: status aktif tidak bisa dikirim lewat PATCH', async () => {
@@ -333,7 +338,7 @@ test('K37, penutupan celah: tujuan dan butir bukti hanya bisa ditautkan ke jalur
   const [[{ jumlahTujuan }]] = await pool.query('SELECT COUNT(*) AS jumlahTujuan FROM tujuan WHERE pengguna_id = ?', [a.id]);
 
   const jawaban = [];
-  for (const id of ['melanjutkan', 'bekerja', 'wirausaha', JALUR_UJI_MATI, 'tidak-ada']) {
+  for (const id of [UJI.idDraf, JALUR_UJI_MATI, 'tidak-ada']) {
     for (const [m, j, badan] of [
       ['POST', '/tujuan', { judul: 'Ke jalur draf', jalur_minat_id: id }],
       ['POST', `/tujuan/${t.id}/versi`, { jalur_minat_id: id }],
@@ -484,4 +489,96 @@ test('Kontrak lama tidak berubah: medan /pengguna/saya sama sebelum dan sesudah 
   assert.deepEqual(Object.keys(sesudah).sort(), Object.keys(sebelum).sort());
   assert.ok('prodi_impian' in sesudah);
   assert.ok(!('jalur_minat' in sesudah) && !('tujuan' in sesudah), 'tidak ada medan baru di profil lama');
+});
+
+test('Task 050: duplikasi tujuan aktif dicegah (409), multi-jalur bebas, prioritas, reaktivasi, dan langkah ikut versi baru', async () => {
+  const a = await akun();
+  const b = await akun();
+
+  // Banyak tujuan lintas jalur + prioritas opsional.
+  const tKerja = await panggil('POST', '/tujuan', a.token, {
+    judul: 'Siap melamar mekanik',
+    jalur_minat_id: 'bekerja',
+    prioritas: true,
+  });
+  assert.equal(tKerja.status, 201);
+  assert.equal(tKerja.json.data.prioritas, true);
+
+  const tUsaha = await panggil('POST', '/tujuan', a.token, {
+    judul: 'Siap melamar mekanik',
+    jalur_minat_id: 'wirausaha',
+  });
+  assert.equal(tUsaha.status, 201, 'judul sama pada jalur berbeda diperbolehkan');
+  assert.equal(tUsaha.json.data.prioritas, false);
+
+  // Duplikasi aktif pada jalur & judul sama (abaikan kapitalisasi/spasi) -> 409 TUJUAN_SUDAH_ADA.
+  const duplikat = await panggil('POST', '/tujuan', a.token, {
+    judul: '  siap MELAMAR mekanik ',
+    jalur_minat_id: 'bekerja',
+  });
+  assert.equal(duplikat.status, 409);
+  assert.equal(duplikat.json.galat.kode, 'TUJUAN_SUDAH_ADA');
+
+  // Toggle prioritas tanpa mencabangkan versi; isolasi antar-akun.
+  const prio = await panggil('PATCH', `/tujuan/${tKerja.json.data.id}/prioritas`, a.token, { prioritas: false });
+  assert.equal(prio.status, 200);
+  assert.equal(prio.json.data.prioritas, false);
+  assert.equal((await panggil('PATCH', `/tujuan/${tKerja.json.data.id}/prioritas`, b.token, { prioritas: true })).status, 404);
+
+  // Kaitkan langkah pribadi ke v1 lalu perbarui tujuan ke v2: langkah aktif otomatis ikut ke v2!
+  const langkah = await panggil('POST', '/butir-pribadi', a.token, {
+    jenis: 'langkah_kustom',
+    judul: 'Susun daftar keterampilan bengkel',
+    jalur_minat_id: 'bekerja',
+    tujuan_id: tKerja.json.data.id,
+  });
+  assert.equal(langkah.status, 201);
+  assert.equal(langkah.json.data.tujuan_id, tKerja.json.data.id);
+
+  const v2 = await panggil('POST', `/tujuan/${tKerja.json.data.id}/versi`, a.token, {
+    judul: 'Siap melamar teknisi otomotif',
+    prioritas: true,
+  });
+  assert.equal(v2.status, 201);
+  assert.equal(v2.json.data.prioritas, true);
+
+  const langkahSesudah = (await panggil('GET', '/butir-pribadi', a.token)).json.data;
+  const pindah = langkahSesudah.find((l) => l.id === langkah.json.data.id);
+  assert.equal(pindah.tujuan_id, v2.json.data.id, 'langkah aktif ikut berpindah ke versi tujuan terbaru');
+
+  // Arsipkan (ditinggalkan) -> tujuan baru identik boleh dibuat jika diinginkan; tetapi reaktivasi ditolak 409 bila bentrok, berhasil bila tidak bentrok.
+  const arsip = await panggil('PATCH', `/tujuan/${v2.json.data.id}/status`, a.token, { status: 'ditinggalkan' });
+  assert.equal(arsip.status, 200);
+  assert.equal(arsip.json.data.status, 'ditinggalkan');
+  assert.equal((await panggil('PATCH', `/tujuan/${v2.json.data.id}/prioritas`, a.token, { prioritas: false })).status, 409);
+
+  const pengganti = await panggil('POST', '/tujuan', a.token, {
+    judul: 'Siap melamar teknisi otomotif',
+    jalur_minat_id: 'bekerja',
+  });
+  assert.equal(pengganti.status, 201);
+
+  const reaktifBentrok = await panggil('PATCH', `/tujuan/${v2.json.data.id}/status`, a.token, { status: 'aktif' });
+  assert.equal(reaktifBentrok.status, 409);
+  assert.equal(reaktifBentrok.json.galat.kode, 'TUJUAN_SUDAH_ADA');
+
+  // Arsipkan pengganti -> arsip lama bisa diaktifkan kembali.
+  await panggil('PATCH', `/tujuan/${pengganti.json.data.id}/status`, a.token, { status: 'ditinggalkan' });
+  const reaktifOk = await panggil('PATCH', `/tujuan/${v2.json.data.id}/status`, a.token, { status: 'aktif' });
+  assert.equal(reaktifOk.status, 200);
+  assert.equal(reaktifOk.json.data.status, 'aktif');
+
+  // Versi lama ('diubah') maupun 'tercapai' tetap tidak bisa diaktifkan lagi lewat /status.
+  assert.equal((await panggil('PATCH', `/tujuan/${tKerja.json.data.id}/status`, a.token, { status: 'aktif' })).status, 409);
+  const selesai = await panggil('PATCH', `/tujuan/${v2.json.data.id}/status`, a.token, { status: 'tercapai' });
+  assert.equal(selesai.status, 200);
+  assert.equal((await panggil('PATCH', `/tujuan/${v2.json.data.id}/status`, a.token, { status: 'aktif' })).status, 409);
+
+  // Permintaan serentak (double submit / dua tab) dengan judul & jalur sama tetap mengembalikan [201, 409].
+  const serentak = await Promise.all([
+    panggil('POST', '/tujuan', a.token, { judul: 'Lulus uji keterampilan bengkel serentak', jalur_minat_id: 'bekerja' }),
+    panggil('POST', '/tujuan', a.token, { judul: 'Lulus uji keterampilan bengkel serentak', jalur_minat_id: 'bekerja' }),
+  ]);
+  assert.deepEqual(serentak.map((r) => r.status).sort((x, y) => x - y), [201, 409]);
+  assert.equal(serentak.find((r) => r.status === 409).json.galat.kode, 'TUJUAN_SUDAH_ADA');
 });

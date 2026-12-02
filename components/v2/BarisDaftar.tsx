@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { garis, ruang, ukuran } from '../../theme/v2';
@@ -10,9 +10,8 @@ import { Sentuh } from './Sentuh';
 import { Teks } from './Teks';
 
 /**
- * Baris daftar v2 (LANJUT_029, dua mode + Phosphor LANJUT_031b): judul, keterangan satu baris
- * opsional, nilai di kanan, panah. Seluruh baris satu kontrol (peran "link" bila membuka layar
- * lain, "button" bila menjalankan aksi). Label pembaca layar = judul + nilai.
+ * Baris daftar v2 (LANJUT_029, disempurnakan LANJUT_051): keterangan & galat terhubung
+ * lewat aria-describedby agar terbaca oleh screen reader dan teks panjang tidak meluber.
  */
 export function BarisDaftar({
   judul,
@@ -36,6 +35,10 @@ export function BarisDaftar({
   pemisah?: boolean;
 }) {
   const { warna } = useTemaV2();
+  const idDasar = useId();
+  const idKet = `${idDasar}-ket`;
+  const idGalat = `${idDasar}-galat`;
+  const dijelaskanOleh = [keterangan ? idKet : null, galat ? idGalat : null].filter(Boolean).join(' ') || undefined;
   const gayaPemisah = { borderBottomWidth: garis.tipis, borderBottomColor: warna.garisHalus };
 
   if (memuat) {
@@ -55,22 +58,24 @@ export function BarisDaftar({
         peran={peran}
         label={nilai ? `${judul}, ${nilai}` : judul}
         petunjuk={keterangan}
+        dijelaskanOleh={dijelaskanOleh}
+        tidakSah={!!galat}
         onPress={onPress}
         nonaktif={nonaktif}
-        gaya={({ ditekan }) => [s.baris, ditekan && { backgroundColor: warna.permukaanLembut }]}
+        gaya={({ ditekan, hover }) => [s.baris, (ditekan || hover) && { backgroundColor: warna.permukaanLembut }]}
       >
         <View style={s.isi}>
           <Teks varian="badan" warna={warnaUtama}>
             {judul}
           </Teks>
           {keterangan ? (
-            <Teks varian="keterangan" warna={warnaKedua}>
+            <Teks varian="keterangan" nativeID={idKet} warna={warnaKedua}>
               {keterangan}
             </Teks>
           ) : null}
         </View>
         {nilai ? (
-          <Teks varian="badanKecil" warna={warnaKedua}>
+          <Teks varian="badanKecil" warna={warnaKedua} gaya={s.nilai}>
             {nilai}
           </Teks>
         ) : null}
@@ -78,7 +83,9 @@ export function BarisDaftar({
       </Sentuh>
       {galat ? (
         <View style={s.galat}>
-          <PesanStatus jenis="galat">{galat}</PesanStatus>
+          <PesanStatus jenis="galat" nativeID={idGalat}>
+            {galat}
+          </PesanStatus>
         </View>
       ) : null}
     </View>
@@ -88,5 +95,6 @@ export function BarisDaftar({
 const s = StyleSheet.create({
   baris: { flexDirection: 'row', alignItems: 'center', gap: ruang.r2, paddingVertical: ruang.r1, paddingHorizontal: ruang.tepi },
   isi: { flex: 1, minWidth: 0 },
+  nilai: { flexShrink: 1 },
   galat: { paddingHorizontal: ruang.tepi, paddingBottom: ruang.r1 },
 });

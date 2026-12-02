@@ -52,35 +52,111 @@ function getLanIp() {
 
 const DIST_DIR = path.resolve(__dirname, '..', '..', 'dist');
 
+function asalUrl(nilai) {
+  if (!nilai) return null;
+  try {
+    return new URL(nilai).origin;
+  } catch {
+    return null;
+  }
+}
+
+function buatHeaderKeamananWeb(connectSrcTambahan = []) {
+  const asalApi = asalUrl(process.env.EXPO_PUBLIC_API_URL);
+  const daftarConnect = Array.from(
+    new Set([
+      "'self'",
+      'http://localhost:4000',
+      'http://127.0.0.1:4000',
+      'https:',
+      ...(asalApi ? [asalApi] : []),
+      ...connectSrcTambahan,
+    ])
+  ).join(' ');
+
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    "img-src 'self' data: blob:",
+    `connect-src ${daftarConnect}`,
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ');
+
+  return {
+    'Content-Security-Policy': csp,
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+  };
+}
+
+function selesaikanJalurAman(distDir, rawUrlPath) {
+  let pathname;
+  try {
+    pathname = decodeURIComponent((rawUrlPath || '/').split('?')[0]);
+  } catch {
+    return null;
+  }
+  const akar = path.resolve(distDir);
+  const relatifUrl = (pathname === '/' ? 'index.html' : pathname).replace(/^\/+/, '');
+  const sasaran = path.resolve(akar, relatifUrl);
+  const rel = path.relative(akar, sasaran);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) return false;
+  return sasaran;
+}
+
 function buatServerStatis(distDir = DIST_DIR) {
+  const headerKeamanan = buatHeaderKeamananWeb();
   return http.createServer((req, res) => {
-    const urlPath = req.url.split('?')[0];
-    let filePath = path.join(distDir, urlPath === '/' ? 'index.html' : urlPath);
+    const filePath = selesaikanJalurAman(distDir, req.url);
+    if (filePath === null || filePath === false) {
+      res.writeHead(filePath === null ? 400 : 403, {
+        ...headerKeamanan,
+        'Content-Type': 'text/plain; charset=utf-8',
+      });
+      res.end(filePath === null ? 'Permintaan tidak valid.' : 'Akses ditolak.');
+      return;
+    }
 
     // Periksa apakah berkas statis fisik ada
     fs.stat(filePath, (err, stats) => {
       if (!err && stats.isFile()) {
         const ext = path.extname(filePath).toLowerCase();
         const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+        const isHtml = ext === '.html';
         res.writeHead(200, {
+          ...headerKeamanan,
           'Content-Type': contentType,
-          'X-Content-Type-Options': 'nosniff',
+          ...(isHtml ? { 'Cache-Control': 'no-cache' } : {}),
         });
         return fs.createReadStream(filePath).pipe(res);
       }
 
       // SPA Fallback: arahkan ke dist/index.html
-      const fallbackPath = path.join(distDir, 'index.html');
+      const fallbackPath = path.join(path.resolve(distDir), 'index.html');
       fs.stat(fallbackPath, (fErr, fStats) => {
         if (!fErr && fStats.isFile()) {
           res.writeHead(200, {
+            ...headerKeamanan,
             'Content-Type': 'text/html; charset=utf-8',
-            'X-Content-Type-Options': 'nosniff',
+            'Cache-Control': 'no-cache',
           });
           return fs.createReadStream(fallbackPath).pipe(res);
         }
 
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.writeHead(404, {
+          ...headerKeamanan,
+          'Content-Type': 'text/plain; charset=utf-8',
+        });
         res.end('Berkas dist/index.html belum dibangun. Jalankan "npm run build:web" terlebih dahulu.');
       });
     });
@@ -120,6 +196,8 @@ if (require.main === module) {
 module.exports = {
   server,
   buatServerStatis,
+  buatHeaderKeamananWeb,
+  selesaikanJalurAman,
   parseArgs,
   getLanIp,
   MIME_TYPES,

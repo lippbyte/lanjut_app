@@ -71,7 +71,7 @@ export const warnaTerang = {
   aksen: BIRU_TUA.hex, // accent (#3B5F80)
   aksenTekan: OPSI_BIRU_TUA[2].hex, // #2F5273
   garisKontrol: '#5B6B82', // borderKontrol (>= 3:1 terhadap latar)
-  garisHalus: '#D9E1EC', // border (dekoratif)
+  garisHalus: '#CBD6E6', // border (dekoratif, diperjelas di LANJUT_051)
   fokus: BIRU_TUA.hex,
   nonaktifLatar: palet.tinta100,
   nonaktifTeks: palet.tinta700,
@@ -80,6 +80,14 @@ export const warnaTerang = {
   suksesLatar: SUKSES.latar as string,
   galat: GALAT.hex, // #A33A3A
   galatLatar: GALAT.latar as string,
+  bahaya: GALAT.hex, // #A33A3A (semantik tombol destruktif)
+  bahayaTekan: '#7D2424',
+  bahayaLatar: GALAT.latar as string,
+  teksPadaBahaya: palet.putih,
+  peringatan: '#734B0D',
+  peringatanLatar: '#FAF3E1',
+  info: OPSI_BIRU_TUA[2].hex, // #2F5273
+  infoLatar: palet.biru100,
   // [PERLU DIKONFIRMASI]: penampung sementara wordmark putih di mode terang (#78A4CB).
   badgeLogo: palet.biruBaja,
   // Keputusan 24 Nov 2026: lingkaran latar maskot kelinci #B4E1EB di kedua mode agar garis maskot tidak redup di gelap.
@@ -97,15 +105,15 @@ export type SetWarnaV2 = Readonly<Record<PeranWarna, string>>;
 export const warnaGelap: SetWarnaV2 = {
   halaman: '#0C1B33', // bg
   permukaan: '#16294A', // surface
-  permukaanLembut: '#172B4D', // usulan: permukaan lembut untuk pilihan terpilih (teksSekunder 4,54:1)
-  brand: '#16294A', // bagianBiru (sama dengan surface)
+  permukaanLembut: '#1E3761', // LANJUT_051: terpisah nyata dari permukaan & brand di mode gelap
+  brand: '#1A3158', // LANJUT_051: bagianBiru gelap berbeda dari permukaan
   teks: '#EEF1F6', // text
-  teksSekunder: '#8793A8', // muted
+  teksSekunder: '#9CA9BE', // muted (terbaca >= 4.5:1 di halaman, permukaan, & permukaanLembut)
   teksPadaAksen: '#0C1B33', // onAccent (gelap di atas aksen terang #95BDD7)
   aksen: palet.biruSedang, // accent (#95BDD7, tingkat biru kedua LANJUT)
   aksenTekan: palet.biruMuda, // #B4E1EB
-  garisKontrol: '#8793A8', // borderKontrol (>= 3:1 terhadap latar)
-  garisHalus: '#2B4268', // border (usulan)
+  garisKontrol: '#9CA9BE', // borderKontrol (>= 3:1 terhadap halaman/permukaan/permukaanLembut)
+  garisHalus: '#324B75', // border (pemisah dekoratif terbaca di mode gelap)
   fokus: palet.biruSedang,
   nonaktifLatar: '#1F3150', // usulan
   nonaktifTeks: '#A6B3C6', // usulan
@@ -114,6 +122,14 @@ export const warnaGelap: SetWarnaV2 = {
   suksesLatar: '#133326', // usulan
   galat: '#F28B82', // usulan
   galatLatar: '#3B1D24', // usulan
+  bahaya: '#F28B82',
+  bahayaTekan: '#F6A69F',
+  bahayaLatar: '#3B1D24',
+  teksPadaBahaya: '#0C1B33',
+  peringatan: '#F2C94C',
+  peringatanLatar: '#332A12',
+  info: palet.biruSedang,
+  infoLatar: '#1E3761',
   badgeLogo: 'transparent', // wordmark putih tampil langsung di atas bg/surface gelap
   latarMaskot: palet.biruMuda, // keputusan 24 Nov 2026: tetap #B4E1EB di mode gelap agar garis maskot jelas
   transparan: 'transparent',
@@ -180,6 +196,16 @@ export const PASANGAN: readonly Pasangan[] = [
   { depan: 'fokus', latar: 'halaman', jenis: 'kontrol', dipakai: 'cincin fokus' },
   { depan: 'fokus', latar: 'permukaanLembut', jenis: 'kontrol', dipakai: 'cincin fokus, batas Pilihan terpilih' },
   { depan: 'galat', latar: 'permukaan', jenis: 'kontrol', dipakai: 'batas kontrol bergalat' },
+  { depan: 'teksPadaBahaya', latar: 'bahaya', jenis: 'teks', dipakai: 'Tombol destruktif' },
+  { depan: 'teksPadaBahaya', latar: 'bahayaTekan', jenis: 'teks', dipakai: 'Tombol destruktif ditekan' },
+  { depan: 'bahaya', latar: 'permukaan', jenis: 'teks', dipakai: 'teks aksi berbahaya di atas kartu' },
+  { depan: 'bahaya', latar: 'halaman', jenis: 'teks', dipakai: 'teks aksi berbahaya di atas halaman' },
+  { depan: 'bahaya', latar: 'bahayaLatar', jenis: 'teks', dipakai: 'teks/ikon pada latar bahaya' },
+  { depan: 'teks', latar: 'bahayaLatar', jenis: 'teks', dipakai: 'teks utama kartu peringatan/hapus akun' },
+  { depan: 'peringatan', latar: 'peringatanLatar', jenis: 'teks', dipakai: 'ikon dan judul peringatan' },
+  { depan: 'teks', latar: 'peringatanLatar', jenis: 'teks', dipakai: 'isi kartu peringatan' },
+  { depan: 'info', latar: 'infoLatar', jenis: 'teks', dipakai: 'ikon dan judul informasi' },
+  { depan: 'teks', latar: 'infoLatar', jenis: 'teks', dipakai: 'isi banner/kartu informasi' },
 ];
 
 /**

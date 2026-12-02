@@ -1,0 +1,310 @@
+import React from 'react';
+import { Nav } from '@expo/html-elements';
+import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  LEBAR_SIDEBAR_V2,
+  TEKS_SIDEBAR_V2,
+  type IdSidebarV2,
+  type ItemSidebarV2,
+} from '../../../lib/responsifV2';
+import { garis, keluargaHuruf, radius, ruang, ukuran } from '../../../theme/v2';
+import { useTemaV2 } from '../../../theme/v2/konteks';
+import { Ikon, Sentuh, Teks } from '../../v2';
+
+/**
+ * Navigasi sidebar untuk desktop (>= 1024 px, penuh 256 px) dan tablet (768–1023 px, compact rail 88 px).
+ * - Seluruh item bersumber dari `daftarSidebarV2(SAKLAR)` (0 tautan ke fitur nonaktif / Alat belajar v1).
+ * - Penanda halaman aktif berlapis: bilah aksen kiri, ikon Phosphor terisi (`fill`), label tebal,
+ *   permukaan lembut, dan `aria-current="page"` (tidak pernah hanya warna).
+ * - Mendukung mode terang & gelap penuh, hover state, focus-visible 2 pt, dan navigasi keyboard (via Sentuh).
+ */
+export function SidebarV2({
+  items,
+  aktif,
+  ringkas,
+  onToggleRingkas,
+  onPilih,
+}: {
+  items: readonly ItemSidebarV2[];
+  aktif: IdSidebarV2 | null;
+  ringkas: boolean;
+  onToggleRingkas: () => void;
+  onPilih: (href: string) => void;
+}) {
+  const { mode, warna } = useTemaV2();
+  const { top, bottom, left } = useSafeAreaInsets();
+  const utama = items.filter((item) => item.kelompok === 'utama');
+  const pendukung = items.filter((item) => item.kelompok === 'pendukung');
+  const lebarSidebar = ringkas ? LEBAR_SIDEBAR_V2.ringkas : LEBAR_SIDEBAR_V2.penuh;
+
+  const renderItem = (item: ItemSidebarV2) => {
+    const sedang = item.id === aktif;
+    const warnaIkon = sedang ? warna.aksen : warna.teksSekunder;
+
+    return (
+      <Sentuh
+        key={item.id}
+        peran="link"
+        label={item.label}
+        saatIni={sedang}
+        onPress={() => onPilih(item.href)}
+        gaya={({ ditekan, hover }) => [
+          ringkas ? s.itemRingkas : s.itemPenuh,
+          sedang
+            ? { backgroundColor: warna.permukaanLembut, borderColor: warna.garisHalus }
+            : ditekan || hover
+              ? { backgroundColor: warna.permukaanLembut, borderColor: warna.transparan }
+              : { backgroundColor: warna.transparan, borderColor: warna.transparan },
+        ]}
+      >
+        {sedang ? (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            {...(Platform.OS === 'web' ? ({ 'aria-hidden': true } as any) : null)}
+            style={StyleSheet.flatten([
+              ringkas ? s.penandaAktifRingkas : s.penandaAktifPenuh,
+              { backgroundColor: warna.aksen },
+            ])}
+          />
+        ) : null}
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          {...(Platform.OS === 'web' ? ({ 'aria-hidden': true } as any) : null)}
+          style={s.wadahIkon}
+        >
+          <Ikon nama={item.ikon} ukuran={ukuran.ikon} warna={warnaIkon} bobot={sedang ? 'fill' : 'regular'} />
+        </View>
+        {ringkas ? (
+          <Teks
+            varian="keterangan"
+            warna={sedang ? 'aksen' : 'teksSekunder'}
+            rata="center"
+            baris={2}
+            gaya={sedang ? [s.labelRingkas, s.labelAktif] : s.labelRingkas}
+          >
+            {item.labelSingkat}
+          </Teks>
+        ) : (
+          <Teks
+            varian="badanKecil"
+            warna={sedang ? 'aksen' : 'teks'}
+            baris={1}
+            gaya={sedang ? [s.labelPenuh, s.labelAktif] : s.labelPenuh}
+          >
+            {item.label}
+          </Teks>
+        )}
+      </Sentuh>
+    );
+  };
+
+  return (
+    <Nav
+      accessibilityLabel={TEKS_SIDEBAR_V2.navigasiUtama}
+      style={StyleSheet.flatten([
+        s.sidebar,
+        {
+          width: lebarSidebar + left,
+          paddingTop: top,
+          paddingBottom: bottom,
+          paddingLeft: left,
+          backgroundColor: warna.permukaan,
+          borderRightColor: warna.garisHalus,
+        },
+      ])}
+    >
+      <View
+        style={StyleSheet.flatten([
+          ringkas ? s.kepalaRingkas : s.kepalaPenuh,
+          { borderBottomColor: warna.garisHalus },
+        ])}
+      >
+        {ringkas ? (
+          <View style={StyleSheet.flatten([s.maskotRingkasWadah, { backgroundColor: warna.latarMaskot }])}>
+            <Image
+              source={require('../../../assets/mascot-blue.png')}
+              style={s.maskotRingkas}
+              resizeMode="contain"
+              accessibilityLabel="LANJUT"
+            />
+          </View>
+        ) : (
+          /* [PERLU DIKONFIRMASI]: penampung sementara wordmark putih di mode terang (token badgeLogo). */
+          <View
+            style={StyleSheet.flatten([
+              s.wordmarkBadge,
+              mode === 'terang' ? { backgroundColor: warna.badgeLogo } : null,
+            ])}
+          >
+            <Image
+              source={require('../../../assets/lanjut-wordmark.png')}
+              style={s.wordmark}
+              resizeMode="contain"
+              accessibilityLabel="LANJUT"
+            />
+          </View>
+        )}
+        <Sentuh
+          peran="button"
+          label={ringkas ? TEKS_SIDEBAR_V2.perluas : TEKS_SIDEBAR_V2.ciutkan}
+          terbuka={!ringkas}
+          kontrole="daftar-sidebar-v2"
+          onPress={onToggleRingkas}
+          gaya={({ ditekan, hover }) => [
+            s.tombolToggle,
+            (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
+          ]}
+        >
+          <Ikon nama="sidebar" ukuran={ukuran.ikon} warna={warna.teksSekunder} />
+        </Sentuh>
+      </View>
+
+      <ScrollView
+        nativeID="daftar-sidebar-v2"
+        style={s.daftarGulir}
+        contentContainerStyle={ringkas ? s.daftarIsiRingkas : s.daftarIsiPenuh}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={s.kelompok}>{utama.map(renderItem)}</View>
+
+        {pendukung.length > 0 ? (
+          <>
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              {...(Platform.OS === 'web' ? ({ 'aria-hidden': true } as any) : null)}
+              style={StyleSheet.flatten([s.pemisah, { backgroundColor: warna.garisHalus }])}
+            />
+            <View style={s.kelompok}>{pendukung.map(renderItem)}</View>
+          </>
+        ) : null}
+      </ScrollView>
+    </Nav>
+  );
+}
+
+const s = StyleSheet.create({
+  sidebar: {
+    height: '100%',
+    borderRightWidth: garis.tipis,
+    flexShrink: 0,
+  },
+  kepalaPenuh: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: ruang.r1,
+    paddingHorizontal: ruang.r2,
+    paddingVertical: ruang.r2,
+    borderBottomWidth: garis.tipis,
+  },
+  kepalaRingkas: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: ruang.r1,
+    paddingHorizontal: ruang.r1,
+    paddingVertical: ruang.r2,
+    borderBottomWidth: garis.tipis,
+  },
+  wordmarkBadge: {
+    paddingHorizontal: ruang.r2,
+    paddingVertical: ruang.r1,
+    borderRadius: radius.kecil,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  wordmark: {
+    height: ukuran.ikon + ruang.r1,
+    width: ukuran.lingkaranIkon + ukuran.ikon,
+  },
+  maskotRingkasWadah: {
+    width: ukuran.sentuhMin,
+    height: ukuran.sentuhMin,
+    borderRadius: radius.pil,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  maskotRingkas: {
+    width: ukuran.ikonBesar,
+    height: ukuran.ikonBesar,
+  },
+  tombolToggle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.kecil,
+  },
+  daftarGulir: {
+    flex: 1,
+  },
+  daftarIsiPenuh: {
+    paddingHorizontal: ruang.r2,
+    paddingVertical: ruang.r2,
+    gap: ruang.r2,
+  },
+  daftarIsiRingkas: {
+    paddingHorizontal: ruang.r1,
+    paddingVertical: ruang.r2,
+    gap: ruang.r2,
+  },
+  kelompok: {
+    gap: ruang.r1,
+  },
+  pemisah: {
+    height: garis.tipis,
+    marginVertical: ruang.r1,
+  },
+  itemPenuh: {
+    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ruang.r2,
+    paddingVertical: ruang.r1,
+    paddingHorizontal: ruang.r2,
+    borderRadius: radius.sedang,
+    borderWidth: garis.tipis,
+  },
+  itemRingkas: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: ruang.r1 / 2,
+    paddingVertical: ruang.r1,
+    paddingHorizontal: ruang.r1 / 2,
+    borderRadius: radius.sedang,
+    borderWidth: garis.tipis,
+  },
+  penandaAktifPenuh: {
+    position: 'absolute',
+    left: 0,
+    top: ruang.r1,
+    bottom: ruang.r1,
+    width: garis.fokus + garis.tipis,
+    borderRadius: radius.pil,
+  },
+  penandaAktifRingkas: {
+    position: 'absolute',
+    left: 0,
+    top: ruang.r1,
+    bottom: ruang.r1,
+    width: garis.fokus + garis.tipis,
+    borderRadius: radius.pil,
+  },
+  wadahIkon: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  labelPenuh: {
+    flex: 1,
+    minWidth: 0,
+  },
+  labelRingkas: {
+    width: '100%',
+  },
+  labelAktif: {
+    fontFamily: keluargaHuruf.badanTebal,
+  },
+});

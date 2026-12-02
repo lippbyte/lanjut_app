@@ -111,6 +111,7 @@ const PESAN_GALAT: Readonly<Record<string, string>> = {
   JALUR_BELUM_TERSEDIA: 'Jalur ini belum tersedia.',
   PILIHAN_SUDAH_BERAKHIR: 'Jalur ini sudah tidak aktif. Pilih lagi untuk memulainya kembali.',
   TUJUAN_BUKAN_TERKINI: 'Tujuan ini sudah diperbarui. Muat ulang untuk melihat yang terbaru.',
+  TUJUAN_SUDAH_ADA: 'Tujuan aktif dengan judul dan jalur yang sama sudah ada.',
   AI_BELUM_DIIZINKAN: 'Terima kebijakan privasi dulu supaya bisa menyimpan jalur dan tujuan.',
   TIDAK_DITEMUKAN: 'Data ini tidak ditemukan. Muat ulang, lalu coba lagi.',
   VALIDASI_GAGAL: 'Ada isian yang belum sesuai. Coba periksa lagi.',
@@ -194,7 +195,7 @@ function tanggalSah(nilai: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === nilai;
 }
 
-export type IsianTujuan = { judul: string; uraian: string; target: string; jalur: string | null };
+export type IsianTujuan = { judul: string; uraian: string; target: string; jalur: string | null; prioritas?: boolean };
 export type GalatIsianTujuan = Partial<Record<'judul' | 'uraian' | 'target_pada' | '_', string>>;
 
 export function periksaIsianTujuan(isi: IsianTujuan): GalatIsianTujuan {
@@ -209,7 +210,13 @@ export function periksaIsianTujuan(isi: IsianTujuan): GalatIsianTujuan {
   return galat;
 }
 
-export type BadanTujuan = { judul?: string; uraian?: string | null; target_pada?: string | null; jalur_minat_id?: string | null };
+export type BadanTujuan = {
+  judul?: string;
+  uraian?: string | null;
+  target_pada?: string | null;
+  jalur_minat_id?: string | null;
+  prioritas?: boolean;
+};
 
 /**
  * Tujuan baru: semua medan. Versi baru (`awal` ada): hanya medan yang berubah, karena server
@@ -222,20 +229,29 @@ export function badanTujuan(isi: IsianTujuan, awal?: Tujuan): BadanTujuan | null
     target_pada: isi.target.trim() || null,
     jalur_minat_id: isi.jalur,
   };
-  if (!awal) return baru;
+  if (!awal) {
+    return isi.prioritas ? { ...baru, prioritas: true } : baru;
+  }
   const badan: BadanTujuan = {};
   if (baru.judul !== awal.judul) badan.judul = baru.judul;
   if (baru.uraian !== awal.uraian) badan.uraian = baru.uraian;
   if (baru.target_pada !== awal.target_pada) badan.target_pada = baru.target_pada;
   if (baru.jalur_minat_id !== awal.jalur_minat_id) badan.jalur_minat_id = baru.jalur_minat_id;
+  if (isi.prioritas !== undefined && Boolean(isi.prioritas) !== Boolean(awal.prioritas)) {
+    badan.prioritas = Boolean(isi.prioritas);
+  }
   return Object.keys(badan).length ? badan : null;
 }
 
 /** Pesan server per medan diganti kalimat sendiri, karena pesan bawaan validasinya teknis. */
-export function galatMedanServerTujuan(medan: Record<string, string> | undefined): GalatIsianTujuan {
+export function galatMedanServerTujuan(medan: Record<string, string> | undefined, kode?: string): GalatIsianTujuan {
   const galat: GalatIsianTujuan = {};
   if (!medan) return galat;
-  if (medan.judul) galat.judul = GALAT_ISIAN_TUJUAN.judulPanjang;
+  if (kode === 'TUJUAN_SUDAH_ADA' || medan.judul === 'sudah ada') {
+    galat.judul = PESAN_GALAT.TUJUAN_SUDAH_ADA;
+  } else if (medan.judul) {
+    galat.judul = GALAT_ISIAN_TUJUAN.judulPanjang;
+  }
   if (medan.uraian) galat.uraian = GALAT_ISIAN_TUJUAN.uraianPanjang;
   if (medan.target_pada) galat.target_pada = GALAT_ISIAN_TUJUAN.tanggalKalender;
   if (medan._) galat._ = GALAT_ISIAN_TUJUAN.tidakBerubah;

@@ -4,10 +4,10 @@ import Constants from 'expo-constants';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { type ApiError, apiFetch } from '../api/client';
-import type { JalurMinat, PilihanJalur } from '../api/types';
+import type { DaftarTujuan, JalurMinat, PilihanJalur } from '../api/types';
 import { keadaanArahku, pilihLangkahBerikutnya, type HasilArahku, type LangkahBerikutnya } from '../lib/arahSaya';
 import { untukPersiapanEvent } from '../lib/eventSekolah';
-import { navigasiV2Aktif } from '../lib/fiturApp';
+import { jalurTujuanAktif, navigasiV2Aktif } from '../lib/fiturApp';
 import { untukKelas12 } from '../lib/jenjang';
 import { kunciTandaArah, opsiArah, uraiTandaArah, type TandaArah } from '../lib/tandaArah';
 import { useSesi } from '../providers/AuthProvider';
@@ -19,7 +19,9 @@ import { useKemajuan } from './useKemajuan';
 import { useMapel } from './useMapel';
 import { useTahapanLinimasa } from './useTahapanLinimasa';
 
-const NAVIGASI_V2 = navigasiV2Aktif(Constants.expoConfig?.extra);
+const EXTRA = Constants.expoConfig?.extra;
+const NAVIGASI_V2 = navigasiV2Aktif(EXTRA);
+const JALUR_TUJUAN_AKTIF = jalurTujuanAktif(EXTRA);
 
 // 404 (saklar server mati) dan 403 (kebijakan belum diterima / jenjang lain) bukan galat jaringan.
 const bukanGalatJaringan = (e: ApiError | null) => !!e && (e.status === 404 || e.status === 403);
@@ -29,6 +31,7 @@ export type DataArahSaya = {
   galatJaringan: boolean;
   muatUlang: () => void;
   arahku: HasilArahku;
+  jumlahTujuanAktif: number;
   langkah: LangkahBerikutnya | null;
   /** Objek siap pakai untuk membuka ulang layar kecenderungan 030 (`GerbangArahV2`). */
   arahModal: ArahV2;
@@ -73,6 +76,13 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
     retry: false,
   });
 
+  const tujuanQuery = useQuery<DaftarTujuan, ApiError>({
+    queryKey: ['jalur_tujuan', 'tujuan'],
+    queryFn: () => apiFetch<DaftarTujuan>('/tujuan', { token: token! }),
+    enabled: aktif && JALUR_TUJUAN_AKTIF,
+    retry: false,
+  });
+
   const kelas12 = untukKelas12(kelas);
   const untukSmp = untukPersiapanEvent(kelas);
 
@@ -80,8 +90,8 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
   const butirUmum = useButirDaftarPeriksa({ kelas: '12' }, aktif && kelas12);
   const kemajuan = useKemajuan();
   const eventSekolah = useEventSekolah(aktif && untukSmp);
-  const tahapanLinimasa = useTahapanLinimasa();
-  const mapelQuery = useMapel();
+  const tahapanLinimasa = useTahapanLinimasa(aktif && kelas12);
+  const mapelQuery = useMapel(aktif && untukSmp);
 
   const simpanTanda = useCallback(
     async (t: TandaArah) => {
@@ -104,6 +114,7 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
   const muatUlang = useCallback(() => {
     void daftarJalur.refetch();
     void pilihanJalur.refetch();
+    if (JALUR_TUJUAN_AKTIF) void tujuanQuery.refetch();
     void butirPribadi.refetch();
     if (kelas12) {
       void butirUmum.refetch();
@@ -111,7 +122,7 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
     }
     void kemajuan.refetch();
     if (untukSmp) void eventSekolah.refetch();
-  }, [daftarJalur, pilihanJalur, butirPribadi, butirUmum, kemajuan, eventSekolah, tahapanLinimasa, kelas12, untukSmp]);
+  }, [daftarJalur, pilihanJalur, tujuanQuery, butirPribadi, butirUmum, kemajuan, eventSekolah, tahapanLinimasa, kelas12, untukSmp]);
 
   const memuat =
     tanda === undefined ||
@@ -120,13 +131,16 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
     (kelas12 && (butirUmum.isPending || tahapanLinimasa.isPending)) ||
     (untukSmp && eventSekolah.isPending) ||
     daftarJalur.isPending ||
-    pilihanJalur.isPending;
+    pilihanJalur.isPending ||
+    (JALUR_TUJUAN_AKTIF && tujuanQuery.isPending);
 
   const galatJaringan =
     (butirPribadi.isError && !bukanGalatJaringan(butirPribadi.error as ApiError | null)) ||
     (kemajuan.isError && !bukanGalatJaringan(kemajuan.error as ApiError | null)) ||
     (kelas12 && butirUmum.isError && !bukanGalatJaringan(butirUmum.error as ApiError | null)) ||
-    (daftarJalur.isError && !bukanGalatJaringan(daftarJalur.error));
+    (daftarJalur.isError && !bukanGalatJaringan(daftarJalur.error)) ||
+    (pilihanJalur.isError && !bukanGalatJaringan(pilihanJalur.error)) ||
+    (JALUR_TUJUAN_AKTIF && tujuanQuery.isError && !bukanGalatJaringan(tujuanQuery.error));
 
   const namaMapel = useMemo(() => {
     const peta: Record<string, string> = {};
@@ -144,6 +158,18 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
     [pilihanJalur.isError, pilihanJalur.data, daftarJalur.isError, daftarJalur.data, tanda]
   );
 
+  const jalurAktifIds = useMemo(() => {
+    if (pilihanJalur.isError || !pilihanJalur.data) return undefined;
+    return pilihanJalur.data
+      .filter((p) => p.status === 'aktif' && !p.jalur_belum_tersedia && Boolean(p.jalur_minat_id))
+      .map((p) => p.jalur_minat_id!);
+  }, [pilihanJalur.isError, pilihanJalur.data]);
+
+  const tujuanAktif = useMemo(
+    () => (tujuanQuery.isError ? [] : (tujuanQuery.data?.tujuan ?? []).filter((t) => t.status === 'aktif')),
+    [tujuanQuery.isError, tujuanQuery.data]
+  );
+
   const langkah = useMemo(
     () =>
       pilihLangkahBerikutnya({
@@ -154,6 +180,10 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
         eventSekolah: eventSekolah.isError ? null : eventSekolah.data,
         namaMapel,
         tahapanLinimasa: tahapanLinimasa.isError ? null : tahapanLinimasa.data,
+        jalurAktifIds,
+        tujuanAktif,
+        prodiImpian: tujuanQuery.data?.prodi_impian?.prodi_id ?? pengguna?.prodi_impian ?? null,
+        jalurTujuanAktif: JALUR_TUJUAN_AKTIF,
       }),
     [
       kelas,
@@ -168,6 +198,10 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
       namaMapel,
       tahapanLinimasa.isError,
       tahapanLinimasa.data,
+      jalurAktifIds,
+      tujuanAktif,
+      tujuanQuery.data,
+      pengguna?.prodi_impian,
     ]
   );
 
@@ -187,5 +221,5 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
     [daftarJalur, pilihanJalur, simpanTanda, pilihJalur, onTutupModal]
   );
 
-  return { memuat, galatJaringan, muatUlang, arahku, langkah, arahModal };
+  return { memuat, galatJaringan, muatUlang, arahku, jumlahTujuanAktif: tujuanAktif.length, langkah, arahModal };
 }
