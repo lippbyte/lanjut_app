@@ -21,12 +21,12 @@ describe('Saklar build: layar tertutup sampai teks disetujui', () => {
     assert.equal(fitur.kelolaDataAkunAktif({ kelolaDataAkun: true }), true);
   });
 
-  test('Bawaan mati di app.config, Dockerfile, dan docker-compose; di eas.json hanya profil pilot yang menyalakan', () => {
+  test('Bawaan mati di app.config, Dockerfile, dan docker-compose; di eas.json profil pilot mengunci mati (PD-17)', () => {
     assert.ok(baca('app.config.ts').includes("kelolaDataAkun: process.env.EXPO_PUBLIC_KELOLA_DATA_AKUN === '1',"));
     assert.ok(baca('Dockerfile').includes('ARG EXPO_PUBLIC_KELOLA_DATA_AKUN=0'));
     assert.ok(baca('docker-compose.yml').includes('EXPO_PUBLIC_KELOLA_DATA_AKUN: ${EXPO_PUBLIC_KELOLA_DATA_AKUN:-0}'));
     const { pilot, ...lain } = JSON.parse(baca('eas.json')).build;
-    assert.equal(pilot.env.EXPO_PUBLIC_KELOLA_DATA_AKUN, '1');
+    assert.equal(pilot.env.EXPO_PUBLIC_KELOLA_DATA_AKUN, '0');
     assert.ok(!JSON.stringify(lain).includes('EXPO_PUBLIC_KELOLA_DATA_AKUN'));
   });
 
