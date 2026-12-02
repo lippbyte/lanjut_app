@@ -165,9 +165,9 @@ describe('Unduh data lewat expo-sharing', () => {
 describe('Profil build dan versi', () => {
   const eas = () => JSON.parse(baca('eas.json')).build;
 
-  test('Profil pilot menyalakan kedua saklar, internal, berupa APK', () => {
+  test('Profil pilot mengunci kedua saklar draf mati (PD-17), internal, berupa APK', () => {
     const { pilot } = eas();
-    assert.deepEqual(pilot.env, { EXPO_PUBLIC_PORTOFOLIO: '1', EXPO_PUBLIC_KELOLA_DATA_AKUN: '1' });
+    assert.deepEqual(pilot.env, { EXPO_PUBLIC_PORTOFOLIO: '0', EXPO_PUBLIC_KELOLA_DATA_AKUN: '0' });
     assert.equal(pilot.distribution, 'internal');
     assert.equal(pilot.android.buildType, 'apk');
     assert.equal(pilot.environment, 'production');

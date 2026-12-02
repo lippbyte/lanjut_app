@@ -37,13 +37,13 @@ describe('Saklar build: mati berarti tidak ada jejak', () => {
     assert.equal(fitur.portofolioAktif({ portofolio: true }), true);
   });
 
-  test('Bawaan mati di app.config, Dockerfile, dan docker-compose; di eas.json hanya profil pilot yang menyalakan', () => {
+  test('Bawaan mati di app.config, Dockerfile, dan docker-compose; di eas.json profil pilot mengunci mati (PD-17)', () => {
     assert.ok(baca('app.config.ts').includes("const PORTOFOLIO_AKTIF = process.env.EXPO_PUBLIC_PORTOFOLIO === '1';"));
     assert.ok(baca('app.config.ts').includes('portofolio: PORTOFOLIO_AKTIF,'));
     assert.ok(baca('Dockerfile').includes('ARG EXPO_PUBLIC_PORTOFOLIO=0'));
     assert.ok(baca('docker-compose.yml').includes('EXPO_PUBLIC_PORTOFOLIO: ${EXPO_PUBLIC_PORTOFOLIO:-0}'));
     const { pilot, ...lain } = JSON.parse(baca('eas.json')).build;
-    assert.equal(pilot.env.EXPO_PUBLIC_PORTOFOLIO, '1');
+    assert.equal(pilot.env.EXPO_PUBLIC_PORTOFOLIO, '0');
     assert.ok(!JSON.stringify(lain).includes('EXPO_PUBLIC_PORTOFOLIO'));
   });
 
