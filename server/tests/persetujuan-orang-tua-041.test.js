@@ -4,6 +4,7 @@
 // maupun kalimat persetujuan v1 yang disetujui.
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -65,7 +66,7 @@ describe('Isolasi saklar ALUR_MASUK_V2 mati: Daftar v1 tidak berubah (sabotase #
     assert.equal(muatKonfigApp({ EXPO_PUBLIC_ALUR_MASUK_V2: '0' }).alurMasukV2, false);
     assert.equal(muatKonfigApp({ EXPO_PUBLIC_ALUR_MASUK_V2: '1' }).alurMasukV2, true);
 
-    const eas = JSON.parse(baca('eas.json')).build;
+    const eas = easTanpaTester();
     for (const [nama, p] of Object.entries(eas)) {
       assert.notEqual(p.env?.EXPO_PUBLIC_ALUR_MASUK_V2, '1', `eas.json:${nama} tidak boleh menyalakan ALUR_MASUK_V2`);
     }

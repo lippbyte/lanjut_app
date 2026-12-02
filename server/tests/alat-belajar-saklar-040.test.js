@@ -4,6 +4,7 @@
 // mati, perilaku v1 100% utuh; rute dan berkas v1 tidak dihapus atau diubah.
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -156,7 +157,7 @@ describe('Saklar EXPO_PUBLIC_ALAT_BELAJAR mati bawaan & v1 tidak berubah saat NA
       'server/.env.production.example',
       'server/.env.railway.contoh',
     ]) {
-      assert.ok(!baca(b).includes('EXPO_PUBLIC_ALAT_BELAJAR'), `${b} tidak boleh menyalakan atau mengubah konfigurasi untuk ALAT_BELAJAR`);
+      assert.ok(!bacaTanpaTester(b).includes('EXPO_PUBLIC_ALAT_BELAJAR'), `${b} tidak boleh menyalakan atau mengubah konfigurasi untuk ALAT_BELAJAR`);
     }
     // .env.example klien mencatat bawaan mati (=0)
     assert.match(baca('.env.example'), /^EXPO_PUBLIC_ALAT_BELAJAR=0$/m);

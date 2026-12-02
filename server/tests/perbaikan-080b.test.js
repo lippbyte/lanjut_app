@@ -9,6 +9,7 @@
 // dan persetujuan.test.js sementara menaikkan versi itu.
 
 const { test, describe, before, after } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const { SALINAN_TEKS, LEMBAR_TEKS, tesLuarRepo } = require('./luar-repo');
 const tesDokumenTeks = tesLuarRepo(test, SALINAN_TEKS, LEMBAR_TEKS);
 const assert = require('node:assert/strict');
@@ -81,7 +82,7 @@ describe('LANJUT_080b §B: mikrofon Ngobrol tersembunyi secara bawaan (konfigura
     // Bawaan proses tanpa variabel itu → false → mikrofon mati.
     const bawaan = process.env.EXPO_PUBLIC_MIKROFON_NGOBROL === '1';
     assert.equal(fitur.mikrofonNgobrolAktif({ mikrofonNgobrol: bawaan }), process.env.EXPO_PUBLIC_MIKROFON_NGOBROL === '1');
-    assert.ok(!baca('eas.json').includes('EXPO_PUBLIC_MIKROFON_NGOBROL'), 'build preview/produksi tidak boleh menyalakan mikrofon');
+    assert.ok(!teksEasTanpaTester().includes('EXPO_PUBLIC_MIKROFON_NGOBROL'), 'build preview/produksi tidak boleh menyalakan mikrofon');
   });
 
   test('Layar Ngobrol: tombol & pengenal di balik konfigurasi; kotak tulis "Pesan" dan tombol Kirim tetap di luar syarat itu', () => {

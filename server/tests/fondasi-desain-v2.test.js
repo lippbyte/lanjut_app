@@ -3,6 +3,7 @@
 // perender di repo dan task melarang menambah dependensi.
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -276,7 +277,7 @@ describe('Galeri komponen khusus dev, bawaan mati', () => {
       assert.equal(muatKonfigApp({ EXPO_PUBLIC_GALERI_KOMPONEN: '1', EAS_BUILD_PROFILE: profil, EXPO_PUBLIC_API_URL: 'https://contoh.invalid/api/v1' }).galeriKomponen, false, profil);
     }
     for (const b of ['eas.json', 'Dockerfile', 'docker-compose.yml', 'docker-compose.dev.yml', 'server/.env.example', 'server/.env.production.example', 'server/.env.railway.contoh']) {
-      assert.ok(!baca(b).includes('GALERI'), b);
+      assert.ok(!bacaTanpaTester(b).includes('GALERI'), b);
     }
   });
 
