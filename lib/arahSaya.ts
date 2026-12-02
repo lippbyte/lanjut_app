@@ -7,12 +7,22 @@
  * Batas teks tetap per layar: maksimal 40 kata (di luar data milik siswa seperti nama,
  * judul langkah, dan daftar alat belajar yang dilipat).
  */
-import type { ButirDaftarPeriksa, ButirPribadi, EventSekolah, JalurMinat, Kemajuan, PilihanJalur, TahapanLinimasa } from '../api/types';
+import type {
+  ButirDaftarPeriksa,
+  ButirPribadi,
+  EventSekolah,
+  JalurMinat,
+  Kemajuan,
+  PilihanJalur,
+  TahapanLinimasa,
+  Tujuan,
+} from '../api/types';
 import { eventTerdekat, labelJenis, selisihHari, teksHitungMundur, untukPersiapanEvent } from './eventSekolah';
 import { jalurDisetujuiSaja, labelJalur } from './jalurSayaV2';
 import { untukKelas12, type Kelas } from './jenjang';
 import { formatTanggal, hariIniWib, tanggalMomen, turunkanLinimasa } from './linimasa';
 import type { SaklarNavigasiV2 } from './navigasiV2';
+import { daftarSaranLangkahUntukKonteks } from './panduanJalurV2';
 import type { TandaArah } from './tandaArah';
 
 /** Batas kata teks tetap per layar Arah Saya (LANJUT_031 §3). */
@@ -25,12 +35,14 @@ export const TEKS_ARAH_SAYA = {
 
   arahkuJudul: 'Arahku',
   pilihArahmu: 'Pilih arahmu',
-  belumTahu: 'Belum menentukan arah.',
+  belumTahu: 'Belum memilih jalur. Eksplorasi dulu.',
   ubahArah: 'Ubah',
   // Aturan LANJUT_026: label netral untuk jalur yang masih draf/nonaktif; tidak pernah memuat id draf.
   jalurBelumTersedia: 'Jalur belum tersedia',
 
   langkahJudul: 'Langkah berikutnya',
+  aksiTambahLangkahTujuan: 'Tambah langkah',
+  aksiKenaliTigaJalur: 'Kenali 3 jalur setelah lulus',
   kosongJudul: 'Belum ada langkah',
   kosongTeks: 'Mulai pelan saja.',
   kosongTombolJelajah: 'Jelajah',
@@ -119,23 +131,30 @@ export function keadaanArahku(p: {
   return { keadaan: 'belum_memilih', chip: [], adaIdDrafTerbuang: false };
 }
 
-export type SumberLangkah = 'butir_pribadi' | 'butir_daftar_periksa' | 'event_sekolah' | 'tahapan_linimasa';
+export type SumberLangkah =
+  | 'butir_pribadi'
+  | 'tujuan_tanpa_langkah'
+  | 'butir_daftar_periksa'
+  | 'event_sekolah'
+  | 'tahapan_linimasa'
+  | 'saran_jalur'
+  | 'eksplorasi_awal';
 
 export type LangkahBerikutnya = {
   judul: string;
   keterangan?: string;
-  href: '/langkah-saya' | '/jejak-waktu';
+  href: '/langkah-saya' | '/jejak-waktu' | '/jalur-tujuan';
   sumber: SumberLangkah;
 };
 
 /**
- * Memilih tepat satu "Langkah berikutnya" dari data nyata milik siswa atau data terverifikasi
- * di basis data (tanpa mengarang tanggal atau butir):
- *   1. `butir_pribadi`: butir pribadi pertama yang belum selesai;
- *   2. `butir_daftar_periksa` + `kemajuan_pengguna` (kelas 12): butir pertama yang belum dicentang;
- *   3. `event_sekolah` (kelas 7–9): event sekolah terdekat (≤ 7 hari);
- *   4. `tahapan_linimasa` (kelas 12): tahapan linimasa terverifikasi aktif/terdekat.
- * Bila semua kosong → null (layar menampilkan keadaan kosong ramah dengan maskot kelinci).
+ * Memilih tepat satu "Langkah berikutnya" secara adil lintas jalur dan bebas bias PTN (Task 050):
+ *   1. `butir_pribadi` aktif (`!selesai_pada && !ditunda_pada`), mendahulukan langkah milik tujuan `prioritas`;
+ *   2. `tujuan_tanpa_langkah`: tujuan aktif yang belum punya langkah pribadi;
+ *   3. `butir_daftar_periksa` (kelas 12): HANYA bila jalur `'melanjutkan'` aktif, `prodiImpian` terisi, atau konteks jalur belum ditentukan;
+ *   4. `event_sekolah` (kelas 7–9): event sekolah terdekat (≤ 7 hari);
+ *   5. `tahapan_linimasa` (kelas 12): jadwal resmi hanya jika `'melanjutkan'` relevan;
+ *   6. `saran_jalur` / `eksplorasi_awal`: contoh langkah awal terkurasi sesuai jalur aktif atau pengenalan 3 jalur.
  */
 export function pilihLangkahBerikutnya(p: {
   kelas: Kelas | null | undefined;
@@ -146,17 +165,45 @@ export function pilihLangkahBerikutnya(p: {
   namaMapel?: Readonly<Record<string, string>>;
   tahapanLinimasa?: readonly TahapanLinimasa[] | null;
   hariIniMs?: number;
+  jalurAktifIds?: readonly string[] | null;
+  tujuanAktif?: readonly Pick<Tujuan, 'id' | 'judul' | 'jalur_minat_id' | 'prioritas' | 'status'>[] | null;
+  prodiImpian?: string | null;
+  jalurTujuanAktif?: boolean;
 }): LangkahBerikutnya | null {
-  const pribadiBelum = (p.butirPribadi ?? []).find((b) => !b.selesai_pada);
-  if (pribadiBelum) {
+  const pribadiAktif = (p.butirPribadi ?? []).filter((b) => !b.selesai_pada && !b.ditunda_pada);
+  const tujuanList = (p.tujuanAktif ?? []).filter((t) => t.status === 'aktif');
+  const tujuanPrioritasIds = new Set(tujuanList.filter((t) => Boolean(t.prioritas)).map((t) => t.id));
+
+  const pribadiPrioritas =
+    pribadiAktif.find((b) => Boolean(b.tujuan_id) && tujuanPrioritasIds.has(b.tujuan_id!)) ?? pribadiAktif[0];
+  if (pribadiPrioritas) {
     return {
-      judul: pribadiBelum.judul,
+      judul: pribadiPrioritas.judul,
       href: '/langkah-saya',
       sumber: 'butir_pribadi',
     };
   }
 
-  if (untukKelas12(p.kelas)) {
+  const tujuanTerurut = [
+    ...tujuanList.filter((t) => Boolean(t.prioritas)),
+    ...tujuanList.filter((t) => !t.prioritas),
+  ];
+  const tujuanDenganLangkah = new Set((p.butirPribadi ?? []).filter((b) => !b.ditunda_pada && b.tujuan_id).map((b) => b.tujuan_id!));
+  const tujuanKosong = tujuanTerurut.find((t) => !tujuanDenganLangkah.has(t.id));
+  if (tujuanKosong) {
+    return {
+      judul: tujuanKosong.judul,
+      keterangan: TEKS_ARAH_SAYA.aksiTambahLangkahTujuan,
+      href: '/langkah-saya',
+      sumber: 'tujuan_tanpa_langkah',
+    };
+  }
+
+  const jalurDiketahui = p.jalurAktifIds !== undefined && p.jalurAktifIds !== null;
+  const jalurSet = new Set(p.jalurAktifIds ?? []);
+  const bolehSaranPtn = !jalurDiketahui || jalurSet.has('melanjutkan') || Boolean(p.prodiImpian);
+
+  if (untukKelas12(p.kelas) && bolehSaranPtn) {
     const selesai = new Set((p.kemajuan ?? []).filter((k) => Boolean(k.selesai_pada)).map((k) => k.butir_id));
     const umumBelum = (p.butirUmum ?? [])
       .slice()
@@ -189,7 +236,7 @@ export function pilihLangkahBerikutnya(p: {
     }
   }
 
-  if (untukKelas12(p.kelas) && (p.tahapanLinimasa?.length ?? 0) > 0) {
+  if (untukKelas12(p.kelas) && bolehSaranPtn && (p.tahapanLinimasa?.length ?? 0) > 0) {
     const { terdekat, momen } = turunkanLinimasa([...p.tahapanLinimasa!], hariIni);
     if (terdekat && momen) {
       return {
@@ -199,6 +246,26 @@ export function pilihLangkahBerikutnya(p: {
         sumber: 'tahapan_linimasa',
       };
     }
+  }
+
+  if (jalurDiketahui && jalurSet.size > 0) {
+    const saran = daftarSaranLangkahUntukKonteks({ jalurAktifIds: [...jalurSet] })[0];
+    if (saran) {
+      return {
+        judul: saran.judul,
+        keterangan: TEKS_ARAH_SAYA.aksiTambahLangkahTujuan,
+        href: '/langkah-saya',
+        sumber: 'saran_jalur',
+      };
+    }
+  }
+
+  if (jalurDiketahui && jalurSet.size === 0 && p.jalurTujuanAktif) {
+    return {
+      judul: TEKS_ARAH_SAYA.aksiKenaliTigaJalur,
+      href: '/jalur-tujuan',
+      sumber: 'eksplorasi_awal',
+    };
   }
 
   return null;

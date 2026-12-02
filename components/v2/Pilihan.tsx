@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useId } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { BELUM_TAHU, teksStatusPilihan, ubahPilihan, type ModePilihan } from '../../lib/pilihan';
 import { garis, radius, ruang, ukuran } from '../../theme/v2';
@@ -13,9 +13,8 @@ import { Teks } from './Teks';
 export type OpsiPilihan = { nilai: string; label: string; keterangan?: string };
 
 /**
- * Pilihan v2 (LANJUT_029, dua mode + Phosphor LANJUT_031b): satu (radio) atau banyak (kotak
- * centang), dengan opsi "Belum tahu" yang berdiri sendiri (lib/pilihan.ts). Terpilih ditandai tiga
- * cara: tanda centang di kotak (bentuk), garis lebih tebal, dan status yang dibacakan serta ditulis.
+ * Pilihan v2 (LANJUT_029, dua mode + Phosphor LANJUT_031b, disempurnakan LANJUT_051):
+ * satu (radio dengan roving tabIndex) atau banyak (checkbox dalam group), dengan status tertulis & dibacakan.
  */
 export function Pilihan({
   judul,
@@ -44,38 +43,55 @@ export function Pilihan({
   galat?: string;
 }) {
   const { warna } = useTemaV2();
+  const idDasar = useId();
+  const idGalat = `${idDasar}-galat`;
   const semua = belumTahu ? [...opsi, { nilai: BELUM_TAHU, label: belumTahu }] : opsi;
+  const web = Platform.OS === 'web';
+  const adaRadioTerpilih = mode === 'satu' && semua.some((o) => terpilih.includes(o.nilai));
+
   return (
-    <View style={s.wadah} accessibilityRole={mode === 'satu' ? 'radiogroup' : undefined} accessibilityLabel={judul}>
-      {judulTersembunyi ? null : <Teks varian="judulKecil">{judul}</Teks>}
+    <View
+      style={s.wadah}
+      role={web && mode !== 'satu' ? 'group' : undefined}
+      accessibilityRole={mode === 'satu' ? 'radiogroup' : undefined}
+      accessibilityLabel={judul}
+      aria-describedby={web && galat ? idGalat : undefined}
+    >
+      {judulTersembunyi ? null : <Teks varian="label">{judul}</Teks>}
       <Teks varian="keterangan" warna="teksSekunder">
         {`${mode === 'satu' ? 'Pilih satu' : 'Boleh pilih lebih dari satu'} · ${teksStatusPilihan(terpilih.length, mode)}`}
       </Teks>
       {memuat ? (
         <PlaceholderMemuat baris={semua.length || 3} label={`Memuat pilihan ${judul}`} />
       ) : (
-        semua.map((o) => {
+        semua.map((o, idx) => {
           const pilih = terpilih.includes(o.nilai);
+          const idKet = `${idDasar}-ket-${idx}`;
+          const dijelaskan = [o.keterangan ? idKet : null, galat ? idGalat : null].filter(Boolean).join(' ') || undefined;
+          const rovingTab = mode === 'satu' ? (pilih || (!adaRadioTerpilih && idx === 0) ? 0 : -1) : undefined;
           return (
             <Sentuh
               key={o.nilai}
               peran={mode === 'satu' ? 'radio' : 'checkbox'}
               label={o.label}
               petunjuk={o.keterangan}
+              dijelaskanOleh={dijelaskan}
+              tidakSah={!!galat}
+              tabIndexWeb={rovingTab}
               dicentang={pilih}
               terpilih={mode === 'satu' ? pilih : undefined}
               nonaktif={nonaktif}
               onPress={() => onUbah(ubahPilihan(terpilih, o.nilai, mode))}
-              gaya={({ ditekan }) => [
+              gaya={({ ditekan, hover }) => [
                 s.opsi,
                 { borderColor: warna.garisKontrol, backgroundColor: warna.permukaan },
                 o.nilai === BELUM_TAHU && s.opsiBelumTahu,
                 nonaktif
                   ? { backgroundColor: warna.nonaktifLatar, borderColor: warna.nonaktifLatar }
                   : pilih
-                    ? { backgroundColor: warna.permukaanLembut, borderColor: warna.aksen, borderWidth: garis.fokus }
-                    : ditekan
-                      ? { backgroundColor: warna.permukaanLembut }
+                    ? { backgroundColor: warna.permukaanLembut, borderColor: warna.aksen }
+                    : ditekan || hover
+                      ? { backgroundColor: warna.permukaanLembut, borderColor: warna.aksen }
                       : null,
                 !!galat && !nonaktif && !pilih && { borderColor: warna.galat },
               ]}
@@ -88,14 +104,14 @@ export function Pilihan({
                   nonaktif && { borderColor: warna.nonaktifTeks },
                 ])}
               >
-                {pilih ? <Ikon nama="centang" ukuran={ukuran.ikon} warna={nonaktif ? warna.nonaktifTeks : warna.teksPadaAksen} /> : null}
+                {pilih ? <Ikon nama="centang" ukuran={ukuran.ikonCentang} warna={nonaktif ? warna.nonaktifTeks : warna.teksPadaAksen} /> : null}
               </View>
               <View style={s.isi}>
                 <Teks varian="badan" warna={nonaktif ? 'nonaktifTeks' : 'teks'}>
                   {o.label}
                 </Teks>
                 {o.keterangan ? (
-                  <Teks varian="keterangan" warna={nonaktif ? 'nonaktifTeks' : 'teksSekunder'}>
+                  <Teks varian="keterangan" nativeID={idKet} warna={nonaktif ? 'nonaktifTeks' : 'teksSekunder'}>
                     {o.keterangan}
                   </Teks>
                 ) : null}
@@ -104,7 +120,11 @@ export function Pilihan({
           );
         })
       )}
-      {galat ? <PesanStatus jenis="galat">{galat}</PesanStatus> : null}
+      {galat ? (
+        <PesanStatus jenis="galat" nativeID={idGalat}>
+          {galat}
+        </PesanStatus>
+      ) : null}
     </View>
   );
 }
@@ -120,7 +140,7 @@ const s = StyleSheet.create({
     paddingVertical: ruang.r1,
     paddingHorizontal: ruang.r2,
     borderRadius: radius.kecil,
-    borderWidth: garis.tipis,
+    borderWidth: garis.fokus,
   },
   // "Belum tahu" sedikit terpisah dari opsi isi supaya terbaca sebagai jawaban tersendiri.
   opsiBelumTahu: { marginTop: ruang.r1 },

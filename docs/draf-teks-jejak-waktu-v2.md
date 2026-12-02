@@ -31,6 +31,7 @@
 | `jenisTenggat` | `Tenggat` | Label jenis butir tenggat pendaftaran/pengisian |
 | `jenisEvent` | `Event` | Label jenis butir pelaksanaan/jadwal sekolah |
 | `jenisPengumuman` | `Pengumuman` | Label jenis butir pengumuman hasil |
+| `jenisTujuan` | `Target tujuan` | Label jenis butir target waktu pribadi dari tujuan aktif siswa (Task 050) |
 | `labelTerverifikasi` | `Terverifikasi` | Penanda bahwa baris berasal dari konten `terverifikasi` |
 | `awalanSumber` | `Sumber:` | Awalan nama lembaga sumber resmi pada rincian |
 | `awalanDicek` | `Dicek` | Awalan tanggal pemeriksaan sumber, mis. `Dicek 27 September 2026` |
@@ -38,8 +39,11 @@
 | `bukaLangkah` | `Buka Langkah Saya` | Tautan di rincian butir menuju `/langkah-saya` |
 | `tutupRincian` | `Sembunyikan rincian` | Petunjuk pembaca layar saat rincian terbuka |
 | `lihatRincian` | `Lihat rincian` | Petunjuk pembaca layar saat rincian tertutup |
+| `perjalananJudul` | `Perkembangan terbaru` | Judul seksi terlipat catatan perjalanan lintas jalur terbaru (Task 050) |
 | `kosongJudul` | `Belum ada jadwal saat ini` | Judul keadaan kosong bawaan (kelas belum terisi) |
 | `kosongTeks` | `Siapkan langkahmu pelan saja.` | Kalimat penjelas keadaan kosong bawaan |
+| `kosongNonPtnJudul` | `Belum ada target waktu` | Judul keadaan kosong netral bagi siswa fokus Bekerja/Wirausaha/Belum memilih PTN |
+| `kosongNonPtnTeks` | `Tambahkan target tanggal di tujuanmu atau mulai dari Langkah Saya.` | Kalimat netral bebas bias PTN |
 | `kosongKelas12Judul` | `Jadwal seleksi 2027 belum diumumkan` | Judul keadaan kosong kelas 12 saat tidak ada jadwal aktif (LANJUT_042) |
 | `kosongKelas12Teks` | `SNPMB belum merilis jadwal resmi 2027. Tanggal yang belum resmi tidak kami tampilkan.` | Kalimat jujur kelas 12; didampingi tanggal periksa & sumber dari `server/data-konten/linimasa.json` (`Dicek … · snpmb.id (beranda)`) |
 | `kosongSma1011Judul` | `Jadwal kelas 10–11 belum tersedia` | Judul keadaan kosong kelas 10–11 (LANJUT_042) |
@@ -70,9 +74,13 @@
 | `judul` | `Langkah Saya` | Judul layar H1 & bilah atas |
 | `ringkasan` | `Satu per satu, sesuai ritmemu.` | Subjudul layar |
 | `saringKelasLabel` | `Kelas` | Label baris pil kelas pada kelas 12 |
-| `saringJalurLabel` | `Jalur` | Label baris pil jalur seleksi (`TKA`, `SNBP`, `SNBT`) pada kelas 12 |
+| `saringJalurLabel` | `Jalur` | Label baris pil jalur seleksi (`TKA`, `SNBP`, `SNBT`) pada bagian PTN |
 | `awalanKelas` | `Kelas` | Awalan label pil kelas (`Kelas 10`, `Kelas 11`, `Kelas 12`) |
-| `pilihJalurJudul` | `Pilih jalur seleksimu dulu` | Judul pengarah saat `jalur_seleksi` belum dipilih di perangkat (kelas 12) |
+| `filterSemua` | `Semua` | Pil saring konteks semua langkah |
+| `ptnBagianJudul` | `Persiapan seleksi PTN (opsional)` | Judul lipatan opsional persiapan seleksi PTN untuk jalur kerja/wirausaha |
+| `ptnLihatOpsi` | `Tampilkan daftar PTN` | Tombol membuka lipatan PTN |
+| `ptnSembunyikanOpsi` | `Tutup daftar PTN` | Tombol menutup lipatan PTN |
+| `pilihJalurJudul` | `Pilih jalur seleksimu dulu` | Judul pengarah saat `jalur_seleksi` belum dipilih di perangkat (jalur pendidikan PTN) |
 | `pilihJalurTeks` | `Supaya daftar langkah sesuai kebutuhanmu.` | Kalimat pengarah pemilihan jalur seleksi |
 | `progresLabelAkses` | `Progres langkah selesai` | Label pembaca layar pada batang progres |
 | `progresDari` | `dari` | Kata penghubung ringkasan progres (`3 dari 8 selesai`) |
@@ -81,6 +89,24 @@
 | `kalimatBerjalan` | `Pelan-pelan, langkahmu terus bertambah.` | Kalimat progres saat sebagian selesai |
 | `kalimatSemuaSelesai` | `Semua langkah di daftar ini sudah siap. Istirahat sejenak juga boleh.` | Kalimat hangat singkat saat seluruh butir selesai |
 | `lencanaSelesai` | `Selesai` | Label pendamping ikon centang saat semua selesai |
+| `tambahLangkah` | `Tambah langkah` | Tombol membuka modal saran langkah awal & langkah tulis sendiri |
+| `tabSaran` | `Saran jalur` | Tab saran langkah terkurasi sesuai jalur aktif / eksplorasi awal |
+| `tabKustom` | `Tulis sendiri` | Tab membuat langkah kustom pribadi |
+| `tambahModalJudul` | `Tambah Langkah` | Judul modal tambah langkah |
+| `tambahJudulLabel` | `Langkah yang ingin dilakukan` | Label kolom judul langkah kustom |
+| `tambahJudulPetunjuk` | `Mis. Latihan menyusun profil diri 1 halaman` | Contoh pengisian langkah kustom |
+| `tambahCatatanLabel` | `Catatan (opsional)` | Label kolom catatan langkah |
+| `tambahJalurLabel` | `Jalur (opsional)` | Label pemilih kaitan jalur |
+| `tambahTujuanLabel` | `Tujuan terkait (opsional)` | Label pemilih kaitan tujuan aktif |
+| `tanpaTujuan` | `Belum terkait tujuan` | Opsi tidak mengaitkan ke tujuan tertentu |
+| `tanpaJalur` | `Belum terkait jalur` | Opsi tidak mengaitkan ke jalur tertentu |
+| `simpanLangkahBaru` | `Simpan langkah` | Tombol menyimpan langkah kustom |
+| `langkahSudahAdaDiDaftar` | `Sudah ada` | Penanda saran langkah sudah ditambahkan |
+| `galatJudulLangkahKosong` | `Tulis langkahnya dulu.` | Galat judul kosong di modal tambah langkah |
+| `galatLangkahDuplikat` | `Langkah yang sama sudah ada.` | Galat duplikasi aktif `409 LANGKAH_SUDAH_ADA` |
+| `tunda` | `Tunda` | Tombol menunda sementara langkah pribadi |
+| `aktifkanLagi` | `Aktifkan lagi` | Tombol mengembalikan langkah yang ditunda ke daftar aktif |
+| `bagianDitunda` | `Ditunda` | Judul lipatan langkah yang ditunda |
 | `hapus` | `Hapus` | Tombol hapus butir pribadi |
 | `awalanHapusButir` | `Hapus langkah:` | Awalan label aksesibilitas tombol hapus butir pribadi |
 | `konfirmasiHapusButir` | `Hapus langkah pribadi ini?` | Pertanyaan konfirmasi sebelum menghapus butir pribadi |
@@ -91,9 +117,10 @@
 | `pintuTambahPribadi` | `Tambah dari Pilih Mapel` | Tautan ke `/pilih-mapel` untuk menambah butir pribadi |
 | `pintuEksplorasi` | `Eksplorasi Kampus` | Tautan ke `/eksplorasi-tujuan` untuk menambah butir riset kampus |
 | `kosongJudul` | `Belum ada langkah tersimpan` | Judul keadaan kosong (bersama maskot di lingkaran `#B4E1EB`) |
-| `kosongTeks` | `Simpan langkah saat kamu siap.` | Kalimat penjelas keadaan kosong |
+| `kosongTeks` | `Simpan langkah atau atur tujuanmu saat kamu siap.` | Kalimat penjelas keadaan kosong |
 | `kosongTombolMapel` | `Pilih Mapel` | Tombol keadaan kosong menuju `/pilih-mapel` |
 | `kosongTombolTambahJadwal` | `Tambah jadwal` | Tombol keadaan kosong SMP saat fitur `event_sekolah_aktif` menyala |
+| `kosongTombolTujuan` | `Atur tujuan` | Tombol keadaan kosong SMP/Alat-belajar-mati menuju `/jalur-tujuan` (`LANJUT_049`) |
 | `jadwalSmpJudul` | `Jadwal sekolah` | Judul seksi pengelolaan `event_sekolah` SMP (memakai ulang `TEKS_EVENT` untuk formulir) |
 | `tambahJadwal` | `Tambah jadwal` | Tombol membuka formulir tambah jadwal SMP |
 | `tambahRisetProdi` | `Tambah langkah riset prodi` | Tombol lokal kelas 10–11 (kosong & bawah daftar) serta kelas 12 (bawah daftar) (LANJUT_042 — DRAF) |
@@ -119,6 +146,17 @@
 | `galatJudul` | `Belum bisa memuat langkah` | Judul `KeadaanGalat` |
 | `galatPesan` | `Periksa sambunganmu, lalu coba lagi.` | Pesan `KeadaanGalat` |
 | `cobaLagi` | `Coba lagi` | Label tombol muat ulang |
+| `filterKosongJudul` | `Belum ada langkah di filter ini` | Judul kosong saat filter aktif tidak memiliki langkah (LANJUT_051) |
+| `filterKosongTeks` | `Tambahkan langkah atau lihat semua langkah.` | Keterangan kosong saat filter aktif (LANJUT_051) |
+| `filterResetSemua` | `Tampilkan semua` | Tombol reset ke filter Semua (LANJUT_051) |
+| `statusDitambah` | `Langkah ditambahkan.` | Pengumuman pembaca layar (`role="status"`) saat langkah ditambah |
+| `statusDiperbarui` | `Status langkah diperbarui.` | Pengumuman pembaca layar saat status centang berubah |
+| `statusDitunda` | `Langkah ditunda.` | Pengumuman pembaca layar saat langkah ditunda |
+| `statusDiaktifkan` | `Langkah diaktifkan kembali.` | Pengumuman pembaca layar saat langkah aktif lagi |
+| `statusDihapus` | `Langkah dihapus.` | Pengumuman pembaca layar saat langkah dihapus |
+| `statusFilterSemua` | `Menampilkan semua langkah.` | Pengumuman pembaca layar saat filter kembali ke Semua |
+| `statusFilterKonteks` | `Filter langkah diperbarui.` | Pengumuman pembaca layar saat filter jalur/tujuan dipilih |
+| `tutup` | `Tutup` | Label tombol tutup modal |
 
 ### Hitungan kata teks tetap Langkah Saya
 - **Kelas 12 berisi (kasus terpanjang: semua selesai + catatan SNPMB + tombol riset prodi):** `36 kata` (`≤ 40`).

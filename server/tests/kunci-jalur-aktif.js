@@ -36,19 +36,23 @@ function jalurUjiDisetujui(pool, awalan) {
     wirausaha: `uji-${awalan}-usaha-${akhiran}`,
   };
   const idMati = `uji-${awalan}-mati-${akhiran}`;
-  const semua = [...Object.values(id), idMati];
+  const idDraf = `uji-${awalan}-draf-${akhiran}`;
+  const semua = [...Object.values(id), idMati, idDraf];
   let siap = null;
   return {
     id,
     idMati,
+    idDraf,
     /** Id jalur uji untuk nama logis; nilai lain dikembalikan apa adanya. */
     peta: (nama) => (nama in id ? id[nama] : nama),
     siapkan() {
       siap ??= (async () => {
         for (const j of semua) {
+          const status = j === idDraf ? 'draf' : 'disetujui';
+          const aktif = j === idMati ? 0 : 1;
           await pool.query(
-            "INSERT INTO jalur_minat (id, nama, deskripsi_singkat, status_teks, urutan, aktif, pemilik, asal) VALUES (?, ?, 'Teks uji jalur.', 'disetujui', 90, ?, 'tim', 'uji')",
-            [j, `Uji ${j}`, j === idMati ? 0 : 1]
+            "INSERT INTO jalur_minat (id, nama, deskripsi_singkat, status_teks, urutan, aktif, pemilik, asal) VALUES (?, ?, 'Teks uji jalur.', ?, 90, ?, 'tim', 'uji')",
+            [j, `Uji ${j}`, status, aktif]
           );
         }
       })();

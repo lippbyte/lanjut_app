@@ -58,5 +58,10 @@ export function useAuth() {
     [jalankan]
   );
 
-  return { login, loginKode, loginGoogle, register, registerKode, logout: keluar, loading, error, medan, pengguna, status };
+  const resetGalat = useCallback(() => {
+    setError(null);
+    setMedan({});
+  }, []);
+
+  return { login, loginKode, loginGoogle, register, registerKode, logout: keluar, resetGalat, loading, error, medan, pengguna, status };
 }

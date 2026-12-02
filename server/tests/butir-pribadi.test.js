@@ -77,15 +77,25 @@ after(async () => {
 });
 
 test('butir-pribadi tanpa token → 401 TIDAK_MASUK di semua rute', async () => {
+  const id = '11111111-1111-4111-8111-111111111111';
   const rute = [
     ['GET', '/butir-pribadi'],
     ['POST', '/butir-pribadi'],
-    ['PUT', '/butir-pribadi/x/selesai'],
-    ['DELETE', '/butir-pribadi/x/selesai'],
-    ['DELETE', '/butir-pribadi/x'],
+    ['PATCH', `/butir-pribadi/${id}`],
+    ['PUT', `/butir-pribadi/${id}/selesai`],
+    ['DELETE', `/butir-pribadi/${id}/selesai`],
+    ['PUT', `/butir-pribadi/${id}/tunda`],
+    ['DELETE', `/butir-pribadi/${id}/tunda`],
+    ['DELETE', `/butir-pribadi/${id}`],
   ];
   for (const [metode, path] of rute) {
-    const { status, json } = await panggil(metode, path, null, metode === 'POST' ? { jenis: 'riset_kampus', prodi_id: prodiA.id } : undefined);
+    const body =
+      metode === 'POST'
+        ? { jenis: 'riset_kampus', prodi_id: prodiA.id }
+        : metode === 'PATCH'
+          ? { catatan: 'uji' }
+          : undefined;
+    const { status, json } = await panggil(metode, path, null, body);
     assert.equal(status, 401, `${metode} ${path}`);
     assert.equal(json.galat.kode, 'TIDAK_MASUK');
   }
@@ -108,10 +118,16 @@ test('simpan dari F3 (mapel_tka): 201, judul dari data server, langsung dicentan
       id: null,
       jenis: 'mapel_tka',
       prodi_id: prodiA.id,
+      jalur_minat_id: 'melanjutkan',
+      jalur_belum_tersedia: false,
+      tujuan_id: null,
+      kode_templat: null,
       judul: `Pilih ${m1.nama} & ${m2.nama} sebagai mapel TKA — untuk ${prodiA.nama}`,
+      catatan: null,
       kategori_id: 'pendaftaran',
       kategori_nama: 'Pendaftaran',
       selesai_pada: null,
+      ditunda_pada: null,
       dibuat_pada: null,
     }
   );
@@ -248,8 +264,15 @@ test('hapus butir: hilang dari GET, hapus kedua → 404, simpan lagi menghidupka
 test('id tidak dikenal atau aneh → 404 TIDAK_DITEMUKAN, bukan 500', async () => {
   const token = await akunBaru();
   for (const id of ['tidak-ada', "x' OR '1'='1", 'a'.repeat(300), '00000000-0000-0000-0000-000000000000']) {
-    for (const [metode, akhiran] of [['PUT', '/selesai'], ['DELETE', '/selesai'], ['DELETE', '']]) {
-      const { status, json } = await panggil(metode, `/butir-pribadi/${encodeURIComponent(id)}${akhiran}`, token);
+    for (const [metode, akhiran, body] of [
+      ['PATCH', '', { catatan: 'uji' }],
+      ['PUT', '/selesai'],
+      ['DELETE', '/selesai'],
+      ['PUT', '/tunda'],
+      ['DELETE', '/tunda'],
+      ['DELETE', ''],
+    ]) {
+      const { status, json } = await panggil(metode, `/butir-pribadi/${encodeURIComponent(id)}${akhiran}`, token, body);
       assert.equal(status, 404, `${metode} ${id.slice(0, 20)}${akhiran}`);
       assert.equal(json.galat.kode, 'TIDAK_DITEMUKAN');
     }
@@ -267,13 +290,16 @@ test('LINTAS AKUN: butir A tidak terbaca, tercentang, terbatal, maupun terhapus 
   assert.deepEqual(await butirDari(b), [], 'butir A bocor ke GET B');
 
   // B mencoba mengubah butir A memakai id-nya → 404, dan A tidak berubah.
-  for (const [metode, path] of [
+  for (const [metode, path, body] of [
+    ['PATCH', `/butir-pribadi/${butirA.id}`, { catatan: 'Diubah B' }],
     ['PUT', `/butir-pribadi/${butirA.id}/selesai`],
     ['DELETE', `/butir-pribadi/${butirA2.id}/selesai`],
+    ['PUT', `/butir-pribadi/${butirA.id}/tunda`],
+    ['DELETE', `/butir-pribadi/${butirA.id}/tunda`],
     ['DELETE', `/butir-pribadi/${butirA.id}`],
     ['DELETE', `/butir-pribadi/${butirA2.id}`],
   ]) {
-    const { status, json } = await panggil(metode, path, b);
+    const { status, json } = await panggil(metode, path, b, body);
     assert.equal(status, 404, `${metode} ${path} oleh B`);
     assert.equal(json.galat.kode, 'TIDAK_DITEMUKAN');
   }
@@ -307,4 +333,157 @@ test('LINTAS AKUN: butir pribadi tidak masuk /konten/checklist (butir umum), den
     assert.equal(ids.includes(json.data.id), false);
     assert.equal(res.json.data.kategori.some((k) => k.id === 'riset-kampus'), false);
   }
+});
+
+test('Task 050: langkah jalur & kustom non-prodi, tunda/aktifkan, PATCH, duplikasi, isolasi tujuan, dan ekspor', async () => {
+  const [[baris]] = await pool.query("SELECT nilai FROM konfigurasi_levelin WHERE kunci = 'persetujuan_versi_kebijakan'");
+  const versiKebijakan = Number(baris.nilai);
+  const a = (await daftarPenggunaBaru(baseUrl, { versi_kebijakan: versiKebijakan })).json.data;
+  const b = (await daftarPenggunaBaru(baseUrl, { versi_kebijakan: versiKebijakan })).json.data;
+
+  // Buat tujuan non-prodi (Bekerja & Wirausaha) untuk akun A & B.
+  const tujuanKerjaA = (
+    await panggil('POST', '/tujuan', a.token, {
+      judul: 'Magang atau kerja di bengkel',
+      jalur_minat_id: 'bekerja',
+      prioritas: true,
+    })
+  ).json.data;
+  const tujuanUsahaB = (
+    await panggil('POST', '/tujuan', b.token, {
+      judul: 'Uji ide jualan minuman',
+      jalur_minat_id: 'wirausaha',
+    })
+  ).json.data;
+
+  // Simpan langkah_jalur terkurasi tanpa prodi_id (terkait Bekerja + tujuanKerjaA).
+  const langkahKerja = await panggil('POST', '/butir-pribadi', a.token, {
+    jenis: 'langkah_jalur',
+    kode_templat: 'bekerja-cv-ringkas',
+    judul: 'Susun daftar pengalaman dan keterampilan utama',
+    jalur_minat_id: 'bekerja',
+    tujuan_id: tujuanKerjaA.id,
+    catatan: 'Mulai dari tugas praktik sekolah',
+  });
+  assert.equal(langkahKerja.status, 201, JSON.stringify(langkahKerja.json));
+  assert.equal(langkahKerja.json.data.prodi_id, null);
+  assert.equal(langkahKerja.json.data.jalur_minat_id, 'bekerja');
+  assert.equal(langkahKerja.json.data.tujuan_id, tujuanKerjaA.id);
+  assert.equal(langkahKerja.json.data.kategori_id, 'jalur-bekerja');
+  assert.equal(langkahKerja.json.data.kategori_nama, 'Bekerja');
+
+  // Idempoten via kode_templat -> 200 id sama.
+  const ulangTemplat = await panggil('POST', '/butir-pribadi', a.token, {
+    jenis: 'langkah_jalur',
+    kode_templat: 'bekerja-cv-ringkas',
+    judul: 'Susun daftar pengalaman dan keterampilan utama',
+  });
+  assert.equal(ulangTemplat.status, 200);
+  assert.equal(ulangTemplat.json.data.id, langkahKerja.json.data.id);
+
+  // Kaitan lintas akun ke tujuan B ditolak 404 (tidak membocorkan keberadaan tujuan B).
+  assert.equal(
+    (
+      await panggil('POST', '/butir-pribadi', a.token, {
+        jenis: 'langkah_kustom',
+        judul: 'Pinjam ID tujuan B',
+        tujuan_id: tujuanUsahaB.id,
+      })
+    ).status,
+    404
+  );
+
+  // K37 tetap menolak jalur tidak dikenal/draf pada butir_pribadi.
+  assert.equal(
+    (
+      await panggil('POST', '/butir-pribadi', a.token, {
+        jenis: 'langkah_kustom',
+        judul: 'Ke jalur tidak ada',
+        jalur_minat_id: 'jalur-rahasia-tidak-ada',
+      })
+    ).status,
+    400
+  );
+
+  // Langkah eksplorasi awal tanpa jalur & tanpa tujuan -> kategori 'langkah-pribadi'.
+  const eksplor = await panggil('POST', '/butir-pribadi', a.token, {
+    jenis: 'langkah_kustom',
+    judul: 'Wawancara kakak kelas tentang kerja vs kuliah',
+    catatan: 'Akhir pekan ini',
+  });
+  assert.equal(eksplor.status, 201);
+  assert.equal(eksplor.json.data.kategori_id, 'langkah-pribadi');
+  assert.equal(eksplor.json.data.jalur_minat_id, null);
+
+  // Duplikasi aktif langkah_kustom ditolak 409 LANGKAH_SUDAH_ADA.
+  const dupKustom = await panggil('POST', '/butir-pribadi', a.token, {
+    jenis: 'langkah_kustom',
+    judul: '  wawancara kakak KELAS tentang kerja vs kuliah ',
+  });
+  assert.equal(dupKustom.status, 409);
+  assert.equal(dupKustom.json.galat.kode, 'LANGKAH_SUDAH_ADA');
+
+  // PATCH ubah judul langkah_kustom + tautkan ke tujuan/jalur; tapi ubah judul langkah_jalur ditolak 400.
+  const patchOk = await panggil('PATCH', `/butir-pribadi/${eksplor.json.data.id}`, a.token, {
+    judul: 'Ngobrol dengan alumni yang bekerja dan kuliah',
+    jalur_minat_id: 'wirausaha',
+    catatan: 'Catat plus-minusnya',
+  });
+  assert.equal(patchOk.status, 200);
+  assert.equal(patchOk.json.data.kategori_id, 'jalur-wirausaha');
+  assert.equal(patchOk.json.data.judul, 'Ngobrol dengan alumni yang bekerja dan kuliah');
+
+  const patchJudulTemplat = await panggil('PATCH', `/butir-pribadi/${langkahKerja.json.data.id}`, a.token, {
+    judul: 'Coba timpa judul templat',
+  });
+  assert.equal(patchJudulTemplat.status, 400);
+
+  // Tunda <-> Selesai saling membersihkan status yang bertentangan.
+  const tunda = await panggil('PUT', `/butir-pribadi/${eksplor.json.data.id}/tunda`, a.token);
+  assert.equal(tunda.status, 200);
+  assert.match(tunda.json.data.ditunda_pada, ISO);
+  assert.equal(tunda.json.data.selesai_pada, null);
+
+  const selesai = await panggil('PUT', `/butir-pribadi/${eksplor.json.data.id}/selesai`, a.token);
+  assert.equal(selesai.status, 200);
+  assert.match(selesai.json.data.selesai_pada, ISO);
+  assert.equal(selesai.json.data.ditunda_pada, null, 'mencentang selesai otomatis melepas tunda');
+
+  const tundaLagi = await panggil('PUT', `/butir-pribadi/${eksplor.json.data.id}/tunda`, a.token);
+  assert.equal(tundaLagi.status, 200);
+  assert.match(tundaLagi.json.data.ditunda_pada, ISO);
+  assert.equal(tundaLagi.json.data.selesai_pada, null, 'menunda otomatis melepas selesai');
+
+  const aktifkan = await panggil('DELETE', `/butir-pribadi/${eksplor.json.data.id}/tunda`, a.token);
+  assert.equal(aktifkan.status, 200);
+  assert.equal(aktifkan.json.data.ditunda_pada, null);
+
+  // Ekspor memuat kolom baru butir_pribadi & tujuan.prioritas.
+  const ekspor = await panggil('GET', '/pengguna/saya/ekspor', a.token);
+  assert.equal(ekspor.status, 200);
+  const expKerja = ekspor.json.data.butir_pribadi.find((r) => r.id === langkahKerja.json.data.id);
+  assert.equal(expKerja.jalur_minat_id, 'bekerja');
+  assert.equal(expKerja.tujuan_id, tujuanKerjaA.id);
+  assert.equal(expKerja.kode_templat, 'bekerja-cv-ringkas');
+  assert.equal(expKerja.catatan, 'Mulai dari tugas praktik sekolah');
+  const expTujuan = ekspor.json.data.tujuan.find((t) => t.id === tujuanKerjaA.id);
+  assert.equal(Boolean(expTujuan.prioritas), true);
+
+  // Permintaan serentak langkah_kustom identik tetap mengembalikan [201, 409].
+  const serentak = await Promise.all([
+    panggil('POST', '/butir-pribadi', a.token, {
+      jenis: 'langkah_kustom',
+      judul: 'Langkah serentak unik 052',
+      jalur_minat_id: 'bekerja',
+      tujuan_id: tujuanKerjaA.id,
+    }),
+    panggil('POST', '/butir-pribadi', a.token, {
+      jenis: 'langkah_kustom',
+      judul: 'Langkah serentak unik 052',
+      jalur_minat_id: 'bekerja',
+      tujuan_id: tujuanKerjaA.id,
+    }),
+  ]);
+  assert.deepEqual(serentak.map((r) => r.status).sort((x, y) => x - y), [201, 409]);
+  assert.equal(serentak.find((r) => r.status === 409).json.galat.kode, 'LANGKAH_SUDAH_ADA');
 });

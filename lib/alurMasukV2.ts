@@ -29,12 +29,13 @@ export const BELUM_PRODI = 'belum';
 export const TEKS_PENGANTAR = {
   kartu: [
     { judul: 'Selamat datang di LANJUT', isi: 'Teman menyusun langkah sesudah lulus, sedikit demi sedikit, sesuai keadaanmu.' },
-    { judul: 'Tiga jalur', isi: 'Melanjutkan, Bekerja, atau Wirausaha. Boleh lebih dari satu. Belum tahu juga tidak apa-apa.' },
-    { judul: 'Pilihanmu', isi: 'Email boleh kosong. Kebijakan privasi bisa dibaca lengkap. Tetap masuk di HP ini, kamu yang memilih.' },
+    { judul: 'Tiga jalur', isi: 'Melanjutkan Pendidikan, Bekerja, atau Wirausaha. Boleh lebih dari satu. Belum tahu juga tidak apa-apa.' },
+    { judul: 'Pilihanmu', isi: 'Email boleh kosong. Kebijakan privasi bisa dibaca lengkap. Tetap masuk di perangkat ini, kamu yang memilih.' },
   ],
   // Hanya ditampilkan bila unduh data dan hapus akun menyala (EXPO_PUBLIC_KELOLA_DATA_AKUN).
   kelolaData: 'Data bisa diunduh atau dihapus di Akun & Privasi.',
   lewati: 'Lewati',
+  sebelumnya: 'Sebelumnya',
   berikutnya: 'Berikutnya',
   mulai: 'Mulai',
   sudahPunyaAkun: 'Saya sudah punya akun',
@@ -48,8 +49,10 @@ export const TEKS_MASUK = {
   namaPengguna: 'Nama pengguna',
   kataSandi: 'Kata sandi',
   isiDulu: 'Isi nama pengguna dan kata sandi dulu.',
-  tetapMasuk: 'Tetap masuk di HP ini',
-  tetapMasukKet: 'Matikan bila HP ini dipakai bersama.',
+  isiNama: 'Isi nama pengguna dulu.',
+  isiSandi: 'Isi kata sandi dulu.',
+  tetapMasuk: 'Tetap masuk di perangkat ini',
+  tetapMasukKet: 'Matikan bila perangkat ini dipakai bersama.',
   masuk: 'Masuk',
   denganKode: 'Masuk dengan kode email',
   denganSandi: 'Masuk dengan kata sandi',
@@ -129,8 +132,8 @@ export const TEKS_DAFTAR = {
 
 export const TEKS_ARAH = {
   judul: 'Ke mana setelah lulus?',
-  ringkasan: 'Boleh pilih lebih dari satu.',
-  belumTahu: 'Belum tahu',
+  ringkasan: 'Pilih satu atau lebih jalur, atau mulai dari belum tahu.',
+  belumTahu: 'Belum tahu — ingin eksplorasi dulu',
   simpan: 'Simpan dan lanjut',
   galatSimpan: 'Pilihanmu belum tersimpan. Coba lagi.',
   kosongJudul: 'Pilihan jalur sedang disiapkan',
@@ -163,11 +166,13 @@ export type LangkahDaftar =
   | 'siap';
 
 /**
- * Urutan langkah daftar (LANJUT_030, diperbarui LANJUT_041):
+ * Urutan langkah daftar (LANJUT_030, diperbarui LANJUT_041 & Task 050):
  * - Gerbang usia (`usia`, diikuti `orang_tua` bila "Belum") ada PALING AWAL sebelum pertanyaan
  *   identitas, preferensi, kebijakan, dan pembuatan akun di server.
  * - Persetujuan kebijakan ada SEBELUM akun dibuat, sama dengan v1.
  * - Jenis sekolah hanya untuk kelas 10–12.
+ * - `prodi_impian` tidak lagi ditanyakan wajib saat daftar (Task 050 PO Decision #4); siswa
+ *   bisa mengisinya secara sukarela kapan saja lewat Akun & Privasi.
  */
 export function langkahDaftar(kelas: Kelas | null, usia?: StatusUsia | null): LangkahDaftar[] {
   return [
@@ -179,7 +184,6 @@ export function langkahDaftar(kelas: Kelas | null, usia?: StatusUsia | null): La
     'jenjang',
     'kelas',
     ...(tanyaJenisSekolah(kelas) ? (['jenis'] as const) : []),
-    'prodi',
     'siap',
   ];
 }
@@ -250,7 +254,7 @@ export function periksaLangkah(langkah: LangkahDaftar, i: IsianDaftar): Record<s
   if ((langkah === 'persetujuan' || langkah === 'siap') && !i.sudahBaca) g.versi_kebijakan = TEKS_V1.belumCentang;
   if ((langkah === 'kelas' || langkah === 'siap') && !i.kelas) g.kelas = 'Pilih kelasmu.';
   if ((langkah === 'jenis' || langkah === 'siap') && tanyaJenisSekolah(i.kelas) && !i.jenis) g.jenis_sekolah = 'Pilih jenis sekolahmu.';
-  if ((langkah === 'prodi' || langkah === 'siap') && !i.prodi) g.prodi_impian = 'Pilih prodi, atau "Belum, aku belum tahu".';
+  if (langkah === 'prodi' && !i.prodi) g.prodi_impian = 'Pilih prodi, atau "Belum, aku belum tahu".';
   return g;
 }
 
@@ -292,7 +296,7 @@ export function teksPerLayar(kelolaData: boolean): Record<string, string[]> {
   const kartu = (i: number) => {
     const k = p.kartu[i];
     const isi = i === p.kartu.length - 1 && kelolaData ? `${k.isi} ${p.kelolaData}` : k.isi;
-    return [p.lewati, k.judul, isi, p.kartuKe(i + 1, p.kartu.length), ...(i < p.kartu.length - 1 ? [p.berikutnya] : []), p.mulai, p.sudahPunyaAkun];
+    return [p.lewati, k.judul, isi, p.kartuKe(i + 1, p.kartu.length), ...(i > 0 ? [p.sebelumnya] : []), ...(i < p.kartu.length - 1 ? [p.berikutnya] : []), p.mulai, p.sudahPunyaAkun];
   };
   return {
     'pengantar-1': kartu(0),
@@ -309,8 +313,7 @@ export function teksPerLayar(kelolaData: boolean): Record<string, string[]> {
     'daftar-jenjang': [ke, d.kembali, d.jenjang.judul, statusPilihan('satu'), d.jenjang.smp, d.jenjang.menengah, d.lanjut],
     'daftar-kelas': [ke, d.kembali, d.kelas.judul, statusPilihan('satu'), ...['10', '11', '12'].map(d.kelas.opsi), d.lanjut],
     'daftar-jenis': [ke, d.kembali, d.jenis.judul, statusPilihan('satu'), 'SMA', 'SMK', 'MA (Madrasah Aliyah)', d.lanjut],
-    'daftar-prodi': [ke, d.kembali, d.prodi.judul, d.prodi.ringkasan, statusPilihan('satu'), TEKS_V1.belumProdi, d.lanjut],
-    'daftar-siap': [ke, d.kembali, d.siap.judul, d.siap.ringkasan, d.siap.labelNama, d.siap.labelEmail, d.siap.labelKelas, d.siap.labelSekolah, d.siap.labelProdi, m.tetapMasuk, m.tetapMasukKet, d.siap.buatAkun],
+    'daftar-siap': [ke, d.kembali, d.siap.judul, d.siap.ringkasan, d.siap.labelNama, d.siap.labelEmail, d.siap.labelKelas, d.siap.labelSekolah, m.tetapMasuk, m.tetapMasukKet, d.siap.buatAkun],
     'daftar-kode': [d.kode.judul, d.kode.ringkasan('nama@contoh.com'), d.kode.label, d.kode.buatAkun, d.kode.kirimUlang, d.kode.ubahData],
     'arah-pilih': [a.judul, a.ringkasan, statusPilihan('banyak'), a.belumTahu, a.simpan],
     'arah-kosong': [a.kosongJudul, a.kosongTeks, a.lanjut],

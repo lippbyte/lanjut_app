@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '../../api/client';
 import type { StatusPersetujuan } from '../../api/types';
@@ -73,9 +73,25 @@ export function PanelTerimaKebijakan({
             </View>
           ))}
         </View>
-        <Text style={s.tautan} onPress={() => setLengkap((v) => !v)} accessibilityRole="link" aria-expanded={lengkap}>
-          {lengkap ? 'Sembunyikan kebijakan lengkap' : 'Baca kebijakan privasi lengkap'}
-        </Text>
+        <Pressable
+          style={s.tautanSentuh}
+          onPress={() => setLengkap((v) => !v)}
+          accessibilityRole="link"
+          aria-expanded={lengkap}
+          {...(Platform.OS === 'web'
+            ? ({
+                onKeyDown: (e: any) => {
+                  const key = e?.nativeEvent?.key ?? e?.key;
+                  if (key === 'Enter') {
+                    e?.preventDefault?.();
+                    setLengkap((v) => !v);
+                  }
+                },
+              } as any)
+            : null)}
+        >
+          <Text style={s.tautan}>{lengkap ? 'Sembunyikan kebijakan lengkap' : 'Baca kebijakan privasi lengkap'}</Text>
+        </Pressable>
         {lengkap ? <IsiKebijakan /> : null}
         {galat ? (
           <Text style={s.galat} role="alert">
@@ -163,6 +179,7 @@ const s = StyleSheet.create({
   butir: { flexDirection: 'row', gap: spacing.s2 },
   butirTeks: { ...teks.caption, color: color.ink700 },
   flex: { flex: 1 },
+  tautanSentuh: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   tautan: { ...teks.bodySm, fontFamily: font.semibold, color: color.textLink, textDecorationLine: 'underline' },
   galat: { ...teks.caption, color: color.blue600 },
   aksi: { gap: spacing.s2, marginTop: spacing.s2 },

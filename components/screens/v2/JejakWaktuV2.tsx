@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { useJejakWaktuV2 } from '../../../hooks/useJejakWaktuV2';
+import { useResponsifV2 } from '../../../hooks/useResponsifV2';
 import {
   TEKS_JEJAK_WAKTU,
   adaJadwalAktif,
   keadaanKosongJejakWaktu,
   type ButirJejakWaktu,
 } from '../../../lib/jejakWaktuV2';
+import { STATUS_JADWAL_BERIKUTNYA } from '../../../lib/linimasa';
 import { elevasi, garis, keluargaHuruf, radius, ruang, ukuran } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
 import { HeaderLayar, Ikon, KeadaanGalat, PlaceholderMemuat, Sentuh, Teks, Tombol } from '../../v2';
+import { GridResponsifV2 } from './GridResponsifV2';
 
 /**
  * Layar Jejak Waktu v2 (`/jejak-waktu`, LANJUT_032, diperbarui LANJUT_042, saklar EXPO_PUBLIC_NAVIGASI_V2).
@@ -25,21 +28,29 @@ import { HeaderLayar, Ikon, KeadaanGalat, PlaceholderMemuat, Sentuh, Teks, Tombo
  */
 export function JejakWaktuV2() {
   const { warna } = useTemaV2();
+  const { pakaiSidebar } = useResponsifV2();
   const router = useRouter();
   const data = useJejakWaktuV2();
   const [terbukaId, setTerbukaId] = useState<string | null>(null);
   const [lewatTerbuka, setLewatTerbuka] = useState(false);
+  const [perjalananTerbuka, setPerjalananTerbuka] = useState(false);
 
   const alihRincian = (id: string) => setTerbukaId((kini) => (kini === id ? null : id));
   const keLangkah = () => router.push('/langkah-saya' as any);
 
   const labelLipatLewat = `${TEKS_JEJAK_WAKTU.sudahLewatJudul} (${data.jadwal.sudahLewat.length})`;
+  const labelLipatPerjalanan = `${TEKS_JEJAK_WAKTU.perjalananJudul} (${data.perjalananTerbaru.length})`;
   const punyaJadwalAktif = adaJadwalAktif(data.jadwal);
-  const kosong = keadaanKosongJejakWaktu(data.kelas);
+  const kosong = keadaanKosongJejakWaktu(
+    data.kelas,
+    STATUS_JADWAL_BERIKUTNYA,
+    data.jalurAktifIds,
+    data.prodiImpian
+  );
 
   return (
-    <View style={s.wadah}>
-      <HeaderLayar judul={TEKS_JEJAK_WAKTU.judul} ringkasan={TEKS_JEJAK_WAKTU.ringkasan} />
+    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
+      <HeaderLayar tanpaTepi judul={TEKS_JEJAK_WAKTU.judul} ringkasan={TEKS_JEJAK_WAKTU.ringkasan} />
 
       {data.memuat ? (
         <View style={s.seksi}>
@@ -95,32 +106,36 @@ export function JejakWaktuV2() {
           {data.jadwal.segera.length > 0 ? (
             <View style={s.seksi}>
               <Teks varian="h2">{TEKS_JEJAK_WAKTU.segeraJudul}</Teks>
-              {data.jadwal.segera.map((b) => (
-                <KartuButirWaktu
-                  key={b.id}
-                  butir={b}
-                  segera
-                  terbuka={terbukaId === b.id}
-                  onTekan={() => alihRincian(b.id)}
-                  onBukaLangkah={keLangkah}
-                />
-              ))}
+              <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
+                {data.jadwal.segera.map((b) => (
+                  <KartuButirWaktu
+                    key={b.id}
+                    butir={b}
+                    segera
+                    terbuka={terbukaId === b.id}
+                    onTekan={() => alihRincian(b.id)}
+                    onBukaLangkah={keLangkah}
+                  />
+                ))}
+              </GridResponsifV2>
             </View>
           ) : null}
 
           {data.jadwal.berikutnya.length > 0 ? (
             <View style={s.seksi}>
               <Teks varian="h2">{TEKS_JEJAK_WAKTU.berikutnyaJudul}</Teks>
-              {data.jadwal.berikutnya.map((b) => (
-                <KartuButirWaktu
-                  key={b.id}
-                  butir={b}
-                  segera={false}
-                  terbuka={terbukaId === b.id}
-                  onTekan={() => alihRincian(b.id)}
-                  onBukaLangkah={keLangkah}
-                />
-              ))}
+              <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
+                {data.jadwal.berikutnya.map((b) => (
+                  <KartuButirWaktu
+                    key={b.id}
+                    butir={b}
+                    segera={false}
+                    terbuka={terbukaId === b.id}
+                    onTekan={() => alihRincian(b.id)}
+                    onBukaLangkah={keLangkah}
+                  />
+                ))}
+              </GridResponsifV2>
             </View>
           ) : null}
 
@@ -130,12 +145,13 @@ export function JejakWaktuV2() {
                 peran="button"
                 label={labelLipatLewat}
                 terbuka={lewatTerbuka}
+                kontrole="daftar-sudah-lewat-v2"
                 onPress={() => setLewatTerbuka((v) => !v)}
-                gaya={({ ditekan }) => [
+                gaya={({ ditekan, hover }) => [
                   s.lipatTombol,
                   {
-                    backgroundColor: ditekan ? warna.permukaanLembut : warna.permukaan,
-                    borderColor: warna.garisHalus,
+                    backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
+                    borderColor: warna.garisKontrol,
                   },
                 ]}
               >
@@ -150,16 +166,71 @@ export function JejakWaktuV2() {
               </Sentuh>
 
               {lewatTerbuka ? (
-                <View style={s.seksi}>
-                  {data.jadwal.sudahLewat.map((b) => (
-                    <KartuButirWaktu
-                      key={b.id}
-                      butir={b}
-                      segera={false}
-                      terbuka={terbukaId === b.id}
-                      onTekan={() => alihRincian(b.id)}
-                      onBukaLangkah={keLangkah}
-                    />
+                <View nativeID="daftar-sudah-lewat-v2">
+                  <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
+                    {data.jadwal.sudahLewat.map((b) => (
+                      <KartuButirWaktu
+                        key={b.id}
+                        butir={b}
+                        segera={false}
+                        terbuka={terbukaId === b.id}
+                        onTekan={() => alihRincian(b.id)}
+                        onBukaLangkah={keLangkah}
+                      />
+                    ))}
+                  </GridResponsifV2>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
+          {data.perjalananTerbaru.length > 0 ? (
+            <View style={s.seksi}>
+              <Sentuh
+                peran="button"
+                label={labelLipatPerjalanan}
+                terbuka={perjalananTerbuka}
+                kontrole="daftar-perjalanan-waktu-v2"
+                onPress={() => setPerjalananTerbuka((v) => !v)}
+                gaya={({ ditekan, hover }) => [
+                  s.lipatTombol,
+                  {
+                    backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
+                    borderColor: warna.garisKontrol,
+                  },
+                ]}
+              >
+                <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
+                  {labelLipatPerjalanan}
+                </Teks>
+                <Ikon
+                  nama={perjalananTerbuka ? 'bawah' : 'panah'}
+                  ukuran={ukuran.ikon}
+                  warna={warna.teksSekunder}
+                />
+              </Sentuh>
+
+              {perjalananTerbuka ? (
+                <View
+                  nativeID="daftar-perjalanan-waktu-v2"
+                  style={StyleSheet.flatten([
+                    s.perjalananWadah,
+                    { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
+                  ])}
+                >
+                  {data.perjalananTerbaru.map((item, idx) => (
+                    <View
+                      key={item.id}
+                      style={StyleSheet.flatten([
+                        s.perjalananBaris,
+                        idx > 0 && { borderTopWidth: garis.tipis, borderTopColor: warna.garisHalus },
+                      ])}
+                    >
+                      <Teks varian="keterangan" warna="teksSekunder">
+                        {item.tanggal}
+                      </Teks>
+                      <Teks varian="badanKecil">{item.teks}</Teks>
+                    </View>
                   ))}
                 </View>
               ) : null}
@@ -185,6 +256,7 @@ function KartuButirWaktu({
   onBukaLangkah: () => void;
 }) {
   const { mode, warna } = useTemaV2();
+  const idRincian = useId();
   const bayangan = mode === 'terang' ? elevasi.angkat : elevasi.datar;
   const labelSentuh = `${butir.judul}, ${butir.tanggalTampil}`;
   const petunjukSentuh = terbuka ? TEKS_JEJAK_WAKTU.tutupRincian : TEKS_JEJAK_WAKTU.lihatRincian;
@@ -204,7 +276,7 @@ function KartuButirWaktu({
         bayangan,
         {
           backgroundColor: warna.permukaan,
-          borderColor: segera ? warna.aksen : warna.garisHalus,
+          borderColor: segera ? warna.aksen : warna.garisKontrol,
           borderWidth: segera ? garis.fokus : garis.tipis,
         },
       ])}
@@ -214,10 +286,11 @@ function KartuButirWaktu({
         label={labelSentuh}
         petunjuk={petunjukSentuh}
         terbuka={terbuka}
+        kontrole={idRincian}
         onPress={onTekan}
-        gaya={({ ditekan }) => [
+        gaya={({ ditekan, hover }) => [
           s.sentuhButir,
-          ditekan && { backgroundColor: warna.permukaanLembut },
+          (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
         ]}
       >
         <View style={s.isiButir}>
@@ -243,6 +316,7 @@ function KartuButirWaktu({
               <Teks
                 varian="keterangan"
                 warna={segera ? 'aksen' : 'teksSekunder'}
+                angkaTabular
                 gaya={segera ? s.teksTebal : undefined}
               >
                 {butir.jarakTeks}
@@ -267,7 +341,7 @@ function KartuButirWaktu({
       </Sentuh>
 
       {terbuka ? (
-        <View style={StyleSheet.flatten([s.rincianWadah, { borderTopColor: warna.garisHalus }])}>
+        <View nativeID={idRincian} style={StyleSheet.flatten([s.rincianWadah, { borderTopColor: warna.garisHalus }])}>
           {butir.jalurSeleksi ? (
             <Teks varian="keterangan" warna="teksSekunder">
               {`${TEKS_JEJAK_WAKTU.awalanJalurSeleksi} ${butir.jalurSeleksi}`}
@@ -284,7 +358,7 @@ function KartuButirWaktu({
             </Teks>
           ) : null}
           <View style={s.barisAksiRincian}>
-            <Tombol varian="teks" label={TEKS_JEJAK_WAKTU.bukaLangkah} onPress={onBukaLangkah} />
+            <Tombol varian="teks" label={TEKS_JEJAK_WAKTU.bukaLangkah} petunjuk={butir.judul} onPress={onBukaLangkah} />
           </View>
         </View>
       ) : null}
@@ -298,11 +372,16 @@ const s = StyleSheet.create({
     paddingVertical: ruang.r3,
     gap: ruang.r3,
   },
+  wadahDesktop: {
+    paddingVertical: ruang.r4,
+    gap: ruang.r3,
+  },
   seksi: {
     gap: ruang.r2,
   },
   fleks: {
     flex: 1,
+    minWidth: 0,
   },
   teksTebal: {
     fontFamily: keluargaHuruf.badanTebal,
@@ -327,13 +406,13 @@ const s = StyleSheet.create({
   },
   kartuButir: {
     borderRadius: radius.sedang,
-    overflow: 'hidden',
   },
   sentuhButir: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: ruang.r2,
     padding: ruang.r2,
+    borderRadius: radius.sedang,
   },
   isiButir: {
     flex: 1,
@@ -378,5 +457,14 @@ const s = StyleSheet.create({
     paddingVertical: ruang.r1,
     borderRadius: radius.sedang,
     borderWidth: garis.tipis,
+  },
+  perjalananWadah: {
+    borderRadius: radius.sedang,
+    borderWidth: garis.tipis,
+    paddingHorizontal: ruang.r2,
+  },
+  perjalananBaris: {
+    paddingVertical: ruang.r2,
+    gap: ruang.r1,
   },
 });

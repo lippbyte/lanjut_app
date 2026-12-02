@@ -75,7 +75,7 @@ async function barisUntukEkspor(penggunaId, batas) {
       ambil(`SELECT dibuat_pada, kedaluwarsa_pada, terakhir_dipakai_pada, dicabut_pada, perangkat
                FROM sesi_pengguna WHERE pengguna_id = ? ORDER BY dibuat_pada LIMIT ?`),
       ambil('SELECT butir_id, selesai_pada FROM kemajuan WHERE pengguna_id = ? ORDER BY butir_id LIMIT ?'),
-      ambil(`SELECT id, jenis, prodi_id, judul, selesai_pada, dibuat_pada, diubah_pada, dihapus_pada
+      ambil(`SELECT id, jenis, prodi_id, jalur_minat_id, tujuan_id, kode_templat, judul, catatan, ditunda_pada, selesai_pada, dibuat_pada, diubah_pada, dihapus_pada
                FROM butir_pribadi WHERE pengguna_id = ? ORDER BY dibuat_pada, id LIMIT ?`),
       ambil(`SELECT id, mapel_id, judul, isi, jawaban, sumber, dibuat_pada, diubah_pada, dihapus_pada
                FROM kartu WHERE pemilik_id = ? ORDER BY dibuat_pada, id LIMIT ?`),

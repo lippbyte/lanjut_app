@@ -8,7 +8,7 @@ export { Centang } from './Centang';
 export { HeaderLayar } from './HeaderLayar';
 export { Ikon, type BobotIkonV2, type NamaIkonV2 } from './IkonV2';
 export { IndikatorLangkah } from './IndikatorLangkah';
-export { Isian, type JenisIsian } from './Isian';
+export { Isian, type JenisIsian, type RefTeksIsian } from './Isian';
 export { Kartu, type VarianKartu } from './Kartu';
 export { KeadaanGalat } from './KeadaanGalat';
 export { KeadaanKosong } from './KeadaanKosong';

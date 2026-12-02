@@ -227,7 +227,7 @@ describe('Teks baru berstatus draf', () => {
     }
     const konten = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data-konten', 'jalur-minat.json'), 'utf8'));
     for (const j of konten.data) {
-      assert.equal(j.status_teks, 'draf', `${j.id}: teks jalur belum disetujui`);
+      assert.equal(j.status_teks, 'disetujui', `${j.id}: teks jalur inti disetujui PO pada Task 050`);
       assert.ok(draf.includes(j.nama) && draf.includes(j.deskripsi_singkat), j.id);
     }
   });

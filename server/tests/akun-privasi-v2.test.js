@@ -105,20 +105,22 @@ describe('Saklar mati vs menyala, isolasi v1, dan dua jalan menuju Akun & Privas
     assert.match(shell, /\{tampilPilihMode && !SAKLAR\.kelolaDataAkun \?/);
   });
 
-  test('Dua jalan menuju Akun & Privasi bekerja: pintu dari Profil Eksplorasi (Jelajah menyala) & tab Profil Saya langsung (Jelajah mati)', () => {
-    // Jalan 1: Jelajah menyala -> tab Profil Saya ke /discover-profil + pintu AppShellV2 ke /akun
-    const tabPenuh = navV2.daftarTabV2({ discover: true, jalurTujuan: true, portofolio: true, kelolaDataAkun: true });
-    const tabProfilPenuh = tabPenuh.find((t) => t.id === 'profil_saya');
-    assert.equal(tabProfilPenuh.href, '/discover-profil');
+  test('Akun & Privasi dijangkau 1 ketukan dari AppBar Mobile & Sidebar Desktop, dan dari Profil Eksplorasi saat Jelajah menyala', () => {
+    // Diperbarui LANJUT_049: Akun & Privasi tidak lagi ditempatkan pada tab cadangan Profil Saya;
+    // tetap terjangkau 1 ketukan di AppBar Mobile (tombol Akun -> /akun), SidebarV2, dan daftar rute terjangkau.
+    const tabTanpaJelajah = navV2.daftarTabV2({ discover: false, jalurTujuan: true, portofolio: true, kelolaDataAkun: true });
+    assert.equal(tabTanpaJelajah.length, 4);
+    assert.ok(!tabTanpaJelajah.some((t) => t.href === '/akun'));
+    assert.ok(navV2.ruteTerjangkauV2({ discover: false, jalurTujuan: true, portofolio: true, kelolaDataAkun: true }).has('/akun'));
+
+    const shell = baca('components/screens/v2/AppShellV2.tsx');
+    assert.match(shell, /tombolAkunMobile|tombolAkunLabel/);
+    assert.match(shell, /router\.push\('\/akun'/);
+
+    // Pintu dari Profil Eksplorasi ke /akun saat Jelajah menyala tetap dipertahankan
     const pintuAkun = navV2.PINTU_TAB_V2.find((p) => p.diRute === '/discover-profil' && p.keHref === '/akun');
     assert.ok(pintuAkun, 'Pintu dari Profil Eksplorasi ke /akun wajib ada');
     assert.equal(pintuAkun.label, 'Akun & Privasi');
-
-    // Jalan 2: Jelajah mati -> tab Profil Saya langsung membuka /akun (3 tab merata)
-    const tabTanpaJelajah = navV2.daftarTabV2({ discover: false, jalurTujuan: true, portofolio: true, kelolaDataAkun: true });
-    assert.equal(tabTanpaJelajah.length, 3);
-    const tabProfilCadangan = tabTanpaJelajah.find((t) => t.id === 'profil_saya');
-    assert.equal(tabProfilCadangan.href, '/akun');
 
     // Rute anak dari /akun tetap memuat /hapus-akun (berdasar saklar), /kebijakan-privasi, /terima-kebijakan
     const anak = navV2.RUTE_ANAK_DARI_LAYAR['/akun'];

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Main } from '@expo/html-elements';
+import { StyleSheet } from 'react-native';
 
 import { ApiError } from '../../../api/client';
 import type { ArahV2 } from '../../../hooks/useArahV2';
@@ -73,11 +74,11 @@ export function GerbangArahV2({ arah }: { arah: ArahV2 }) {
   }
 
   return (
-    <View style={StyleSheet.flatten([s.lapis, { backgroundColor: warna.halaman }])}>
+    <Main style={StyleSheet.flatten([s.lapis, { backgroundColor: warna.halaman }])}>
       <KerangkaV2 kunciLangkah={arah.galatJaringan ? 'galat' : arah.opsi.length ? 'pilih' : 'kosong'} aksi={aksi}>
         {isi}
       </KerangkaV2>
-    </View>
+    </Main>
   );
 }
 

@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import * as authApi from '../../../api/auth';
 import type { DataDaftar } from '../../../api/auth';
@@ -9,6 +8,7 @@ import { ApiError } from '../../../api/client';
 import { useAuth } from '../../../hooks/useAuth';
 import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
 import { useProdi } from '../../../hooks/useProdi';
+import { useResponsifV2 } from '../../../hooks/useResponsifV2';
 import {
   BELUM_PRODI,
   KELAS_PER_JENJANG,
@@ -27,10 +27,12 @@ import {
 } from '../../../lib/alurMasukV2';
 import { JENIS_SEKOLAH_MENENGAH, LABEL_JENIS_SEKOLAH, type JenisSekolahMenengah, type Kelas } from '../../../lib/jenjang';
 import { RINGKASAN_KEBIJAKAN, VERSI_KEBIJAKAN } from '../../../lib/kebijakanPrivasi';
-import { ruang, tataLetak } from '../../../theme/v2';
+import { PENANDA_STATUS_SINGKAT_KEBIJAKAN } from '../../../lib/kebijakanPrivasi';
+import { garis, ruang, tataLetak } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
-import { Centang, HeaderLayar, IndikatorLangkah, Isian, Kartu, PesanStatus, Pilihan, Teks, Tombol } from '../../v2';
+import { Centang, HeaderLayar, IndikatorLangkah, Isian, Kartu, PesanStatus, Pilihan, Teks, Tombol, type RefTeksIsian } from '../../v2';
 import { IsiKebijakan } from '../KebijakanPrivasiScreen';
+import { DialogV2 } from './DialogV2';
 import { IsiKebijakanV2 } from './KebijakanV2';
 import { KerangkaV2 } from './KerangkaV2';
 
@@ -45,7 +47,7 @@ import { KerangkaV2 } from './KerangkaV2';
  */
 export function DaftarV2() {
   const router = useRouter();
-  const { register, registerKode, loading, error, medan } = useAuth();
+  const { register, registerKode, resetGalat, loading, error, medan } = useAuth();
   const [isian, setIsian] = useState<IsianDaftar>({
     usia: null,
     orangTuaSetuju: false,
@@ -69,11 +71,37 @@ export function DaftarV2() {
   const [galatKirim, setGalatKirim] = useState<string | null>(null);
   const [infoKode, setInfoKode] = useState<string | null>(null);
   const [galatKode, setGalatKode] = useState<string | null>(null);
+  const wadahLangkahRef = useRef<View>(null);
+  const langkahSebelumnyaRef = useRef<string | null>(null);
+  const namaRef = useRef<RefTeksIsian>(null);
+  const sandiRef = useRef<RefTeksIsian>(null);
+  const emailRef = useRef<RefTeksIsian>(null);
+  const kodeRef = useRef<RefTeksIsian>(null);
 
   const daftarLangkah = langkahDaftar(isian.kelas, isian.usia);
   const indeksAktif = indeksLangkahAman(indeks, isian);
   const langkah = daftarLangkah[indeksAktif];
-  const ubah = (sebagian: Partial<IsianDaftar>) => setIsian((i) => ({ ...i, ...sebagian }));
+  const ubah = (sebagian: Partial<IsianDaftar>) => {
+    if (error || Object.keys(medan).length > 0) resetGalat();
+    setIsian((i) => ({ ...i, ...sebagian }));
+  };
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined' || kiriman) return;
+    if (langkahSebelumnyaRef.current === null) {
+      langkahSebelumnyaRef.current = langkah;
+      return;
+    }
+    if (langkahSebelumnyaRef.current === langkah) return;
+    langkahSebelumnyaRef.current = langkah;
+    if (langkah === 'akun' || langkah === 'email') return;
+    const idRaf = requestAnimationFrame(() => {
+      if (document.querySelector('[role="dialog"]')) return;
+      const el = wadahLangkahRef.current as unknown as HTMLElement | null;
+      el?.focus?.({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(idRaf);
+  }, [langkah, kiriman]);
 
   // Galat medan dari server → kembali ke langkah tempat medan itu diisi.
   useEffect(() => {
@@ -91,14 +119,20 @@ export function DaftarV2() {
   useEffect(() => setGalatLangkah({}), [isian, jenjang]);
 
   const lanjut = () => {
+    resetGalat();
     // Jenjang tidak dikirim ke server (hanya menyaring pilihan kelas), tetapi tetap wajib dipilih.
     const g = langkah === 'jenjang' && !jenjang ? { jenjang: TEKS_DAFTAR.jenjang.pilihDulu } : periksaLangkah(langkah, isian);
     setGalatLangkah(g);
-    if (Object.keys(g).length) return;
+    if (Object.keys(g).length) {
+      if (g.nama_pengguna) namaRef.current?.focus();
+      else if (g.kata_sandi) sandiRef.current?.focus();
+      return;
+    }
     setIndeks(indeksLangkahAman(indeksAktif + 1, isian));
   };
 
   const kembali = () => {
+    resetGalat();
     setGalatLangkah({});
     setIndeks(Math.max(0, indeksAktif - 1));
   };
@@ -142,6 +176,7 @@ export function DaftarV2() {
     if (!kiriman) return;
     if (!/^\d{6}$/.test(kode.trim())) {
       setGalatKode(TEKS_MASUK.kodeEnamAngka);
+      kodeRef.current?.focus();
       return;
     }
     setGalatKode(null);
@@ -155,13 +190,24 @@ export function DaftarV2() {
     return (
       <KerangkaV2
         kunciLangkah="kode"
+        padatAksi
         aksi={
           <>
             {galatTampil ? <PesanStatus jenis="galat">{galatTampil}</PesanStatus> : null}
             {infoKode ? <PesanStatus jenis="sukses">{infoKode}</PesanStatus> : null}
             <Tombol label={TEKS_DAFTAR.kode.buatAkun} penuh memuat={loading} onPress={verifikasiKode} />
             <Tombol varian="sekunder" label={TEKS_DAFTAR.kode.kirimUlang} penuh memuat={mengirimKode} onPress={() => kirimKode(kiriman, true)} />
-            <Tombol varian="teks" label={TEKS_DAFTAR.kode.ubahData} penuh onPress={() => setKiriman(null)} />
+            <Tombol
+              varian="teks"
+              label={TEKS_DAFTAR.kode.ubahData}
+              penuh
+              onPress={() => {
+                resetGalat();
+                setGalatKirim(null);
+                setGalatKode(null);
+                setKiriman(null);
+              }}
+            />
           </>
         }
       >
@@ -169,11 +215,17 @@ export function DaftarV2() {
         <Isian
           label={TEKS_DAFTAR.kode.label}
           nilai={kode}
-          onUbah={(t) => setKode(t.replace(/\D/g, '').slice(0, 6))}
+          onUbah={(t) => {
+            setKode(t.replace(/\D/g, '').slice(0, 6));
+            setGalatKode(null);
+            if (error || medan.kode) resetGalat();
+          }}
           jenis="kode"
           galat={medan.kode ? TEKS_MASUK.periksaKode : undefined}
+          inputRef={kodeRef}
           kunciKirim="go"
           onKirim={verifikasiKode}
+          wajib
           fokusAwal
         />
       </KerangkaV2>
@@ -205,20 +257,25 @@ export function DaftarV2() {
         </>
       }
     >
-      <IndikatorLangkah ke={indeksAktif + 1} total={daftarLangkah.length} teks={TEKS_DAFTAR.langkahKe(indeksAktif + 1, daftarLangkah.length)} />
-      <IsiLangkah
-        langkah={langkah}
-        isian={isian}
-        ubah={ubah}
-        jenjang={jenjang}
-        setJenjang={setJenjang}
-        galat={{ ...galatLangkah, ...medan }}
-        tetapMasuk={tetapMasuk}
-        setTetapMasuk={setTetapMasuk}
-        onKembali={pertama ? undefined : kembali}
-        onBacaLengkap={() => setBukaKebijakan(true)}
-        onLanjut={lanjut}
-      />
+      <View ref={wadahLangkahRef} style={s.langkahWadah} {...(Platform.OS === 'web' ? ({ tabIndex: -1 } as any) : null)}>
+        <IndikatorLangkah ke={indeksAktif + 1} total={daftarLangkah.length} teks={TEKS_DAFTAR.langkahKe(indeksAktif + 1, daftarLangkah.length)} />
+        <IsiLangkah
+          langkah={langkah}
+          isian={isian}
+          ubah={ubah}
+          jenjang={jenjang}
+          setJenjang={setJenjang}
+          galat={{ ...galatLangkah, ...medan }}
+          tetapMasuk={tetapMasuk}
+          setTetapMasuk={setTetapMasuk}
+          namaRef={namaRef}
+          sandiRef={sandiRef}
+          emailRef={emailRef}
+          onKembali={pertama ? undefined : kembali}
+          onBacaLengkap={() => setBukaKebijakan(true)}
+          onLanjut={lanjut}
+        />
+      </View>
       <ModalKebijakanV2 buka={bukaKebijakan} onTutup={() => setBukaKebijakan(false)} />
     </KerangkaV2>
   );
@@ -233,6 +290,9 @@ function IsiLangkah({
   galat,
   tetapMasuk,
   setTetapMasuk,
+  namaRef,
+  sandiRef,
+  emailRef,
   onKembali,
   onBacaLengkap,
   onLanjut,
@@ -245,6 +305,9 @@ function IsiLangkah({
   galat: Record<string, string>;
   tetapMasuk: boolean;
   setTetapMasuk: (v: boolean) => void;
+  namaRef: React.RefObject<RefTeksIsian | null>;
+  sandiRef: React.RefObject<RefTeksIsian | null>;
+  emailRef: React.RefObject<RefTeksIsian | null>;
   onKembali?: () => void;
   onBacaLengkap: () => void;
   onLanjut: () => void;
@@ -285,27 +348,72 @@ function IsiLangkah({
       return (
         <>
           <HeaderLayar tanpaTepi judul={t.akun.judul} ringkasan={t.akun.ringkasan} onKembali={onKembali} />
-          <Isian label={t.akun.namaPengguna} petunjuk={t.akun.namaKet} nilai={isian.namaPengguna} onUbah={(v) => ubah({ namaPengguna: v })} jenis="namaPengguna" maksPanjang={32} galat={galat.nama_pengguna} fokusAwal />
-          <Isian label={t.akun.kataSandi} petunjuk={t.akun.sandiKet} nilai={isian.kataSandi} onUbah={(v) => ubah({ kataSandi: v })} jenis="sandiBaru" galat={galat.kata_sandi} kunciKirim="go" onKirim={onLanjut} />
+          <Isian
+            label={t.akun.namaPengguna}
+            petunjuk={t.akun.namaKet}
+            nilai={isian.namaPengguna}
+            onUbah={(v) => ubah({ namaPengguna: v })}
+            jenis="namaPengguna"
+            maksPanjang={32}
+            galat={galat.nama_pengguna}
+            inputRef={namaRef}
+            kunciKirim="next"
+            onKirim={() => sandiRef.current?.focus()}
+            wajib
+            fokusAwal
+          />
+          <Isian
+            label={t.akun.kataSandi}
+            petunjuk={t.akun.sandiKet}
+            nilai={isian.kataSandi}
+            onUbah={(v) => ubah({ kataSandi: v })}
+            jenis="sandiBaru"
+            galat={galat.kata_sandi}
+            inputRef={sandiRef}
+            kunciKirim="go"
+            onKirim={onLanjut}
+            wajib
+          />
         </>
       );
     case 'email':
       return (
         <>
           <HeaderLayar tanpaTepi judul={t.email.judul} ringkasan={t.email.ringkasan} onKembali={onKembali} />
-          <Isian label={t.email.label} petunjuk={TEKS_V1.petunjukEmail} nilai={isian.email} onUbah={(v) => ubah({ email: v })} jenis="email" galat={galat.email} kunciKirim="go" onKirim={onLanjut} fokusAwal />
+          <Isian
+            label={t.email.label}
+            petunjuk={TEKS_V1.petunjukEmail}
+            nilai={isian.email}
+            onUbah={(v) => ubah({ email: v })}
+            jenis="email"
+            galat={galat.email}
+            inputRef={emailRef}
+            kunciKirim="go"
+            onKirim={onLanjut}
+            fokusAwal
+          />
         </>
       );
     case 'persetujuan':
       return (
         <>
           <HeaderLayar tanpaTepi judul={t.persetujuan.judul} onKembali={onKembali} />
+          {PENANDA_STATUS_SINGKAT_KEBIJAKAN ? (
+            <Kartu>
+              <Teks varian="keterangan" warna="aksen">
+                {PENANDA_STATUS_SINGKAT_KEBIJAKAN}
+              </Teks>
+            </Kartu>
+          ) : null}
           {/* Ringkasan kebijakan dari JSON, apa adanya (tidak diringkas ulang). */}
           <Kartu>
             {RINGKASAN_KEBIJAKAN.map((butir) => (
-              <Teks key={butir} varian="badanKecil">
-                {`• ${butir}`}
-              </Teks>
+              <View key={butir} style={s.butirBaris}>
+                <Teks varian="badanKecil">{'•'}</Teks>
+                <Teks varian="badanKecil" gaya={s.flexJudul}>
+                  {butir}
+                </Teks>
+              </View>
             ))}
           </Kartu>
           <Tombol varian="sekunder" label={t.persetujuan.bacaLengkap} onPress={onBacaLengkap} />
@@ -382,13 +490,14 @@ function IsiLangkah({
 function RingkasanIsian({ isian }: { isian: IsianDaftar }) {
   const prodi = useProdi();
   const t = TEKS_DAFTAR.siap;
-  const namaProdi = isian.prodi === BELUM_PRODI ? TEKS_V1.belumProdi : prodi.data?.find((p) => p.id === isian.prodi)?.nama ?? isian.prodi ?? '';
+  const adaProdi = Boolean(isian.prodi && isian.prodi !== BELUM_PRODI);
+  const namaProdi = adaProdi ? prodi.data?.find((p) => p.id === isian.prodi)?.nama ?? isian.prodi ?? '' : '';
   const baris: [string, string][] = [
     [t.labelNama, isian.namaPengguna.trim().toLowerCase()],
     [t.labelEmail, isian.email.trim() || t.tanpaEmail],
     [t.labelKelas, isian.kelas ? TEKS_DAFTAR.kelas.opsi(isian.kelas) : ''],
     ...(isian.jenis && isian.kelas && Number(isian.kelas) >= 10 ? ([[t.labelSekolah, LABEL_JENIS_SEKOLAH[isian.jenis]]] as [string, string][]) : []),
-    [t.labelProdi, namaProdi],
+    ...(adaProdi ? ([[t.labelProdi, namaProdi]] as [string, string][]) : []),
   ];
   return (
     <Kartu>
@@ -428,26 +537,62 @@ function LangkahProdi({ isian, ubah, galat, onKembali }: { isian: IsianDaftar; u
   );
 }
 
-/** Teks kebijakan lengkap dari lib/kebijakan-privasi.json tanpa perubahan; mode gelap memakai token v2 (LANJUT_039). */
+/** Teks kebijakan lengkap dari lib/kebijakan-privasi.json tanpa perubahan; mode gelap memakai token v2 (LANJUT_039, UX-047-014). */
 function ModalKebijakanV2({ buka, onTutup }: { buka: boolean; onTutup: () => void }) {
   const { mode, warna } = useTemaV2();
-  const { top, bottom } = useSafeAreaInsets();
+  const { pakaiSidebar, lebarKonten } = useResponsifV2();
   const kurangiGerak = useKurangiGerak();
   return (
-    <Modal visible={buka} animationType={kurangiGerak ? 'none' : 'slide'} onRequestClose={onTutup}>
-      <View style={StyleSheet.flatten([s.modal, { backgroundColor: warna.halaman, paddingTop: top, paddingBottom: bottom }])}>
-        <ScrollView contentContainerStyle={s.modalIsi}>
-          <Teks varian="h1">{TEKS_DAFTAR.persetujuan.judulLengkap}</Teks>
+    <DialogV2
+      terbuka={buka}
+      label={TEKS_DAFTAR.persetujuan.judulLengkap}
+      animationType={kurangiGerak ? 'none' : 'slide'}
+      onTutup={onTutup}
+    >
+      <View style={StyleSheet.flatten([s.modal, { backgroundColor: warna.halaman }])}>
+        <View
+          style={StyleSheet.flatten([
+            s.modalHeader,
+            { backgroundColor: warna.halaman, borderBottomColor: warna.garisHalus },
+          ])}
+        >
+          <View style={StyleSheet.flatten([s.modalHeaderIsi, pakaiSidebar && { maxWidth: lebarKonten('modal') }])}>
+            <Teks varian="h1" gaya={s.flexJudul}>
+              {TEKS_DAFTAR.persetujuan.judulLengkap}
+            </Teks>
+            <Tombol varian="teks" label={TEKS_DAFTAR.persetujuan.tutup} onPress={onTutup} />
+          </View>
+        </View>
+        <ScrollView
+          style={s.modal}
+          contentContainerStyle={StyleSheet.flatten([
+            s.modalIsi,
+            pakaiSidebar && { maxWidth: lebarKonten('modal') },
+          ])}
+        >
           {mode === 'gelap' ? <IsiKebijakanV2 /> : <IsiKebijakan />}
           <Tombol label={TEKS_DAFTAR.persetujuan.tutup} penuh onPress={onTutup} />
         </ScrollView>
       </View>
-    </Modal>
+    </DialogV2>
   );
 }
 
 const s = StyleSheet.create({
+  langkahWadah: { gap: ruang.r3 },
+  butirBaris: { flexDirection: 'row', gap: ruang.r1 },
   modal: { flex: 1 },
+  modalHeader: { borderBottomWidth: garis.tipis, paddingHorizontal: ruang.tepi, paddingVertical: ruang.r1 },
+  modalHeaderIsi: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: ruang.r2,
+    width: '100%',
+    maxWidth: tataLetak.lebarMaks,
+    alignSelf: 'center',
+  },
+  flexJudul: { flex: 1, minWidth: 0 },
   barisRingkas: { gap: ruang.r1 },
   modalIsi: { padding: ruang.tepi, gap: ruang.r2, width: '100%', maxWidth: tataLetak.lebarMaks, alignSelf: 'center' },
 });

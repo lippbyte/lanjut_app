@@ -285,12 +285,12 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
     // Formulir tujuan saat tujuan lama terkait jalur draf menampilkan pil netral T.jalurBelumTersedia, bukan id mentah
     assert.match(layar, /awalJalurDraf && nilaiDrafAwal[\s\S]*?label=\{T\.jalurBelumTersedia\}/);
 
-    // Teks draf dari server/data-konten/jalur-minat.json tidak disalin ke modul/dokumen v2
+    // Teks jalur di server/data-konten/jalur-minat.json (PO-approved Task 050) dan teks draf tidak disalin sembarangan
     const konten = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data-konten', 'jalur-minat.json'), 'utf8'));
     for (const j of konten.data) {
-      assert.equal(j.status_teks, 'draf');
+      assert.equal(j.status_teks, 'disetujui');
       for (const rel of ['lib/jalurSayaV2.ts', 'components/screens/v2/JalurSayaV2.tsx', 'docs/draf-teks-jalur-saya-v2.md']) {
-        assert.ok(!baca(rel).includes(j.deskripsi_singkat), `${rel} tidak boleh menyalin deskripsi_singkat draf (${j.id})`);
+        assert.ok(!baca(rel).includes(j.deskripsi_singkat), `${rel} tidak boleh menyalin deskripsi_singkat jalur konten (${j.id})`);
       }
     }
   });

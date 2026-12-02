@@ -146,16 +146,20 @@ export function TombolUtama({
   nonaktif?: boolean;
   onPress: () => void;
 }) {
+  const mati = proses || nonaktif;
   return (
     <Pressable
-      onPress={onPress}
-      disabled={proses || nonaktif}
+      onPress={() => {
+        if (!mati) onPress();
+      }}
+      disabled={nonaktif}
       accessibilityRole="button"
-      aria-disabled={proses || nonaktif}
+      aria-disabled={mati}
+      aria-busy={proses}
       style={({ pressed }) =>
         StyleSheet.flatten([
           styles.tombol,
-          pressed && styles.tombolTekan,
+          pressed && !mati && styles.tombolTekan,
           proses && styles.tombolProses,
           nonaktif && styles.tombolNonaktif,
         ])
@@ -177,12 +181,27 @@ export function TautanBawah({
   onPress: () => void;
 }) {
   return (
-    <Text style={styles.tautanBaris}>
-      {teks}{' '}
-      <Text style={styles.tautan} onPress={onPress} accessibilityRole="link">
-        {tautan}
-      </Text>
-    </Text>
+    <View style={styles.tautanContainer}>
+      <Text style={styles.tautanBaris}>{teks}</Text>
+      <Pressable
+        style={styles.tautanSentuh}
+        onPress={onPress}
+        accessibilityRole="link"
+        {...(Platform.OS === 'web'
+          ? ({
+              onKeyDown: (e: any) => {
+                const key = e?.nativeEvent?.key ?? e?.key;
+                if (key === 'Enter') {
+                  e?.preventDefault?.();
+                  onPress();
+                }
+              },
+            } as any)
+          : null)}
+      >
+        <Text style={styles.tautan}>{tautan}</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -314,11 +333,10 @@ const styles = StyleSheet.create({
   tombolProses: { opacity: 0.7 },
   // Nonaktif: abu-abu, bukan sekadar pudar, supaya jelas belum bisa ditekan.
   tombolNonaktif: { backgroundColor: color.ink300, boxShadow: 'none' },
-  centangBaris: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.s3 },
+  centangBaris: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: spacing.s3 },
   centangKotak: {
     width: 24,
     height: 24,
-    marginTop: 1,
     borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: color.blue600,
@@ -330,12 +348,16 @@ const styles = StyleSheet.create({
   centangTanda: { fontFamily: font.semibold, fontSize: 15, lineHeight: 18, color: color.white },
   centangLabel: { ...teksToken.bodySm, flex: 1, color: color.textBody },
   tombolTeks: { fontFamily: font.semibold, fontSize: 18, lineHeight: 24, color: color.white },
+  tautanContainer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: spacing.s1 },
   tautanBaris: { ...teksToken.body, textAlign: 'center', color: color.textBody },
+  tautanSentuh: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.s1 },
   tautan: { fontFamily: font.semibold, color: color.textLink, textDecorationLine: 'underline' },
   opsiDaftar: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s2 },
   opsi: {
     // LANJUT_076b: label panjang (mis. judul kartu kurasi + sumber) membungkus, tidak keluar layar.
     maxWidth: '100%',
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: spacing.s2,
     paddingHorizontal: spacing.s3,
     borderRadius: radius.pill,

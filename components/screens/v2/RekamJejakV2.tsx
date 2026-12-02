@@ -9,6 +9,7 @@ import {
   useJalurUntukRekamJejakV2,
   useSimpanButirV2,
 } from '../../../hooks/useRekamJejakV2';
+import { useResponsifV2 } from '../../../hooks/useResponsifV2';
 import { formatTanggal } from '../../../lib/linimasa';
 import {
   BATAS_ISIAN,
@@ -42,6 +43,7 @@ import {
   Teks,
   Tombol,
 } from '../../v2';
+import { GridResponsifV2 } from './GridResponsifV2';
 import { FotoTerlindungV2, SeksiFotoV2 } from './RekamJejakFotoV2';
 
 const PERILAKU_PAPAN_KETIK = Platform.OS === 'ios' ? 'padding' : undefined;
@@ -66,9 +68,11 @@ function KeadaanNonSiapRekamJejakV2({
   onCobaLagi: () => void;
 }) {
   const router = useRouter();
+  const { pakaiSidebar } = useResponsifV2();
+  const gayaWadah = pakaiSidebar ? s.wadahDesktop : s.wadah;
   if (keadaan === 'memuat') {
     return (
-      <View style={s.wadah}>
+      <View style={gayaWadah}>
         <PlaceholderMemuat baris={2} label={T.memuatDaftar} />
         <PlaceholderMemuat baris={3} label={T.memuatDaftar} />
       </View>
@@ -76,14 +80,14 @@ function KeadaanNonSiapRekamJejakV2({
   }
   if (keadaan === 'fitur_mati') {
     return (
-      <View style={s.wadah}>
+      <View style={gayaWadah}>
         <KeadaanKosong judul={T.fiturMatiJudul} teks={T.fiturMatiTeks} />
       </View>
     );
   }
   if (keadaan === 'perlu_kebijakan') {
     return (
-      <View style={s.wadah}>
+      <View style={gayaWadah}>
         <KeadaanKosong
           judul={T.perluKebijakanJudul}
           teks={T.perluKebijakanTeks}
@@ -93,7 +97,7 @@ function KeadaanNonSiapRekamJejakV2({
     );
   }
   return (
-    <View style={s.wadah}>
+    <View style={gayaWadah}>
       <KeadaanGalat
         judul={T.galatJudul}
         pesan={keadaan === 'jaringan' ? T.galatJaringan : T.galatServer}
@@ -105,8 +109,9 @@ function KeadaanNonSiapRekamJejakV2({
 
 function TidakDitemukanV2() {
   const router = useRouter();
+  const { pakaiSidebar } = useResponsifV2();
   return (
-    <View style={s.wadah}>
+    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
       <KeadaanKosong
         judul={T.tidakDitemukanJudul}
         teks={T.tidakDitemukanTeks}
@@ -125,6 +130,7 @@ function TidakDitemukanV2() {
  */
 export function RekamJejakDaftarV2() {
   const router = useRouter();
+  const { pakaiSidebar } = useResponsifV2();
   const { warna } = useTemaV2();
   const { daftar, keadaan, siap } = useKeadaanDaftarV2();
   const jalur = useJalurUntukRekamJejakV2();
@@ -138,12 +144,17 @@ export function RekamJejakDaftarV2() {
   const tulis = () => router.push('/portofolio-tulis' as any);
 
   return (
-    <View style={s.wadah}>
-      <View style={s.kepala}>
-        <Teks varian="h1">{T.judul}</Teks>
-        <Teks varian="badan" warna="teksSekunder">
-          {T.ringkasan}
-        </Teks>
+    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
+      <View style={pakaiSidebar ? s.kepalaDesktop : s.kepala}>
+        <View style={pakaiSidebar ? s.kepalaTeksDesktop : undefined}>
+          <Teks varian="h1">{T.judul}</Teks>
+          <Teks varian="badan" warna="teksSekunder">
+            {T.ringkasan}
+          </Teks>
+        </View>
+        {pakaiSidebar && keadaan !== 'kosong' ? (
+          <Tombol varian="utama" label={T.tambah} onPress={tulis} />
+        ) : null}
       </View>
 
       {keadaan === 'kosong' ? (
@@ -175,8 +186,8 @@ export function RekamJejakDaftarV2() {
         </View>
       ) : (
         <>
-          <Tombol varian="utama" label={T.tambah} penuh onPress={tulis} />
-          <View style={s.daftar}>
+          {!pakaiSidebar ? <Tombol varian="utama" label={T.tambah} penuh onPress={tulis} /> : null}
+          <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
             {daftarTerurut.map((b) => (
               <KartuButirV2
                 key={b.id}
@@ -185,7 +196,7 @@ export function RekamJejakDaftarV2() {
                 onTekan={() => router.push({ pathname: '/portofolio-butir' as any, params: { id: b.id } })}
               />
             ))}
-          </View>
+          </GridResponsifV2>
         </>
       )}
     </View>
@@ -215,11 +226,11 @@ function KartuButirV2({
       label={labelAkses}
       petunjuk={T.bukaCatatan}
       onPress={onTekan}
-      gaya={({ ditekan }) => [
+      gaya={({ ditekan, hover }) => [
         s.kartuButir,
         bayangan,
         {
-          backgroundColor: ditekan ? warna.permukaanLembut : warna.permukaan,
+          backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
           borderColor: warna.garisHalus,
         },
       ]}
@@ -285,15 +296,17 @@ function KartuButirV2({
  * Satu layar, satu tombol Simpan, tanpa wizard, tanpa pemilih jalur atau tujuan baru.
  */
 export function RekamJejakTulisV2() {
+  const { pakaiSidebar } = useResponsifV2();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { daftar, keadaan, siap } = useKeadaanDaftarV2();
+  const gayaWadah = pakaiSidebar ? s.wadahDesktop : s.wadah;
 
   if (!siap) {
     return <KeadaanNonSiapRekamJejakV2 keadaan={keadaan} onCobaLagi={() => void daftar.refetch()} />;
   }
   if (!id) {
     return (
-      <KeyboardAvoidingView behavior={PERILAKU_PAPAN_KETIK} style={s.wadah}>
+      <KeyboardAvoidingView behavior={PERILAKU_PAPAN_KETIK} style={gayaWadah}>
         <FormButirV2 />
       </KeyboardAvoidingView>
     );
@@ -302,7 +315,7 @@ export function RekamJejakTulisV2() {
   if (!butir) return <TidakDitemukanV2 />;
 
   return (
-    <KeyboardAvoidingView behavior={PERILAKU_PAPAN_KETIK} style={s.wadah}>
+    <KeyboardAvoidingView behavior={PERILAKU_PAPAN_KETIK} style={gayaWadah}>
       <FormButirV2 key={butir.id} awal={butir} />
     </KeyboardAvoidingView>
   );
@@ -370,10 +383,10 @@ function FormButirV2({ awal }: { awal?: ButirBukti }) {
                   setJenis(j.id);
                   setGalat((g) => ({ ...g, jenis: undefined }));
                 }}
-                gaya={({ ditekan }) => [
+                gaya={({ ditekan, hover }) => [
                   s.pil,
                   {
-                    backgroundColor: aktif || ditekan ? warna.permukaanLembut : warna.permukaan,
+                    backgroundColor: aktif || ditekan || hover ? warna.permukaanLembut : warna.permukaan,
                     borderColor: aktif ? warna.aksen : warna.garisKontrol,
                     borderWidth: aktif ? garis.fokus : garis.tipis,
                   },
@@ -445,6 +458,7 @@ function FormButirV2({ awal }: { awal?: ButirBukti }) {
 export function RekamJejakDetailV2() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
+  const { pakaiSidebar } = useResponsifV2();
   const { warna } = useTemaV2();
   const { daftar, keadaan, siap } = useKeadaanDaftarV2();
   const jalur = useJalurUntukRekamJejakV2();
@@ -460,7 +474,7 @@ export function RekamJejakDetailV2() {
   const labelJalurTerkait = labelJalurButirV2(butir, jalur.data);
 
   return (
-    <View style={s.wadah}>
+    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
       <View
         style={StyleSheet.flatten([
           s.kartuDetail,
@@ -511,9 +525,9 @@ export function RekamJejakDetailV2() {
             peran="link"
             label={`${T.bukaTautan}: ${butir.tautan}`}
             onPress={() => void Linking.openURL(butir.tautan!)}
-            gaya={({ ditekan }) => [
+            gaya={({ ditekan, hover }) => [
               s.barisTautan,
-              { backgroundColor: ditekan ? warna.permukaanLembut : warna.transparan },
+              { backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.transparan },
             ]}
           >
             <Ikon nama="tautan" ukuran={ukuran.ikon} warna={warna.aksen} />
@@ -573,11 +587,23 @@ const s = StyleSheet.create({
     paddingVertical: ruang.r3,
     gap: ruang.r3,
   },
+  wadahDesktop: {
+    paddingVertical: ruang.r4,
+    gap: ruang.r3,
+  },
   kepala: {
     gap: ruang.r1,
   },
-  daftar: {
-    gap: ruang.r2,
+  kepalaDesktop: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: ruang.r3,
+  },
+  kepalaTeksDesktop: {
+    flex: 1,
+    minWidth: 0,
+    gap: ruang.r1,
   },
   fleks: {
     flex: 1,

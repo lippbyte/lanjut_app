@@ -1,13 +1,14 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
+import { useKurangiGerak } from '../../hooks/useKurangiGerak';
 import { garis, radius, ruang, type PeranWarna } from '../../theme/v2';
 import { useTemaV2 } from '../../theme/v2/konteks';
 import { PesanStatus } from './PesanStatus';
 import { Sentuh } from './Sentuh';
 import { Teks, type WarnaTeks } from './Teks';
 
-export type VarianTombol = 'utama' | 'sekunder' | 'teks';
+export type VarianTombol = 'utama' | 'sekunder' | 'teks' | 'destruktif';
 
 type Rupa = { latar: PeranWarna; latarTekan: PeranWarna; garis: PeranWarna; teks: WarnaTeks };
 
@@ -17,13 +18,13 @@ const RUPA: Record<VarianTombol, Rupa> = {
   utama: { latar: 'aksen', latarTekan: 'aksenTekan', garis: 'aksen', teks: 'teksPadaAksen' },
   sekunder: { latar: 'transparan', latarTekan: 'permukaanLembut', garis: 'aksen', teks: 'aksen' },
   teks: { latar: 'transparan', latarTekan: 'permukaanLembut', garis: 'transparan', teks: 'aksen' },
+  destruktif: { latar: 'bahaya', latarTekan: 'bahayaTekan', garis: 'bahaya', teks: 'teksPadaBahaya' },
 };
 const RUPA_NONAKTIF: Rupa = { latar: 'nonaktifLatar', latarTekan: 'nonaktifLatar', garis: 'nonaktifLatar', teks: 'nonaktifTeks' };
 
 /**
- * Tombol v2 (LANJUT_029, dua mode LANJUT_031b). Aturan: satu tombol "utama" per layar.
- * Keadaan memuat menampilkan putaran dan tetap menulis labelnya (bukan hanya putaran), nonaktif
- * berlatar abu-abu tanpa garis, galat menulis pesan dengan ikon di bawah tombol.
+ * Tombol v2 (LANJUT_029, dua mode LANJUT_031b, disempurnakan LANJUT_051): satu tombol "utama" per layar,
+ * varian "destruktif" konsisten, tetap mempertahankan fokus saat memuat, dan menghormati "Kurangi gerakan".
  */
 export function Tombol({
   label,
@@ -34,6 +35,9 @@ export function Tombol({
   galat,
   penuh = false,
   petunjuk,
+  terbuka,
+  kontrole,
+  dijelaskanOleh,
 }: {
   label: string;
   onPress: () => void;
@@ -44,8 +48,12 @@ export function Tombol({
   galat?: string;
   penuh?: boolean;
   petunjuk?: string;
+  terbuka?: boolean;
+  kontrole?: string;
+  dijelaskanOleh?: string;
 }) {
   const { warna } = useTemaV2();
+  const kurangiGerak = useKurangiGerak();
   const rupa = nonaktif ? RUPA_NONAKTIF : RUPA[varian];
   return (
     <View style={penuh ? s.penuh : s.pas}>
@@ -53,18 +61,35 @@ export function Tombol({
         peran="button"
         label={label}
         petunjuk={petunjuk}
+        terbuka={terbuka}
+        kontrole={kontrole}
+        dijelaskanOleh={dijelaskanOleh}
         onPress={onPress}
         nonaktif={nonaktif}
         sibuk={memuat}
-        gaya={({ ditekan }) => [
+        gaya={({ ditekan, hover }) => [
           s.tombol,
           varian === 'teks' && s.tombolTeks,
-          { backgroundColor: warna[ditekan ? rupa.latarTekan : rupa.latar], borderColor: warna[rupa.garis] },
+          { backgroundColor: warna[ditekan || hover ? rupa.latarTekan : rupa.latar], borderColor: warna[rupa.garis] },
           !!galat && !nonaktif && varian !== 'teks' && { borderColor: warna.galat, borderWidth: garis.fokus },
         ]}
       >
-        {memuat ? <ActivityIndicator color={warna[rupa.teks]} /> : null}
-        <Teks varian="tombol" warna={rupa.teks} rata="center" garisBawah={varian === 'teks'}>
+        {memuat ? (
+          <View
+            aria-hidden={Platform.OS === 'web' ? true : undefined}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            {kurangiGerak ? (
+              <Teks varian="tombol" warna={rupa.teks}>
+                …
+              </Teks>
+            ) : (
+              <ActivityIndicator color={warna[rupa.teks]} />
+            )}
+          </View>
+        ) : null}
+        <Teks varian="tombol" warna={rupa.teks} rata="center" garisBawah={varian === 'teks'} gaya={s.teksTombol}>
           {label}
         </Teks>
       </Sentuh>
@@ -87,4 +112,5 @@ const s = StyleSheet.create({
     borderWidth: garis.tipis,
   },
   tombolTeks: { paddingHorizontal: ruang.r2 },
+  teksTombol: { flexShrink: 1 },
 });

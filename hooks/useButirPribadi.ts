@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiFetch } from '../api/client';
-import type { ButirPribadi, SimpanButirPribadi } from '../api/types';
+import { apiFetch, type ApiError } from '../api/client';
+import type { ButirPribadi, SimpanButirPribadi, UbahButirPribadi } from '../api/types';
 import { useSesi } from '../providers/AuthProvider';
 
 // Data milik akun: AuthProvider membuang kunci ini saat keluar/ganti akun,
@@ -11,7 +11,7 @@ export const KUNCI_BUTIR_PRIBADI = ['butir_pribadi'] as const;
 // LANJUT_034 — butir Daftar Periksa milik akun (butir-pribadi.rute.js, wajibLogin).
 export function useButirPribadi() {
   const { token } = useSesi();
-  return useQuery({
+  return useQuery<ButirPribadi[], ApiError>({
     queryKey: KUNCI_BUTIR_PRIBADI,
     queryFn: () => apiFetch<ButirPribadi[]>('/butir-pribadi', { token: token! }),
     enabled: !!token,
@@ -22,7 +22,7 @@ export function useButirPribadi() {
 export function useSimpanButirPribadi() {
   const { token } = useSesi();
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<ButirPribadi, ApiError, SimpanButirPribadi>({
     mutationFn: (masukan: SimpanButirPribadi) =>
       apiFetch<ButirPribadi>('/butir-pribadi', { method: 'POST', body: masukan, token: token! }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: KUNCI_BUTIR_PRIBADI }),
@@ -44,7 +44,64 @@ export function useTandaiButirPribadi() {
       const sebelum = queryClient.getQueryData<ButirPribadi[]>(KUNCI_BUTIR_PRIBADI) ?? [];
       queryClient.setQueryData<ButirPribadi[]>(
         KUNCI_BUTIR_PRIBADI,
-        sebelum.map((b) => (b.id === id ? { ...b, selesai_pada: selesai ? new Date().toISOString() : null } : b))
+        sebelum.map((b) =>
+          b.id === id
+            ? {
+                ...b,
+                selesai_pada: selesai ? new Date().toISOString() : null,
+                ditunda_pada: selesai ? null : b.ditunda_pada,
+              }
+            : b
+        )
+      );
+      return { sebelum };
+    },
+    onError: (_err, _var, konteks) => {
+      if (konteks) queryClient.setQueryData(KUNCI_BUTIR_PRIBADI, konteks.sebelum);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: KUNCI_BUTIR_PRIBADI }),
+  });
+}
+
+/** PATCH /butir-pribadi/:id — ubah catatan, kaitan jalur/tujuan, atau judul langkah kustom. */
+export function useUbahButirPribadi() {
+  const { token } = useSesi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, perubahan }: { id: string; perubahan: UbahButirPribadi }) =>
+      apiFetch<ButirPribadi>(`/butir-pribadi/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: perubahan,
+        token: token!,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: KUNCI_BUTIR_PRIBADI }),
+  });
+}
+
+/** PUT/DELETE /butir-pribadi/:id/tunda — tunda atau aktifkan kembali langkah tanpa menghapusnya. */
+export function useTundaButirPribadi() {
+  const { token } = useSesi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ditunda }: { id: string; ditunda: boolean }) =>
+      apiFetch<ButirPribadi>(`/butir-pribadi/${encodeURIComponent(id)}/tunda`, {
+        method: ditunda ? 'PUT' : 'DELETE',
+        token: token!,
+      }),
+    onMutate: async ({ id, ditunda }) => {
+      await queryClient.cancelQueries({ queryKey: KUNCI_BUTIR_PRIBADI });
+      const sebelum = queryClient.getQueryData<ButirPribadi[]>(KUNCI_BUTIR_PRIBADI) ?? [];
+      queryClient.setQueryData<ButirPribadi[]>(
+        KUNCI_BUTIR_PRIBADI,
+        sebelum.map((b) =>
+          b.id === id
+            ? {
+                ...b,
+                ditunda_pada: ditunda ? new Date().toISOString() : null,
+                selesai_pada: ditunda ? null : b.selesai_pada,
+              }
+            : b
+        )
       );
       return { sebelum };
     },

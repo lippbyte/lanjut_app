@@ -36,8 +36,9 @@ WORKDIR /app
 # Pasang `serve` untuk menyajikan bundel SPA (mendukung fallback rute Expo Router dengan flag -s)
 RUN npm install -g serve@14
 
-# Salin hasil build statis dari tahap builder
+# Salin hasil build statis dari tahap builder dan konfigurasi header keamanan Web
 COPY --from=builder /app/dist ./dist
+COPY serve.json ./serve.json
 
 USER node
 
@@ -47,4 +48,4 @@ EXPOSE 3031
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD wget -q --spider http://127.0.0.1:${PORT:-3031}/ || exit 1
 
-CMD ["sh", "-c", "serve -s dist -l ${PORT:-3000}"]
+CMD ["sh", "-c", "serve -s dist -c /app/serve.json -l ${PORT:-3000}"]

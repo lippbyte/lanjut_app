@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { radius, ruang, ukuran } from '../../theme/v2';
 import { useTemaV2 } from '../../theme/v2/konteks';
@@ -9,15 +9,29 @@ import { Teks } from './Teks';
 /**
  * Pesan galat atau sukses di bawah kontrol (LANJUT_029, dua mode + Phosphor LANJUT_031b).
  * Status tidak pernah hanya warna: selalu ada ikon berbentuk beda (waspada / centang) dan kalimat.
- * Pesan galat dibacakan segera (accessibilityRole "alert" dan live region).
+ * Pesan galat dibacakan segera ("alert"); pesan sukses memakai role="status" (polite).
  */
-export function PesanStatus({ jenis, children, berlatar = false }: { jenis: 'galat' | 'sukses'; children: string; berlatar?: boolean }) {
+export function PesanStatus({
+  jenis,
+  children,
+  berlatar = false,
+  nativeID,
+}: {
+  jenis: 'galat' | 'sukses';
+  children: string;
+  berlatar?: boolean;
+  nativeID?: string;
+}) {
   const { warna } = useTemaV2();
   const galat = jenis === 'galat';
+  const web = Platform.OS === 'web';
   return (
     <View
+      nativeID={nativeID}
       accessibilityRole={galat ? 'alert' : 'text'}
+      role={web ? (galat ? 'alert' : 'status') : undefined}
       accessibilityLiveRegion={galat ? 'assertive' : 'polite'}
+      aria-live={web ? (galat ? 'assertive' : 'polite') : undefined}
       style={StyleSheet.flatten([
         s.baris,
         berlatar ? s.berlatar : null,

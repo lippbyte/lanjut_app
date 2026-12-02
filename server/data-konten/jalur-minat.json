@@ -1,34 +1,34 @@
 {
-  "_catatan": "Entitas `jalur_minat` (K6, LANJUT_008 seri v2): tiga jalur pengembangan. Jangan tertukar dengan `jalur_seleksi` (SNBP/SNBT/Mandiri). Belum ada rute atau layar yang menampilkan berkas ini.",
-  "_peringatan": "Setiap `deskripsi_singkat` di bawah masih DRAF dan menunggu persetujuan teks Khalifa (`status_teks`: draf). Jangan ditampilkan ke siswa sebelum disetujui.",
+  "_catatan": "Tabel jalur_minat (LANJUT_008 seri v2, diperbarui Task 050): tiga jalur utama (Melanjutkan Pendidikan, Bekerja, Wirausaha) sesuai keputusan PO. Id tidak berubah agar FK pilihan/tujuan existing tetap aman. Berbeda dengan jalur_seleksi (SNBP/SNBT/TKA, K6).",
+  "_peringatan": "Ketiga jalur inti disetujui PO pada Task 050 dengan kedudukan setara, bebas bias PTN/modal/sekolah. Jalur tambahan di masa depan tetap tunduk pada gerbang status_teks 'disetujui' (K37).",
   "sumber": "resmi",
   "pemilik": "tim",
   "status": "belum_diverifikasi",
-  "diperiksa_pada": null,
-  "url_sumber": null,
   "asal": "Product Strategy v2.1",
+  "url_sumber": null,
+  "diperiksa_pada": null,
   "data": [
     {
       "id": "melanjutkan",
-      "nama": "Melanjutkan",
-      "deskripsi_singkat": "Jalur untuk kamu yang ingin meneruskan pendidikan setelah lulus sekolah.",
-      "status_teks": "draf",
+      "nama": "Melanjutkan Pendidikan",
+      "deskripsi_singkat": "Jalur untuk mengeksplorasi kuliah, politeknik, kedinasan, atau pelatihan setelah lulus.",
+      "status_teks": "disetujui",
       "urutan": 1,
       "aktif": true
     },
     {
       "id": "bekerja",
       "nama": "Bekerja",
-      "deskripsi_singkat": "Jalur untuk kamu yang ingin masuk ke dunia kerja setelah lulus sekolah.",
-      "status_teks": "draf",
+      "deskripsi_singkat": "Jalur untuk menyiapkan keterampilan, bukti kerja, dan peluang masuk dunia kerja.",
+      "status_teks": "disetujui",
       "urutan": 2,
       "aktif": true
     },
     {
       "id": "wirausaha",
       "nama": "Wirausaha",
-      "deskripsi_singkat": "Jalur untuk kamu yang ingin merintis usaha sendiri.",
-      "status_teks": "draf",
+      "deskripsi_singkat": "Jalur untuk mengamati peluang sekitar, menguji ide, dan merintis usaha bertahap.",
+      "status_teks": "disetujui",
       "urutan": 3,
       "aktif": true
     }

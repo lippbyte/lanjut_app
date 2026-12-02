@@ -139,7 +139,7 @@ describe('LANJUT_042 — Jejak Waktu jujur per jenjang & fakta 2027 di sumber da
     const layar = baca('components/screens/v2/JejakWaktuV2.tsx');
     assert.match(layar, /const punyaJadwalAktif = adaJadwalAktif\(data\.jadwal\);/);
     assert.match(layar, /\{!punyaJadwalAktif \?/);
-    assert.match(layar, /keadaanKosongJejakWaktu\(data\.kelas\)/);
+    assert.match(layar, /keadaanKosongJejakWaktu\(\s*data\.kelas/);
 
     // Keadaan kosong kelas 12 membaca tanggal dari argumen data (bukti dinamis, bukan hardcoded)
     const kosong12 = jejak.keadaanKosongJejakWaktu('12');
@@ -275,14 +275,15 @@ describe('LANJUT_042 — Langkah Saya Opsi A: tombol riset prodi & kontrak v1 PO
       label: 'Tambah jadwal',
     });
 
-    // Layar LangkahSayaV2 memasang tombol riset prodi di keadaan kosong (fallback saat aksiKosong null) & di bawah daftar, membuka Modal v2 (BUKAN rute v1)
+    // Layar LangkahSayaV2 memasang tombol riset prodi & tombol tambah langkah, membuka Modal v2 (BUKAN rute v1)
     const layar = baca('components/screens/v2/LangkahSayaV2.tsx');
     assert.match(layar, /const aksiRisetProdi = aksiTambahRisetProdi\(pengguna\?\.kelas\);/);
-    assert.match(layar, /const labelTombolKosong = aksiKosong\?\.label \?\? aksiRisetProdi\?\.label;/);
+    assert.match(layar, /TEKS_LANGKAH_SAYA\.tambahLangkah/);
+    assert.match(layar, /TEKS_LANGKAH_SAYA\.kosongTombolTujuan/);
     assert.match(layar, /\{aksiRisetProdi \? \([\s\S]*onPress=\{bukaModalRiset\}/);
     assert.match(layar, /function ModalRisetProdiV2/);
     // ModalRisetProdiV2 tidak boleh memanggil router.push ke rute v1 mana pun
-    const bagianModal = layar.slice(layar.indexOf('function ModalRisetProdiV2'));
+    const bagianModal = layar.slice(layar.indexOf('function ModalRisetProdiV2'), layar.indexOf('function ModalTambahLangkahV2'));
     assert.doesNotMatch(bagianModal, /router\.(push|replace)|\/pilih-mapel|\/eksplorasi-tujuan|\/daftar-periksa/);
   });
 

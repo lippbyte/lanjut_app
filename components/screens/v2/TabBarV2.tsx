@@ -1,9 +1,9 @@
 import React from 'react';
 import { Nav } from '@expo/html-elements';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { IdTabV2, NamaIkonTabV2, TabV2Aktif } from '../../../lib/navigasiV2';
+import { TEKS_NAVIGASI_V2, type IdTabV2, type NamaIkonTabV2, type TabV2Aktif } from '../../../lib/navigasiV2';
 import { garis, keluargaHuruf, radius, ruang, ukuran } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
 import { Ikon, Sentuh, Teks } from '../../v2';
@@ -14,18 +14,21 @@ import { Ikon, Sentuh, Teks } from '../../v2';
  */
 function IkonTab({ nama, terisi, warnaIkon }: { nama: NamaIkonTabV2; terisi: boolean; warnaIkon: string }) {
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      {...(Platform.OS === 'web' ? ({ 'aria-hidden': true } as any) : null)}
+    >
       <Ikon nama={nama} ukuran={ukuran.ikon} warna={warnaIkon} bobot={terisi ? 'fill' : 'regular'} />
     </View>
   );
 }
 
 /**
- * Bilah tab bawah v2 (LANJUT_031, dua mode + Phosphor LANJUT_031b).
- * Membaca daftar tab sepenuhnya dari `tabs` (hasil `daftarTabV2` dari `lib/navigasiV2.ts`).
- * Setiap tab selalu memuat ikon dan label, target sentuh minimal 44 pt (lewat `Sentuh`),
- * peran `tab` dengan `accessibilityState.selected`, dan indikator aktif berlapis (ikon terisi,
- * label tebal, dan pil latar lembut).
+ * Bilah tab bawah v2 (LANJUT_031, diperbarui LANJUT_049).
+ * Membaca daftar tab sepenuhnya dari `tabs` (`daftarTabV2` di `lib/navigasiV2.ts`).
+ * Setiap item memakai landmark `<nav>` dan peran semantik `link` + `aria-current="page"` (tanpa `tablist`),
+ * target sentuh minimal 44 pt (lewat `Sentuh`), ikon terisi + label tebal + pil lembut saat aktif.
  */
 export function TabBarV2({
   tabs,
@@ -40,7 +43,7 @@ export function TabBarV2({
   const { bottom } = useSafeAreaInsets();
   return (
     <Nav
-      accessibilityRole="tablist"
+      accessibilityLabel={TEKS_NAVIGASI_V2.navigasiBawah}
       style={StyleSheet.flatten([
         s.wadah,
         { backgroundColor: warna.permukaan, borderTopColor: warna.garisHalus, paddingBottom: bottom + ruang.r1 },
@@ -53,11 +56,14 @@ export function TabBarV2({
           return (
             <Sentuh
               key={t.id}
-              peran="tab"
+              peran="link"
               label={t.label}
-              terpilih={sedang}
+              saatIni={sedang}
               onPress={() => onPilih(t.href)}
-              gaya={({ ditekan }) => [s.tab, ditekan && { backgroundColor: warna.permukaanLembut }]}
+              gaya={({ ditekan, hover }) => [
+                s.tab,
+                (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
+              ]}
             >
               <View style={StyleSheet.flatten([s.pilIkon, sedang && [s.pilAktif, { backgroundColor: warna.permukaanLembut }]])}>
                 <IkonTab nama={t.ikon} terisi={sedang} warnaIkon={warnaIkon} />
