@@ -7,6 +7,7 @@
 //   5. Tiga istilah v1 "Data Akun" di teks v2 -> "Akun & Privasi"; kalimat persetujuan v1 utuh
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -68,7 +69,7 @@ describe('Isolasi saklar mati dan keutuhan layar v1 (sabotase #8 & #10)', () => 
     assert.match(appCfg, /modeGelap:\s*MODE_GELAP_AKTIF/);
     assert.match(appCfg, /const MODE_GELAP_AKTIF = process\.env\.EXPO_PUBLIC_MODE_GELAP === '1';/);
     assert.match(appCfg, /navigasiV2:\s*process\.env\.EXPO_PUBLIC_NAVIGASI_V2 === '1'/);
-    const eas = JSON.parse(baca('eas.json')).build;
+    const eas = easTanpaTester();
     for (const [nama, p] of Object.entries(eas)) {
       assert.notEqual(p.env?.EXPO_PUBLIC_MODE_GELAP, '1', `eas.json:${nama} tidak boleh menyalakan MODE_GELAP`);
       assert.notEqual(p.env?.EXPO_PUBLIC_NAVIGASI_V2, '1', `eas.json:${nama} tidak boleh menyalakan NAVIGASI_V2`);

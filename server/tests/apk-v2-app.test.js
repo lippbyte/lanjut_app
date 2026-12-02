@@ -2,6 +2,7 @@
 // profil build pilot, dan versi. Tanpa basis data.
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -47,7 +48,7 @@ describe('Nama "Profil Saya" (K15)', () => {
         !['lib/arahSaya.ts', 'lib/navigasiV2.ts', 'lib/jalurSayaV2.ts'].includes(b.replace(/\\/g, '/'))
     );
     assert.ok(diperiksa.length > 50, `terlalu sedikit berkas: ${diperiksa.length}`);
-    const temuan = diperiksa.filter((b) => /Jalur Saya/.test(tanpaKomentar(baca(b))));
+    const temuan = diperiksa.filter((b) => /Jalur Saya/.test(tanpaKomentar(bacaTanpaTester(b))));
     assert.deepEqual(temuan, []);
   });
 
@@ -163,7 +164,7 @@ describe('Unduh data lewat expo-sharing', () => {
 });
 
 describe('Profil build dan versi', () => {
-  const eas = () => JSON.parse(baca('eas.json')).build;
+  const eas = () => easTanpaTester();
 
   test('Profil pilot menyalakan kedua saklar, internal, berupa APK', () => {
     const { pilot } = eas();
@@ -190,7 +191,7 @@ describe('Profil build dan versi', () => {
   });
 
   test('Saklar server tidak diatur dari profil build', () => {
-    assert.ok(!baca('eas.json').includes('PORTOFOLIO_AKTIF'));
+    assert.ok(!teksEasTanpaTester().includes('PORTOFOLIO_AKTIF'));
   });
 
   test('versionCode lebih besar dari APK 1.0.0', () => {

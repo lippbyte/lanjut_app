@@ -3,6 +3,7 @@
 // dari sumber (TypeScript AST), mengikuti pola fondasi-desain-v2, alur-masuk-v2, dan navigasi-v2.
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -153,7 +154,7 @@ describe('Saklar EXPO_PUBLIC_MODE_GELAP: mati bawaan, hidup sesuai pilihan lokal
       'server/.env.production.example',
       'server/.env.railway.contoh',
     ]) {
-      assert.ok(!baca(b).includes('MODE_GELAP'), `${b} tidak boleh menyalakan EXPO_PUBLIC_MODE_GELAP`);
+      assert.ok(!bacaTanpaTester(b).includes('MODE_GELAP'), `${b} tidak boleh menyalakan EXPO_PUBLIC_MODE_GELAP`);
     }
   });
 

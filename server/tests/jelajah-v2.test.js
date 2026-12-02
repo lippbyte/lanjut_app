@@ -3,6 +3,7 @@
 // mati bawaan), ditambah perbaikan kecil label "Aktif" khusus di Jalur Saya v2.
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -76,7 +77,7 @@ describe('Saklar mati vs menyala, isolasi v1, dan muara tab Profil Saya', () => 
       'server/.env.production.example',
       'server/.env.railway.contoh',
     ]) {
-      const isi = baca(b);
+      const isi = bacaTanpaTester(b);
       assert.ok(!isi.includes('EXPO_PUBLIC_DISCOVER'), `${b}: tidak boleh menyalakan EXPO_PUBLIC_DISCOVER`);
       assert.ok(!isi.includes('EXPO_PUBLIC_NAVIGASI_V2'), `${b}: tidak boleh menyalakan EXPO_PUBLIC_NAVIGASI_V2`);
     }

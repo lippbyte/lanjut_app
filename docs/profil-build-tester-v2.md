@@ -1,5 +1,7 @@
 # Rencana Profil Build Penguji v2 (`tester-v2`)
 
+> **Status (LANJUT_043, 2 Des 2026):** terkonfigurasi di `eas.json`, **belum pernah dibangun**. Nilai saklar ada di `server/tests/tester-v2-043.test.js`. `EXPO_PUBLIC_API_URL` masih penanda `ISI_URL_SERVER_PENGUJI`. Lihat `docs/rencana-043.md`.
+
 > **Status dokumen:** **RENCANA SAJA (LANJUT_038).** Dokumen ini **tidak mengubah** `eas.json`, `app.config.ts`, `package.json`, maupun berkas aplikasi/server mana pun. Pembuatan profil build baru dan eksekusi `eas build` baru boleh dilakukan sesudah prasyarat konten, gerbang rilis, dan perbaikan pemblokir pada [`docs/audit-siap-tester.md`](audit-siap-tester.md) terpenuhi.
 
 ---

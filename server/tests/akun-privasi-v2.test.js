@@ -3,6 +3,7 @@
 // komponen & layar RN dites lewat TypeScript AST dan pembacaan sumber (pola 030–036).
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -68,7 +69,7 @@ describe('Saklar mati vs menyala, isolasi v1, dan dua jalan menuju Akun & Privas
     assert.equal(nyala.extra.navigasiV2, true);
     assert.equal(nyala.extra.kelolaDataAkun, true);
 
-    const eas = JSON.parse(baca('eas.json')).build;
+    const eas = easTanpaTester();
     for (const [nama, profil] of Object.entries(eas)) {
       assert.notEqual(profil.env?.EXPO_PUBLIC_NAVIGASI_V2, '1', `eas.json:${nama} tidak boleh menyalakan navigasi v2`);
       if (nama !== 'pilot') {
