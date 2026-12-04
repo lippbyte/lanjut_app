@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Nav } from '@expo/html-elements';
-import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
 import {
-  LEBAR_SIDEBAR_V2,
+  konfigurasiAnimasiSidebarV2,
   TEKS_SIDEBAR_V2,
   type IdSidebarV2,
   type ItemSidebarV2,
@@ -24,20 +25,45 @@ export function SidebarV2({
   items,
   aktif,
   ringkas,
+  kurangiGerak,
   onToggleRingkas,
   onPilih,
 }: {
   items: readonly ItemSidebarV2[];
   aktif: IdSidebarV2 | null;
   ringkas: boolean;
+  kurangiGerak?: boolean;
   onToggleRingkas: () => void;
   onPilih: (href: string) => void;
 }) {
   const { mode, warna } = useTemaV2();
   const { top, bottom, left } = useSafeAreaInsets();
+  const kurangiGerakHook = useKurangiGerak();
+  const tanpaGerak = kurangiGerak ?? kurangiGerakHook;
+  const animasi = konfigurasiAnimasiSidebarV2(ringkas, tanpaGerak, left);
+  const lebarAnim = useRef(new Animated.Value(animasi.lebarTarget)).current;
+  const ringkasSebelumnyaRef = useRef(ringkas);
+
+  useEffect(() => {
+    const berubah = ringkasSebelumnyaRef.current !== ringkas;
+    ringkasSebelumnyaRef.current = ringkas;
+    if (!berubah || !animasi.beranimasi) {
+      lebarAnim.setValue(animasi.lebarTarget);
+      return;
+    }
+    const [x1, y1, x2, y2] = animasi.kurva;
+    const transisi = Animated.timing(lebarAnim, {
+      toValue: animasi.lebarTarget,
+      duration: animasi.durasiMs,
+      easing: Easing.bezier(x1, y1, x2, y2),
+      useNativeDriver: false,
+    });
+    transisi.start();
+    return () => transisi.stop();
+  }, [ringkas, animasi.lebarTarget, animasi.durasiMs, animasi.beranimasi, animasi.kurva, lebarAnim]);
+
   const utama = items.filter((item) => item.kelompok === 'utama');
   const pendukung = items.filter((item) => item.kelompok === 'pendukung');
-  const lebarSidebar = ringkas ? LEBAR_SIDEBAR_V2.ringkas : LEBAR_SIDEBAR_V2.penuh;
 
   const renderItem = (item: ItemSidebarV2) => {
     const sedang = item.id === aktif;
@@ -103,20 +129,20 @@ export function SidebarV2({
   };
 
   return (
-    <Nav
-      accessibilityLabel={TEKS_SIDEBAR_V2.navigasiUtama}
-      style={StyleSheet.flatten([
-        s.sidebar,
-        {
-          width: lebarSidebar + left,
-          paddingTop: top,
-          paddingBottom: bottom,
-          paddingLeft: left,
-          backgroundColor: warna.permukaan,
-          borderRightColor: warna.garisHalus,
-        },
-      ])}
-    >
+    <Animated.View style={StyleSheet.flatten([s.wadahAnimasi, { width: lebarAnim }])}>
+      <Nav
+        accessibilityLabel={TEKS_SIDEBAR_V2.navigasiUtama}
+        style={StyleSheet.flatten([
+          s.sidebar,
+          {
+            paddingTop: top,
+            paddingBottom: bottom,
+            paddingLeft: left,
+            backgroundColor: warna.permukaan,
+            borderRightColor: warna.garisHalus,
+          },
+        ])}
+      >
       <View
         style={StyleSheet.flatten([
           ringkas ? s.kepalaRingkas : s.kepalaPenuh,
@@ -183,15 +209,21 @@ export function SidebarV2({
           </>
         ) : null}
       </ScrollView>
-    </Nav>
+      </Nav>
+    </Animated.View>
   );
 }
 
 const s = StyleSheet.create({
+  wadahAnimasi: {
+    height: '100%',
+    flexShrink: 0,
+    overflow: 'hidden',
+  },
   sidebar: {
+    width: '100%',
     height: '100%',
     borderRightWidth: garis.tipis,
-    flexShrink: 0,
   },
   kepalaPenuh: {
     flexDirection: 'row',

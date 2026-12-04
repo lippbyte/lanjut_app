@@ -253,6 +253,7 @@ export function AppShellV2({ children }: { children: React.ReactNode }) {
               items={sidebarItems}
               aktif={aktifSidebar}
               ringkas={sidebarRingkas}
+              kurangiGerak={kurangiGerak}
               onToggleRingkas={() => setSidebarRingkas((v) => !v)}
               onPilih={pilihSidebar}
             />

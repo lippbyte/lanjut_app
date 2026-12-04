@@ -8,6 +8,8 @@
  *   - tablet  : 768–1023 px  (Sidebar compact rail 88 px + konten adaptif 2 kolom)
  *   - desktop : >= 1024 px   (Sidebar penuh 256 px, bisa diciutkan ke 88 px + konten 2–3 kolom)
  */
+import { gerak } from '../theme/v2/token';
+import { durasiGerak } from './kurangiGerak';
 import { TEKS_AKUN_PRIVASI_V2 } from './akunPrivasiV2';
 import { TEKS_ARAH_SAYA } from './arahSaya';
 import { TEKS_JALUR_SAYA_V2 } from './jalurSayaV2';
@@ -36,6 +38,34 @@ export const LEBAR_SIDEBAR_V2 = {
   penuh: 256,
   ringkas: 88,
 } as const;
+
+export type KonfigurasiAnimasiSidebarV2 = {
+  lebarTarget: number;
+  durasiMs: number;
+  kurva: readonly [number, number, number, number];
+  beranimasi: boolean;
+};
+
+/**
+ * Parameter animasi lebar sidebar desktop/tablet (LANJUT_116).
+ * Beralih 256↔88 px (+ inset kiri) selama `gerak.durasi.standar` (200 ms) memakai
+ * `gerak.kurva.standar` ([0.2, 0, 0, 1]), dan langsung tanpa animasi bila "Kurangi gerakan" aktif.
+ */
+export function konfigurasiAnimasiSidebarV2(
+  ringkas: boolean,
+  kurangiGerak: boolean,
+  insetKiri = 0
+): KonfigurasiAnimasiSidebarV2 {
+  const insetAman = Number.isFinite(insetKiri) && insetKiri > 0 ? insetKiri : 0;
+  const lebarDasar = ringkas ? LEBAR_SIDEBAR_V2.ringkas : LEBAR_SIDEBAR_V2.penuh;
+  const durasiMs = durasiGerak(gerak.durasi.standar, kurangiGerak, false);
+  return {
+    lebarTarget: lebarDasar + insetAman,
+    durasiMs,
+    kurva: gerak.kurva.standar,
+    beranimasi: durasiMs > 0,
+  };
+}
 
 export const LEBAR_KARTU_AUTH_V2 = 520;
 export const LEBAR_PENGANTAR_DESKTOP_V2 = 480;
