@@ -15,6 +15,7 @@
     "benih-dummy": "node tools/benih-dummy.js",
     "benih-persetujuan-dummy": "node tools/benih-persetujuan-dummy.js",
     "verifikasi-konten": "node src/db/verifikasi/verifikasi-konten.js",
+    "periksa-skema-konten": "node src/db/verifikasi/validator-skema.js",
     "lembar-review": "node src/db/verifikasi/lembar-review.js",
     "lembar-review-teks": "node tools/lembar-review-teks.js",
     "persetujuan-ortu": "node src/db/persetujuan/persetujuan-ortu.js",
