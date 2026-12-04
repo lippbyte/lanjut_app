@@ -21,6 +21,8 @@ export const palet = {
   tinta500: '#6B7480',
   tinta100: '#E6E9ED',
   tinta050: '#F5F7F9',
+  // Opsi D wordmark mode terang (PO, 2 Des 2026: "untuk sementara gunakan opsi D"). Sama dengan token info.
+  biruMalam: '#2F5273',
 } as const;
 
 export type OpsiWarna = { kode: string; nama: string; hex: string; latar?: string };
@@ -88,8 +90,8 @@ export const warnaTerang = {
   peringatanLatar: '#FAF3E1',
   info: OPSI_BIRU_TUA[2].hex, // #2F5273
   infoLatar: palet.biru100,
-  // [PERLU DIKONFIRMASI]: penampung sementara wordmark putih di mode terang (#78A4CB).
-  badgeLogo: palet.biruBaja,
+  // [PERLU DIKONFIRMASI]: penampung sementara wordmark putih di mode terang (#2F5273, opsi D; untuk sementara).
+  badgeLogo: palet.biruMalam,
   // Keputusan 24 Nov 2026: lingkaran latar maskot kelinci #B4E1EB di kedua mode agar garis maskot tidak redup di gelap.
   latarMaskot: palet.biruMuda,
   transparan: 'transparent',
@@ -215,7 +217,7 @@ export const PASANGAN: readonly Pasangan[] = [
 export const WARNA_DEKORATIF: Readonly<Partial<Record<PeranWarna, string>>> = {
   garisHalus: 'pemisah dan tepi Kartu; Kartu dikenali dari isinya, bukan garisnya',
   kerangka: 'balok Placeholder memuat; statusnya dibacakan lewat label "Memuat"',
-  badgeLogo: '[PERLU DIKONFIRMASI] penampung sementara wordmark putih di mode terang (logo dikecualikan dari ambang teks)',
+  badgeLogo: '[PERLU DIKONFIRMASI] penampung sementara wordmark putih di mode terang, biru malam #2F5273 (opsi D, untuk sementara; logo dikecualikan dari ambang teks)',
   latarMaskot: 'lingkaran latar maskot kelinci (#B4E1EB di kedua mode, keputusan 24 Nov 2026)',
   transparan: 'latar tombol sekunder, tombol teks, dan badgeLogo mode gelap',
 };

@@ -348,7 +348,7 @@ describe('Aksesibilitas, tautan bergaris bawah, status non-warna, Phosphor Icons
       assert.doesNotMatch(baca(rel), /from '\.\.\/ui\/Ikon'|from '\.\.\/\.\.\/ui\/Ikon'/, `${rel} masih memakai Ikon v1`);
     }
     assert.match(baca('components/screens/v2/TabBarV2.tsx'), /bobot=\{terisi \? 'fill' : 'regular'\}/);
-    assert.match(baca('theme/v2/warna.ts'), /\[PERLU DIKONFIRMASI\][\s\S]*badgeLogo:\s*palet\.biruBaja/);
+    assert.match(baca('theme/v2/warna.ts'), /\[PERLU DIKONFIRMASI\][\s\S]*badgeLogo:\s*palet\.biruMalam/);
     assert.match(baca('components/screens/v2/AppShellV2.tsx'), /\[PERLU DIKONFIRMASI\][\s\S]*mode === 'terang' \? \{ backgroundColor: warna\.badgeLogo \} : null/);
     // Layar v1 tidak di-reskin
     for (const rel of ['components/screens/AkunScreen.tsx', 'components/screens/LinimasaScreen.tsx', 'components/layout/AppShell.tsx']) {
