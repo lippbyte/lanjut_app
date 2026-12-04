@@ -285,7 +285,7 @@ export function AppShellV2({ children }: { children: React.ReactNode }) {
                 </View>
               ) : (
                 <View style={s.barisMerek}>
-                  {/* [PERLU DIKONFIRMASI]: penampung sementara wordmark putih di mode terang (#78A4CB, token badgeLogo). */}
+                  {/* [PERLU DIKONFIRMASI]: penampung sementara wordmark putih di mode terang (#2F5273, opsi D, token badgeLogo). */}
                   <View
                     style={StyleSheet.flatten([
                       s.wordmarkBadge,
