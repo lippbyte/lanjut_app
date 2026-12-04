@@ -138,8 +138,8 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
   ];
 
   test('labelJalur adalah satu-satunya penentu label: mengembalikan nama hanya bila disetujui, netral bila draf/asing, dan tidak pernah id mentah', () => {
-    assert.equal(jalurSaya.LABEL_JALUR_NETRAL, 'Jalur belum tersedia');
-    assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.jalurBelumTersedia, 'Jalur belum tersedia');
+    assert.equal(jalurSaya.LABEL_JALUR_NETRAL, 'Belum bisa dipilih');
+    assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.jalurBelumTersedia, 'Belum bisa dipilih');
 
     // Kosong -> null (tujuan tidak terkait jalur)
     assert.equal(jalurSaya.labelJalur(null, JALUR_CAMPUR), null);
@@ -154,7 +154,7 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
       '[DUMMY] Melanjutkan'
     );
 
-    // Jalur draf, nonaktif, jalur_belum_tersedia, atau string id mentah pada tujuan (mis. demo_kelas12_p26) -> 'Jalur belum tersedia'
+    // Jalur draf, nonaktif, jalur_belum_tersedia, atau string id mentah pada tujuan (mis. demo_kelas12_p26) -> 'Belum bisa dipilih'
     for (const masukan of [
       JALUR_CAMPUR[1],
       JALUR_CAMPUR[2],
@@ -166,7 +166,7 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
       { jalur_minat_id: 'melanjutkan', jalur_belum_tersedia: true },
     ]) {
       const hasil = jalurSaya.labelJalur(masukan, JALUR_CAMPUR);
-      assert.equal(hasil, 'Jalur belum tersedia', JSON.stringify(masukan));
+      assert.equal(hasil, 'Belum bisa dipilih', JSON.stringify(masukan));
       assert.doesNotMatch(hasil, /melanjutkan|bekerja|wirausaha|id_mentah_rahasia|Rahasia/);
     }
   });
@@ -226,8 +226,8 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
     assert.deepEqual(
       kartu.drafAktif.map((d) => [d.pilihanId, d.judul]),
       [
-        ['pil-draf-server', 'Jalur belum tersedia'],
-        ['pil-draf-bocor', 'Jalur belum tersedia'],
+        ['pil-draf-server', 'Belum bisa dipilih'],
+        ['pil-draf-bocor', 'Belum bisa dipilih'],
       ]
     );
     const jsonKartu = JSON.stringify(kartu);
@@ -255,7 +255,7 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
     const arahku = arahSaya.keadaanArahku({ pilihan: pilihanSiswa, daftarJalur: JALUR_CAMPUR, tanda: 'dijawab' });
     assert.deepEqual(
       arahku.chip.map((c) => c.label),
-      ['[DUMMY] Melanjutkan', 'Jalur belum tersedia', 'Jalur belum tersedia']
+      ['[DUMMY] Melanjutkan', 'Belum bisa dipilih', 'Belum bisa dipilih']
     );
   });
 
@@ -397,7 +397,7 @@ describe('Keadaan kosong (#B4E1EB dua mode), memuat, galat, batas 40 kata, akses
   test('Keadaan kosong memakai maskot di lingkaran latarMaskot (#B4E1EB kedua mode), memuat memakai kerangka, galat punya Coba lagi, dan simpan satu kalimat hangat', () => {
     assert.equal(tema.warnaTerang.latarMaskot.toUpperCase(), '#B4E1EB');
     assert.equal(tema.warnaGelap.latarMaskot.toUpperCase(), '#B4E1EB');
-    assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.kosongJalurJudul, 'Pilihan jalur sedang disiapkan');
+    assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.kosongJalurJudul, 'Pilihan jalur belum tersedia');
 
     const layar = baca('components/screens/v2/JalurSayaV2.tsx');
     assert.match(layar, /backgroundColor:\s*warna\.latarMaskot/);

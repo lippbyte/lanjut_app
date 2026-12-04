@@ -152,7 +152,7 @@ describe('Penyamaran id jalur, larangan berbagi/penilaian, kontrak API butir, da
       { jalur_minat_id: 'melanjutkan', jalur_belum_tersedia: true },
     ]) {
       const lbl = rekam.labelJalurButirV2(masukan, JALUR_CAMPUR);
-      assert.equal(lbl, 'Jalur belum tersedia', JSON.stringify(masukan));
+      assert.equal(lbl, 'Belum bisa dipilih', JSON.stringify(masukan));
       assert.doesNotMatch(lbl, /melanjutkan|bekerja|wirausaha|Rahasia/i);
     }
 

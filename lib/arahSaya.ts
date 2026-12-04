@@ -38,7 +38,7 @@ export const TEKS_ARAH_SAYA = {
   belumTahu: 'Belum memilih jalur. Eksplorasi dulu.',
   ubahArah: 'Ubah',
   // Aturan LANJUT_026: label netral untuk jalur yang masih draf/nonaktif; tidak pernah memuat id draf.
-  jalurBelumTersedia: 'Jalur belum tersedia',
+  jalurBelumTersedia: 'Belum bisa dipilih',
 
   langkahJudul: 'Langkah berikutnya',
   aksiTambahLangkahTujuan: 'Tambah langkah',

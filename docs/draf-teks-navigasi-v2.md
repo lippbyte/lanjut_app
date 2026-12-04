@@ -36,7 +36,7 @@ Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaa
 | Arahku — belum memilih | Pilih arahmu | DRAF |
 | Arahku — belum tahu | Belum memilih jalur. Eksplorasi dulu. | DRAF |
 | Arahku — tautan ubah | Ubah | DRAF |
-| Arahku — jalur draf/nonaktif | Jalur belum tersedia | DRAF |
+| Arahku — jalur draf/nonaktif | Belum bisa dipilih | DRAF |
 | Langkah berikutnya — judul | Langkah berikutnya | DRAF |
 | Langkah berikutnya — tambah langkah | Tambah langkah | DRAF |
 | Langkah berikutnya — eksplorasi awal | Kenali 3 jalur setelah lulus | DRAF |

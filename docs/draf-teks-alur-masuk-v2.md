@@ -296,8 +296,8 @@ Kata di layar: **9** dari batas 60.
 
 | Teks | Sumber |
 |---|---|
-| Pilihan jalur sedang disiapkan | DRAF |
-| Kamu bisa lanjut dulu. | DRAF |
+| Pilihan jalur belum tersedia | DRAF |
+| Kamu bisa lanjut tanpa memilih sekarang. | DRAF |
 | Lanjut | DRAF |
 
 ### Kecenderungan arah: gagal dimuat

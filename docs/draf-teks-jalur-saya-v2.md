@@ -10,7 +10,7 @@
 ## 1. Aturan Keras Penyamaran Jalur (K37, K44, K47)
 
 1. **Hanya jalur berstatus `status_teks === 'disetujui'`** yang boleh menampilkan nama dan `deskripsi_singkat` dari server (`jalurDisetujuiSaja` + `labelJalur` di `lib/jalurSayaV2.ts`). Dokumen ini **tidak** menyalin nama atau deskripsi draf dari `server/data-konten/jalur-minat.json` dan **tidak** mengarang deskripsi jalur baru.
-2. **Jalur yang kembali draf** (`jalur_belum_tersedia: true` atau `jalur_minat_id` tidak ada di daftar jalur disetujui) selalu tampil dengan label netral **`Jalur belum tersedia`** dan satu tombol **`Jeda`**.
+2. **Jalur yang kembali draf** (`jalur_belum_tersedia: true` atau `jalur_minat_id` tidak ada di daftar jalur disetujui) selalu tampil dengan label netral **`Belum bisa dipilih`** dan satu tombol **`Jeda`**.
 3. **Id jalur mentah** (mis. `melanjutkan`, `bekerja`, `wirausaha`) **tidak pernah** tampil di layar, judul, label aksesibilitas, pilihan formulir, atau pesan galat.
 
 ---
@@ -25,12 +25,12 @@
 | `petunjukKetukPilih` | `Ketuk untuk memilih jalur ini` | Petunjuk pembaca layar pada kartu jalur yang belum dipilih |
 | `petunjukKetukJeda` | `Ketuk untuk menjeda jalur ini` | Petunjuk pembaca layar pada kartu jalur yang sedang dipilih |
 | `lihatPanduan` | `Panduan` | Tombol membuka jendela panduan dan langkah awal jalur (`TEKS_PANDUAN_JALUR_V2`) |
-| `jalurBelumTersedia` | `Jalur belum tersedia` | Satu-satunya label netral untuk jalur yang belum disetujui / kembali draf |
+| `jalurBelumTersedia` | `Belum bisa dipilih` | Satu-satunya label netral untuk jalur yang belum disetujui / kembali draf |
 | `jalurDrafKeterangan` | `Sedang disiapkan kembali.` | Keterangan singkat pada kartu pilihan siswa yang jalurnya kembali draf |
 | `jeda` | `Jeda` | Label tombol menjeda pilihan jalur yang kembali draf |
 | `labelAksiJedaDraf` | `Jeda jalur yang belum tersedia` | Label aksesibilitas tombol Jeda pada kartu jalur draf |
-| `kosongJalurJudul` | `Pilihan jalur sedang disiapkan` | Judul keadaan kosong saat belum ada jalur disetujui (bersama maskot di lingkaran `latarMaskot`) |
-| `kosongJalurTeks` | `Kamu tetap bisa menulis tujuanmu di bawah.` | Kalimat penjelas keadaan kosong jalur |
+| `kosongJalurJudul` | `Pilihan jalur belum tersedia` | Judul keadaan kosong saat belum ada jalur disetujui (bersama maskot di lingkaran `latarMaskot`) |
+| `kosongJalurTeks` | `Kamu bisa lanjut tanpa memilih sekarang. Kamu tetap bisa menulis tujuanmu di bawah.` | Kalimat penjelas keadaan kosong jalur |
 | `tujuanJudul` | `Tujuanmu` | Judul seksi tujuan tertulis siswa |
 | `kosongTujuanTeks` | `Belum ada tujuan tertulis.` | Kalimat tenang saat siswa belum menulis tujuan |
 | `tulisTujuan` | `Tulis tujuan` | Tombol membuka isian tujuan pertama |
@@ -94,7 +94,7 @@
 
 ## 3. Hitungan Kata Teks Tetap per Keadaan Layar (`teksTetapJalurSayaV2`)
 
-- **Keadaan siap berisi lengkap** (judul + ringkasan + lencana `Dipilih` + kartu draf `Jalur belum tersedia` + `Jeda` + `Tujuanmu` + keterangan prodi + status + `Target` + `Ubah` + `Tandai tercapai` + `Lihat perubahan` + `Tambah tujuan` + `Perjalananmu`): **`32 kata`** (`≤ 40`).
+- **Keadaan siap berisi lengkap** (judul + ringkasan + lencana `Dipilih` + kartu draf `Belum bisa dipilih` + `Jeda` + `Tujuanmu` + keterangan prodi + status + `Target` + `Ubah` + `Tandai tercapai` + `Lihat perubahan` + `Tambah tujuan` + `Perjalananmu`): **`32 kata`** (`≤ 40`).
 - **Keadaan belum ada jalur disetujui (`kosong_jalur`)**: **`32 kata`** (`≤ 40`).
 - **Formulir tulis/ubah tujuan (`form_tujuan`)**: **`27 kata`** (`≤ 40`).
 - **Keadaan galat (`galat`)**: **`20 kata`** (`≤ 40`).

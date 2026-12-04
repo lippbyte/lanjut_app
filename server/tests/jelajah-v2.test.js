@@ -186,7 +186,7 @@ describe('Kartu draf tidak pernah dirender, id jalur mentah tersamar, dan tanpa 
   test('Id jalur mentah tidak pernah tampil di Profil Eksplorasi maupun penyaring kartu (memakai labelJalur dari 033)', () => {
     assert.match(baca('lib/jelajahV2.ts'), /import \{ LABEL_JALUR_NETRAL, labelJalur \} from '\.\/jalurSayaV2';/);
 
-    // Jalur disetujui -> nama jalur; id mentah atau draf -> 'Jalur belum tersedia'
+    // Jalur disetujui -> nama jalur; id mentah atau draf -> 'Belum bisa dipilih'
     assert.equal(jelajah.labelJalurProfilV2({ id: 'melanjutkan', nama: '[DUMMY] Melanjutkan' }), '[DUMMY] Melanjutkan');
     for (const bocor of [
       'melanjutkan',
@@ -197,7 +197,7 @@ describe('Kartu draf tidak pernah dirender, id jalur mentah tersamar, dan tanpa 
       { id: 'wirausaha', nama: 'Wirausaha Draf Rahasia', status_teks: 'draf' },
     ]) {
       const hasil = jelajah.labelJalurProfilV2(bocor);
-      assert.equal(hasil, 'Jalur belum tersedia', JSON.stringify(bocor));
+      assert.equal(hasil, 'Belum bisa dipilih', JSON.stringify(bocor));
       assert.doesNotMatch(hasil, /melanjutkan|bekerja|wirausaha|Rahasia/i);
     }
 
@@ -205,7 +205,7 @@ describe('Kartu draf tidak pernah dirender, id jalur mentah tersamar, dan tanpa 
       { id: 'melanjutkan', nama: '[DUMMY] Melanjutkan' },
       { id: 'bekerja', nama: 'bekerja' },
     ]);
-    assert.deepEqual(daftar, ['[DUMMY] Melanjutkan', 'Jalur belum tersedia']);
+    assert.deepEqual(daftar, ['[DUMMY] Melanjutkan', 'Belum bisa dipilih']);
 
     // ProfilEksplorasiV2 memakai daftarLabelJalurProfilV2 dan tidak pernah merender j.id langsung
     const layarProfil = baca('components/screens/v2/ProfilEksplorasiV2.tsx');
