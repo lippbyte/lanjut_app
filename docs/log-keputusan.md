@@ -41,3 +41,8 @@ Pemeriksaan baca-saja terhadap kode dan catatan repositori pada commit basis `c9
   - `lib/sesiAman.ts:54-67`: `bacaToken` saat `aman === null` melewati pemeriksaan `aman` (`lib/sesiAman.ts:56`), lalu membaca `lama.ambil(KUNCI_TOKEN)` (`lib/sesiAman.ts:65`) dan mengembalikan `{ token: tLama, sumber: 'lama', dipindah: false }` (`lib/sesiAman.ts:67`).
   - Data profil non-rahasia (`KUNCI_PENGGUNA = 'auth_pengguna'`) ikut ditulis ke `AsyncStorage` saat `tetapMasuk = true` dan dihapus saat `tetapMasuk = false` (`api/auth.ts:12, 206-207`).
 
+## Arsip modul `sinkron` (LANJUT_120 — 7 Des 2026)
+
+- **Keputusan PO (4 Des 2026):** modul `sinkron` diarsipkan sebagai kode historis, bukan diadopsi. Dasarnya audit baca-saja `LANJUT_AUDIT-SINKRON` (2 Des 2026): keputusan K14 (hapus) sudah dijalankan di `lanjut_app` (LANJUT_004), dan tidak ada pemanggil klien.
+- **Yang dilakukan:** hanya penanda di `docs/peta-modul-v2.md` (baris D7). Tidak ada kode yang dihapus atau dipindahkan.
+- **Belum diputuskan (tetap terbuka untuk PO):** apakah server monorepo masih dideploy di produksi. Bila ya, rute `/api/v1/sinkron/klaim` masih bisa dipanggil dan perlu keputusan terpisah di sisi produksi.

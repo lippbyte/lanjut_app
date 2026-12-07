@@ -343,7 +343,7 @@ Rekomendasi di bawah hanya usulan. Tidak ada yang sudah diterapkan.
 | D4 | Ngobrol AI dan AI materi masuk sisi mana? | Core; Level-In; dibagi | Dibagi: Ngobrol dan penjaga keselamatan di Core, pencarian materi di balik kontrak |
 | D5 | Gaya Belajar diapakan? | Tetap apa adanya; tunda pengembangan; hapus | Tunda pengembangan. Biarkan sebagai preferensi, jangan dijadikan dasar rekomendasi |
 | D6 | Cerita Alumni diapakan? | Tunda sampai ada minimal 3 cerita nyata; revisi menjadi cerita lintas jalur; hapus | Tunda sekarang, revisi bersama Bagian 8 |
-| D7 | `POST /sinkron/klaim` diapakan? | Sudah diputuskan: hapus (K14) | Selesai di LANJUT_004, dan T3–T7 ikut hilang |
+| D7 | `POST /sinkron/klaim` diapakan? | Sudah diputuskan: hapus (K14) | Selesai di LANJUT_004, dan T3–T7 ikut hilang. **Penanda arsip (LANJUT_120, 7 Des 2026):** modul `sinkron` masih ada di monorepo `lippbyte/lanjut-app` (`LANJUT_App/server/src/modul/sinkron/`) hanya sebagai kode historis. Tidak diadopsi dan tidak boleh dihidupkan kembali di `lanjut_app` tanpa audit lintas akun ulang. Status deploy server monorepo di produksi belum diverifikasi |
 | D8 | Nama fitur "Jalur Saya" (sisa LANJUT_001) | Pertahankan; ganti (mis. "Posisi Saya") | Selesai di LANJUT_013: menjadi "Profil Saya" (K15) |
 
 Satu hal perlu ditinjau ulang saat Level-In mulai dibangun, sesuai catatan K7 rencana: semua tabel belajar menempel ke `pengguna` dengan kunci asing (T20). Bila dua akun benar-benar terpisah, riwayat belajar siswa lama perlu aturan pemindahan.
