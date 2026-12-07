@@ -97,8 +97,9 @@ const config: ExpoConfig = {
       'expo-image-picker',
       PORTOFOLIO_AKTIF
         ? {
-            photosPermission: 'LANJUT membuka galeri saat kamu memilih foto untuk catatan portofoliomu.',
-            cameraPermission: 'LANJUT memakai kamera saat kamu mengambil foto untuk catatan portofoliomu.',
+            // DRAF (LANJUT_043): belum disetujui; hanya dipakai bila PORTOFOLIO menyala.
+            photosPermission: 'LANJUT membuka galeri saat kamu memilih foto untuk dilampirkan ke catatanmu di aplikasi.',
+            cameraPermission: 'LANJUT memakai kamera saat kamu mengambil foto untuk dilampirkan ke catatanmu di aplikasi.',
             microphonePermission: false,
           }
         : { photosPermission: false, cameraPermission: false, microphonePermission: false },

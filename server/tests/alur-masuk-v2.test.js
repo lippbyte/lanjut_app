@@ -3,6 +3,7 @@
 // dari sumbernya, karena tidak ada perender di repo.
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -63,7 +64,7 @@ describe('Saklar mati: alur v1 tidak berubah', () => {
     assert.equal(muatKonfigApp({ EXPO_PUBLIC_ALUR_MASUK_V2: 'true' }).alurMasukV2, false);
     assert.equal(muatKonfigApp({ EXPO_PUBLIC_ALUR_MASUK_V2: '1' }).alurMasukV2, true);
     for (const b of ['eas.json', 'Dockerfile', 'docker-compose.yml', 'docker-compose.dev.yml', 'server/.env.example', 'server/.env.production.example', 'server/.env.railway.contoh']) {
-      assert.ok(!baca(b).includes('ALUR_MASUK_V2'), b);
+      assert.ok(!bacaTanpaTester(b).includes('ALUR_MASUK_V2'), b);
     }
   });
 

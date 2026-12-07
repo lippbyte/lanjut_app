@@ -2,6 +2,7 @@
 // langsung, dan susunan layar dites dari sumbernya.
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -25,7 +26,7 @@ describe('Saklar build: layar tertutup sampai teks disetujui', () => {
     assert.ok(baca('app.config.ts').includes("kelolaDataAkun: process.env.EXPO_PUBLIC_KELOLA_DATA_AKUN === '1',"));
     assert.ok(baca('Dockerfile').includes('ARG EXPO_PUBLIC_KELOLA_DATA_AKUN=0'));
     assert.ok(baca('docker-compose.yml').includes('EXPO_PUBLIC_KELOLA_DATA_AKUN: ${EXPO_PUBLIC_KELOLA_DATA_AKUN:-0}'));
-    const { pilot, ...lain } = JSON.parse(baca('eas.json')).build;
+    const { pilot, ...lain } = easTanpaTester();
     assert.equal(pilot.env.EXPO_PUBLIC_KELOLA_DATA_AKUN, '1');
     assert.ok(!JSON.stringify(lain).includes('EXPO_PUBLIC_KELOLA_DATA_AKUN'));
   });

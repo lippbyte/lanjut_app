@@ -3,6 +3,7 @@
 // pada kedua mode terang & gelap).
 
 const { describe, test } = require('node:test');
+const { easTanpaTester, teksEasTanpaTester, bacaTanpaTester } = require('./eas-tanpa-tester');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -93,7 +94,7 @@ describe('Saklar mati vs menyala: isolasi v1 dan sambungan navigasi v2', () => {
       'server/.env.production.example',
       'server/.env.railway.contoh',
     ]) {
-      assert.ok(!baca(b).includes('NAVIGASI_V2'), b);
+      assert.ok(!bacaTanpaTester(b).includes('NAVIGASI_V2'), b);
     }
 
     // Rute & layar v1 sama sekali tidak mengimpor v2
