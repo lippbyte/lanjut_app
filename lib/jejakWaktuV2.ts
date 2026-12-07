@@ -16,8 +16,10 @@ import { labelJenis, untukPersiapanEvent } from './eventSekolah';
 import { labelJalur } from './jalurSayaV2';
 import { kelompokJenjang, type Kelas } from './jenjang';
 import {
+  PERINGATAN_JADWAL_USANG,
   STATUS_JADWAL_BERIKUTNYA,
   formatRentang,
+  periksaKesegaranJadwal,
   formatTanggal,
   hariIniWib,
   uraiTanggal,
@@ -444,7 +446,8 @@ export function keadaanKosongJejakWaktu(
   kelas: Kelas | null | undefined,
   statusJadwal: StatusJadwalBerikutnya = STATUS_JADWAL_BERIKUTNYA,
   jalurAktifIds?: readonly string[] | null,
-  prodiImpian?: string | null
+  prodiImpian?: string | null,
+  sekarangMs: number = Date.now()
 ): KeadaanKosongJejakWaktu {
   const jenjang = kelompokJenjang(kelas);
   const jalurDiketahui = jalurAktifIds !== undefined && jalurAktifIds !== null;
@@ -460,8 +463,10 @@ export function keadaanKosongJejakWaktu(
   }
   if (jenjang === 'kelas12') {
     const tanggalPeriksa = formatTanggal(statusJadwal.diperiksa_pada);
+    // LANJUT_100: tanggal cek selalu tampil; bila sudah lewat 14 hari, tambahkan peringatan (bukan galat).
+    const peringatan = periksaKesegaranJadwal(statusJadwal, sekarangMs).peringatan;
     const metaPeriksa = tanggalPeriksa
-      ? `${TEKS_JEJAK_WAKTU.awalanDicek} ${tanggalPeriksa} · ${statusJadwal.sumber}`
+      ? `${TEKS_JEJAK_WAKTU.awalanDicek} ${tanggalPeriksa} · ${statusJadwal.sumber}${peringatan ? ` · ${PERINGATAN_JADWAL_USANG}` : ''}`
       : null;
     return {
       judul: TEKS_JEJAK_WAKTU.kosongKelas12Judul,
