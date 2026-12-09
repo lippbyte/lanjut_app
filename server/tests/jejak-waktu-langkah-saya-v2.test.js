@@ -133,8 +133,10 @@ describe('Saklar mati vs menyala: isolasi v1 dan sambungan navigasi v2', () => {
 
     assert.equal(navV2.PINTU_TAB_V2.find((p) => p.diRute === '/jejak-waktu'), undefined);
 
-    const pintuArah = arahSaya.daftarPintuArahSaya({ discover: false, jalurTujuan: false, portofolio: false });
-    assert.equal(pintuArah.find((p) => p.id === 'langkah_saya').href, '/langkah-saya');
+    // Sprint 01B: Arah Saya tidak lagi mengulang tab sebagai kartu; Langkah Saya dijangkau lewat
+    // tab dan lewat tombol "Semua langkah" di bawah kartu Langkah berikutnya.
+    assert.deepEqual(arahSaya.daftarPintuArahSaya({ discover: false, jalurTujuan: false, portofolio: false }), []);
+    assert.match(baca('components/screens/v2/ArahSayaV2.tsx'), /aksiSemuaLangkah[\s\S]*?router\.push\('\/langkah-saya'/);
 
     // Peta navigasi dan RUTE_V1_DIGANTIKAN_V2 mencatat penggantian beserta alasan
     const peta = baca('docs/peta-navigasi-v2.md');

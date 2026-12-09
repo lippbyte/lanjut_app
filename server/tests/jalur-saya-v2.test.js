@@ -251,7 +251,7 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
     }
 
     // Chip Arahku di Arah Saya memakai pembantu labelJalur yang sama
-    assert.match(baca('lib/arahSaya.ts'), /import \{ jalurDisetujuiSaja, labelJalur \} from '\.\/jalurSayaV2';/);
+    assert.match(baca('lib/arahSaya.ts'), /import \{[^}]*\bjalurDisetujuiSaja\b[^}]*\blabelJalur\b[^}]*\} from '\.\/jalurSayaV2';/);
     const arahku = arahSaya.keadaanArahku({ pilihan: pilihanSiswa, daftarJalur: JALUR_CAMPUR, tanda: 'dijawab' });
     assert.deepEqual(
       arahku.chip.map((c) => c.label),

@@ -93,7 +93,6 @@ describe('Saklar mati vs menyala, isolasi v1, dan ketiadaan jejak saat portofoli
     assert.equal(pintuNyala[0].id, 'rekam_jejak');
     assert.equal(pintuNyala[0].judul, 'Rekam Jejak');
     assert.equal(pintuNyala[0].href, '/portofolio');
-    assert.equal(pintuNyala[0].bobot, 'utama');
 
     // Rute terblokir di Metro saat saklar portofolio mati
     const blokir = aturanBlokirPortofolio('0');

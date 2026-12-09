@@ -317,23 +317,18 @@ describe('Inventaris dan keterjangkauan seluruh rute v1 di v2', () => {
 
 // ---------------------------------------------------------------------------------------------
 describe('Arah Saya: pintu besar, tiga keadaan Arahku, jalur draf, langkah berikutnya', () => {
-  test('Rekam Jejak hanya tampil bila portofolio menyala (bobot utama); Jelajah & Jalur Saya ikuti saklarnya', () => {
+  test('Sprint 01B: kartu pintu hanya Rekam Jejak (bila portofolio menyala); Jelajah, Jalur Saya, Langkah Saya sudah tab', () => {
     for (const s of KOMBINASI_SAKLAR) {
       const pintu = arahSaya.daftarPintuArahSaya(s);
-      const ada = (id) => pintu.some((p) => p.id === id);
-      assert.equal(ada('rekam_jejak'), s.portofolio, JSON.stringify(s));
-      assert.equal(ada('jelajah'), s.discover, JSON.stringify(s));
-      assert.equal(ada('jalur_saya'), s.jalurTujuan, JSON.stringify(s));
-      assert.equal(ada('langkah_saya'), true, JSON.stringify(s));
-      if (s.portofolio) {
-        assert.equal(pintu[0].id, 'rekam_jejak');
-        assert.equal(pintu[0].bobot, 'utama');
-        assert.ok(pintu.slice(1).every((p) => p.bobot === 'biasa'));
-      }
+      assert.deepEqual(pintu.map((p) => p.id), s.portofolio ? ['rekam_jejak'] : [], JSON.stringify(s));
+      // Tiga pintu yang dihapus memang masih terjangkau lewat bilah tab.
+      const tab = navV2.daftarTabV2(s).map((t) => t.href);
+      assert.ok(tab.includes('/langkah-saya'), JSON.stringify(s));
+      assert.equal(tab.includes('/discover'), s.discover, JSON.stringify(s));
+      assert.equal(tab.includes('/jalur-tujuan'), s.jalurTujuan, JSON.stringify(s));
     }
-    // Layar ArahSayaV2 memberi bobot visual terbesar (varian="brand" + kartuUtamaWadah) hanya untuk bobot === 'utama'.
+    // Rute /portofolio hanya lewat data pintu, tidak ditulis keras di layar.
     const layar = baca('components/screens/v2/ArahSayaV2.tsx');
-    assert.match(layar, /p\.bobot === 'utama' \? \([\s\S]*?<Kartu\s+varian="brand"/);
     assert.doesNotMatch(layar, /href: '\/portofolio'|router\.push\('\/portofolio'/);
   });
 
@@ -504,12 +499,14 @@ describe('Teks, aksesibilitas, reduce motion, dan tombol kembali', () => {
     for (const saklar of KOMBINASI_SAKLAR) {
       for (const arahku of ['ada_jalur', 'ada_jalur_draf', 'belum_tahu', 'belum_memilih']) {
         for (const langkahKosong of [false, true]) {
-          const daftar = arahSaya.teksTetapArahSaya({ saklar, arahku, langkahKosong });
-          const jumlah = arahSaya.hitungKata(daftar.join(' '));
-          assert.ok(
-            jumlah <= arahSaya.BATAS_KATA_ARAH_SAYA,
-            `${JSON.stringify({ saklar, arahku, langkahKosong })}: ${jumlah} kata > 40`
-          );
+          for (const tujuan of [false, true]) {
+            const daftar = arahSaya.teksTetapArahSaya({ saklar, arahku, langkahKosong, tujuan });
+            const jumlah = arahSaya.hitungKata(daftar.join(' '));
+            assert.ok(
+              jumlah <= arahSaya.BATAS_KATA_ARAH_SAYA,
+              `${JSON.stringify({ saklar, arahku, langkahKosong, tujuan })}: ${jumlah} kata > 40`
+            );
+          }
         }
       }
     }

@@ -7,10 +7,12 @@ import type { DaftarTujuan, JalurMinat, PilihanJalur } from '../api/types';
 import {
   keadaanArahku,
   pilihLangkahBerikutnya,
+  pilihTujuanFokus,
   sebabKosongLangkah,
   type HasilArahku,
   type LangkahBerikutnya,
   type SebabKosong,
+  type TujuanFokus,
 } from '../lib/arahSaya';
 import { untukPersiapanEvent } from '../lib/eventSekolah';
 import { jalurTujuanAktif, navigasiV2Aktif } from '../lib/fiturApp';
@@ -39,6 +41,10 @@ export type DataArahSaya = {
   muatUlang: () => void;
   arahku: HasilArahku;
   jumlahTujuanAktif: number;
+  /** Tujuan yang difokuskan, dari data siswa; null bila belum ada. */
+  tujuanFokus: TujuanFokus | null;
+  /** true hanya bila daftar tujuan sungguh berhasil dimuat (404 saklar server mati = false). */
+  tujuanDimuat: boolean;
   langkah: LangkahBerikutnya | null;
   sebabKosong: SebabKosong;
   /** Objek siap pakai untuk membuka ulang layar kecenderungan 030 (`GerbangArahV2`). */
@@ -178,6 +184,12 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
     [tujuanQuery.isError, tujuanQuery.data]
   );
 
+  const tujuanDimuat = JALUR_TUJUAN_AKTIF && tujuanQuery.isSuccess;
+  const tujuanFokus = useMemo(
+    () => (tujuanDimuat && !butirPribadi.isError ? pilihTujuanFokus(tujuanQuery.data?.tujuan, butirPribadi.data) : null),
+    [tujuanDimuat, tujuanQuery.data, butirPribadi.isError, butirPribadi.data]
+  );
+
   const langkah = useMemo(
     () =>
       pilihLangkahBerikutnya({
@@ -237,6 +249,8 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
     muatUlang,
     arahku,
     jumlahTujuanAktif: tujuanAktif.length,
+    tujuanFokus,
+    tujuanDimuat,
     langkah,
     sebabKosong: sebabKosongLangkah(butirPribadi.data),
     arahModal,

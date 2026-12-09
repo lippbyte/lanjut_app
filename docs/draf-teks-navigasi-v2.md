@@ -26,7 +26,7 @@ Nama rute, kunci API, tabel, dan saklar tidak berubah.
 
 ## 2. Teks layar Arah Saya
 
-Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaan kosong + Belum tahu + Alat belajar terlipat): **39 kata** dari batas **40 kata** (di luar data milik siswa seperti nama, nama jalur, judul langkah, dan daftar Alat belajar saat dibuka).
+Hitungan kata tetap per layar (kombinasi terpadat sesudah Sprint 01B: semua saklar menyala + jalur draf + belum ada tujuan + semua langkah selesai + Alat belajar terlipat): **32 kata** dari batas **40 kata** (di luar data milik siswa seperti nama, nama jalur, judul langkah, dan daftar Alat belajar saat dibuka).
 
 | Bagian | Teks | Sumber |
 |---|---|---|
@@ -37,6 +37,10 @@ Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaa
 | Arahku — belum tahu | Masih eksplorasi, itu wajar. | DRAF |
 | Arahku — aksi eksplorasi (saat Jalur Saya menyala) | Eksplorasi jalur | DRAF |
 | Arahku — tautan ubah | Ubah | DRAF |
+| Arahku — label kartu tujuan (Sprint 01B, revisi PO) | Tujuan | DRAF |
+| Arahku — belum ada tujuan (Sprint 01B, saat Jalur Saya menyala) | Belum ada tujuan. | DRAF |
+| Arahku — aksi tulis tujuan (Sprint 01B) | Tulis tujuan | DRAF |
+| Langkah berikutnya — tautan ke daftar lengkap (Sprint 01B) | Semua langkah | DRAF |
 | Arahku — jalur draf/nonaktif | Belum bisa dipilih | DRAF |
 | Langkah berikutnya — judul | Langkah berikutnya | DRAF |
 | Langkah berikutnya — tambah langkah | Tambah langkah | DRAF |

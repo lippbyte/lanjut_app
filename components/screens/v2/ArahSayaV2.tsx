@@ -9,9 +9,13 @@ import { useResponsifV2 } from '../../../hooks/useResponsifV2';
 import {
   TEKS_ARAH_SAYA,
   daftarPintuArahSaya,
+  isiKartuLangkah,
   isiKosongLangkah,
+  tampilkanJelajah,
   teksSapaanV2,
+  type TujuanFokus,
 } from '../../../lib/arahSaya';
+import { teksRingkasLangkah } from '../../../lib/jalurSayaV2';
 import { alatBelajarAktif, discoverAktif, jalurTujuanAktif, kelolaDataAkunAktif, portofolioAktif } from '../../../lib/fiturApp';
 import { ALAT_BELAJAR_V2 } from '../../../lib/navigasiV2';
 import { useSesi } from '../../../providers/AuthProvider';
@@ -52,6 +56,11 @@ export function ArahSayaV2() {
   const tutupArah = useCallback(() => setBukaArah(false), []);
   const data = useArahSaya(tutupArah);
   const kosong = isiKosongLangkah(data.sebabKosong, SAKLAR.discover);
+  const tampilJelajah = tampilkanJelajah({
+    discover: SAKLAR.discover,
+    arahku: data.arahku.keadaan,
+    adaTujuan: !!data.tujuanFokus,
+  });
 
   const bukaChipArah = () => {
     if (SAKLAR.jalurTujuan) router.push('/jalur-tujuan' as any);
@@ -79,6 +88,7 @@ export function ArahSayaV2() {
             {data.arahku.keadaan === 'tidak_diketahui' ? null : (
             <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
               <Teks varian="h2">{TEKS_ARAH_SAYA.arahkuJudul}</Teks>
+              {data.tujuanFokus ? <KartuTujuan tujuan={data.tujuanFokus} onPress={() => router.push('/jalur-tujuan' as any)} /> : null}
               {data.arahku.keadaan === 'ada_jalur' ? (
                 <View style={s.daftarChip}>
                   {data.arahku.chip.map((c) => (
@@ -101,6 +111,18 @@ export function ArahSayaV2() {
                       <Ikon nama="panah" ukuran={ukuran.ikon} warna={warna.aksen} />
                     </Sentuh>
                   ))}
+                  {data.tujuanDimuat && !data.tujuanFokus ? (
+                    <View style={s.barisTanpaTujuan}>
+                      <Teks varian="badanKecil" warna="teksSekunder">
+                        {TEKS_ARAH_SAYA.tanpaTujuan}
+                      </Teks>
+                      <Tombol
+                        varian="teks"
+                        label={TEKS_ARAH_SAYA.aksiTulisTujuan}
+                        onPress={() => router.push('/jalur-tujuan-tulis' as any)}
+                      />
+                    </View>
+                  ) : null}
                 </View>
               ) : data.arahku.keadaan === 'belum_tahu' ? (
                 <View
@@ -130,12 +152,17 @@ export function ArahSayaV2() {
             <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
               <Teks varian="h2">{TEKS_ARAH_SAYA.langkahJudul}</Teks>
               {data.langkah ? (
-                <Kartu
-                  varian="biasa"
-                  judul={data.langkah.judul}
-                  keterangan={data.langkah.keterangan}
-                  onPress={() => router.push({ pathname: data.langkah!.href, params: data.langkah!.params } as any)}
-                />
+                <>
+                  <Kartu
+                    varian="brand"
+                    sorot
+                    {...isiKartuLangkah(data.langkah, data.tujuanFokus)}
+                    onPress={() => router.push({ pathname: data.langkah!.href, params: data.langkah!.params } as any)}
+                  />
+                  {data.langkah.href === '/langkah-saya' ? (
+                    <Tombol varian="teks" label={TEKS_ARAH_SAYA.aksiSemuaLangkah} onPress={() => router.push('/langkah-saya' as any)} />
+                  ) : null}
+                </>
               ) : (
                 <View
                   style={StyleSheet.flatten([
@@ -171,17 +198,17 @@ export function ArahSayaV2() {
             </View>
           </View>
 
-          <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
-            {PINTU.map((p) =>
-              p.bobot === 'utama' ? (
+          {tampilJelajah || PINTU.length > 0 ? (
+            <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
+              {tampilJelajah ? (
                 <Kartu
-                  varian="brand"
-                  key={p.id}
-                  judul={p.judul}
-                  keterangan={p.keterangan}
-                  onPress={() => router.push(p.href as any)}
+                  varian="biasa"
+                  judul={TEKS_ARAH_SAYA.pintuJelajahJudul}
+                  keterangan={TEKS_ARAH_SAYA.pintuJelajahKeterangan}
+                  onPress={() => router.push('/discover' as any)}
                 />
-              ) : (
+              ) : null}
+              {PINTU.map((p) => (
                 <Kartu
                   varian="biasa"
                   key={p.id}
@@ -189,9 +216,9 @@ export function ArahSayaV2() {
                   keterangan={p.keterangan}
                   onPress={() => router.push(p.href as any)}
                 />
-              )
-            )}
-          </GridResponsifV2>
+              ))}
+            </GridResponsifV2>
+          ) : null}
 
           {SAKLAR.alatBelajar ? (
             <View style={s.seksi}>
@@ -256,7 +283,73 @@ export function ArahSayaV2() {
   );
 }
 
+/**
+ * Tujuan yang sedang difokuskan. Progres hanya tampil bila ada langkah aktif yang terhubung
+ * (tanpa angka karangan); batang diberi label teks "x/y langkah", bukan hanya warna.
+ */
+function KartuTujuan({ tujuan, onPress }: { tujuan: TujuanFokus; onPress: () => void }) {
+  const { warna } = useTemaV2();
+  const ringkas = tujuan.total > 0 ? teksRingkasLangkah(tujuan.selesai, tujuan.total) : null;
+  return (
+    <Kartu
+      varian="biasa"
+      labelAksi={[`${TEKS_ARAH_SAYA.labelTujuan}: ${tujuan.judul}`, tujuan.target].filter(Boolean).join('. ')}
+      onPress={onPress}
+    >
+      <Teks varian="keterangan" warna="teksSekunder">
+        {TEKS_ARAH_SAYA.labelTujuan}
+      </Teks>
+      <Teks varian="judulKecil">{tujuan.judul}</Teks>
+      {tujuan.target ? (
+        <Teks varian="badanKecil" warna="teksSekunder">
+          {tujuan.target}
+        </Teks>
+      ) : null}
+      {ringkas ? (
+        <View style={s.progresTujuan}>
+          <View
+            accessibilityRole="progressbar"
+            accessibilityLabel={ringkas}
+            accessibilityValue={{ min: 0, max: tujuan.total, now: tujuan.selesai }}
+            style={StyleSheet.flatten([s.batangLatar, { backgroundColor: warna.kerangka }])}
+          >
+            <View
+              style={StyleSheet.flatten([
+                s.batangIsi,
+                { width: `${Math.round((tujuan.selesai / tujuan.total) * 100)}%`, backgroundColor: warna.aksen },
+              ])}
+            />
+          </View>
+          <Teks varian="keterangan" warna="teksSekunder" angkaTabular>
+            {ringkas}
+          </Teks>
+        </View>
+      ) : null}
+    </Kartu>
+  );
+}
+
 const s = StyleSheet.create({
+  progresTujuan: {
+    gap: ruang.r1,
+    paddingTop: ruang.r1,
+  },
+  batangLatar: {
+    height: ruang.r1,
+    borderRadius: radius.pil,
+    overflow: 'hidden',
+  },
+  batangIsi: {
+    height: ruang.r1,
+    borderRadius: radius.pil,
+  },
+  barisTanpaTujuan: {
+    width: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: ruang.r1,
+  },
   wadah: {
     paddingHorizontal: ruang.tepi,
     paddingVertical: ruang.r3,
@@ -336,10 +429,6 @@ const s = StyleSheet.create({
   maskot: {
     width: ukuran.ikonBesar,
     height: ukuran.ikonBesar,
-  },
-  kartuUtamaWadah: {
-    borderRadius: radius.sedang,
-    borderWidth: garis.fokus,
   },
   lipatTombol: {
     flexDirection: 'row',
