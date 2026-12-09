@@ -49,6 +49,8 @@ export type DataArahSaya = {
   sebabKosong: SebabKosong;
   /** Objek siap pakai untuk membuka ulang layar kecenderungan 030 (`GerbangArahV2`). */
   arahModal: ArahV2;
+  /** Memilih satu jalur atas ketukan siswa (POST /jalur-minat/saya); tidak pernah dipanggil otomatis. */
+  pilihJalur: (jalurMinatId: string) => Promise<void>;
 };
 
 /**
@@ -186,8 +188,14 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
 
   const tujuanDimuat = JALUR_TUJUAN_AKTIF && tujuanQuery.isSuccess;
   const tujuanFokus = useMemo(
-    () => (tujuanDimuat && !butirPribadi.isError ? pilihTujuanFokus(tujuanQuery.data?.tujuan, butirPribadi.data) : null),
-    [tujuanDimuat, tujuanQuery.data, butirPribadi.isError, butirPribadi.data]
+    () =>
+      tujuanDimuat && !butirPribadi.isError
+        ? pilihTujuanFokus(tujuanQuery.data?.tujuan, butirPribadi.data, {
+            daftar: daftarJalur.data,
+            pilihan: pilihanJalur.isError ? null : pilihanJalur.data,
+          })
+        : null,
+    [tujuanDimuat, tujuanQuery.data, butirPribadi.isError, butirPribadi.data, daftarJalur.data, pilihanJalur.isError, pilihanJalur.data]
   );
 
   const langkah = useMemo(
@@ -254,5 +262,6 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
     langkah,
     sebabKosong: sebabKosongLangkah(butirPribadi.data),
     arahModal,
+    pilihJalur,
   };
 }

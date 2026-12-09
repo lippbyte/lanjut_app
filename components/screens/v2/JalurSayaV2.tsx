@@ -26,6 +26,7 @@ import {
   badanTujuanV2,
   galatMedanServerTujuan,
   jalurDisetujuiSaja,
+  jalurTujuanBelumDipilih,
   kelompokTujuanV2,
   labelJalur,
   nilaiJalurAwalFormV2,
@@ -53,6 +54,7 @@ import {
   Kartu,
   KeadaanGalat,
   KeadaanKosong,
+  PemilihTanggal,
   PesanStatus,
   PlaceholderMemuat,
   Sentuh,
@@ -611,6 +613,7 @@ function SeksiTujuanV2({
               key={t.id}
               tujuan={t as Tujuan & { jumlah_versi: number }}
               daftarJalur={daftarJalur}
+              pilihan={pilihan}
               ringkasLangkah={ringkasLangkahTujuanV2(t.id, daftarButir)}
               onUbah={() => onUbah(t)}
               onFeedback={onFeedback}
@@ -653,6 +656,7 @@ function SeksiTujuanV2({
                     key={t.id}
                     tujuan={t as Tujuan & { jumlah_versi: number }}
                     daftarJalur={daftarJalur}
+                    pilihan={pilihan}
                     ringkasLangkah={ringkasLangkahTujuanV2(t.id, daftarButir)}
                     onUbah={() => onUbah(t)}
                     onFeedback={onFeedback}
@@ -670,12 +674,14 @@ function SeksiTujuanV2({
 function KartuSatuTujuanV2({
   tujuan,
   daftarJalur,
+  pilihan,
   ringkasLangkah,
   onUbah,
   onFeedback,
 }: {
   tujuan: Tujuan & { jumlah_versi: number };
   daftarJalur: readonly JalurMinat[];
+  pilihan: readonly PilihanJalur[];
   ringkasLangkah: { total: number; selesai: number };
   onUbah: () => void;
   onFeedback: (pesan: string, fokusKeStatus?: boolean) => void;
@@ -714,14 +720,17 @@ function KartuSatuTujuanV2({
     }
   }, [konfirmasiAksi, idBatalKonf, idTercapaiBtn, idHentikanBtn]);
 
+  const pilihJalur = usePilihJalurV2();
+  const belumDipilih = tujuan.status === 'aktif' ? jalurTujuanBelumDipilih(tujuan, pilihan, daftarJalur) : null;
   const labelJalurTerkait = labelJalur(tujuan, daftarJalur);
+  const labelJalurTampil = labelJalurTerkait && belumDipilih ? `${labelJalurTerkait} (${T.jalurBelumDipilih})` : labelJalurTerkait;
   const labelTarget = tujuan.target_pada ? `${T.targetAwalan} ${formatTanggal(tujuan.target_pada)}` : null;
   const labelLangkah =
     ringkasLangkah.total > 0 ? teksRingkasLangkah(ringkasLangkah.selesai, ringkasLangkah.total) : null;
-  const meta = [labelJalurTerkait, labelTarget, labelLangkah].filter(Boolean).join(' · ');
+  const meta = [labelJalurTampil, labelTarget, labelLangkah].filter(Boolean).join(' · ');
   const bayangan = mode === 'terang' ? elevasi.angkat : elevasi.datar;
   const labelTombolRiwayat = bukaRiwayat ? T.tutupRiwayat : T.lihatRiwayat;
-  const errorMutasi = tercapai.error ?? hentikan.error ?? aktifkan.error ?? aturPrioritas.error;
+  const errorMutasi = tercapai.error ?? hentikan.error ?? aktifkan.error ?? aturPrioritas.error ?? pilihJalur.error;
   const sedangMutasiStatus = tercapai.isPending || hentikan.isPending;
 
   return (
@@ -794,6 +803,15 @@ function KartuSatuTujuanV2({
               petunjuk={tujuan.judul}
               onPress={() => router.push({ pathname: '/langkah-saya', params: { tujuanId: tujuan.id } } as any)}
             />
+            {belumDipilih ? (
+              <Tombol
+                varian="sekunder"
+                label={T.pilihJalurIni}
+                petunjuk={belumDipilih.label}
+                memuat={pilihJalur.isPending}
+                onPress={() => pilihJalur.mutate(belumDipilih.id, { onSuccess: () => onFeedback(T.berhasilSimpanJalur) })}
+              />
+            ) : null}
             <Tombol
               varian="teks"
               label={tujuan.prioritas ? T.lepasFokus : T.aksiFokus}
@@ -1014,7 +1032,6 @@ function FormTujuanV2({
   const [galat, setGalat] = useState<GalatIsianTujuan>({});
   const judulRef = useRef<RefTeksIsian | null>(null);
   const uraianRef = useRef<RefTeksIsian | null>(null);
-  const targetRef = useRef<RefTeksIsian | null>(null);
 
   useEffect(() => {
     onSimpanBerubah?.(simpan.isPending);
@@ -1023,7 +1040,6 @@ function FormTujuanV2({
   const fokusMedanGalat = (g: GalatIsianTujuan) => {
     if (g.judul) judulRef.current?.focus?.();
     else if (g.uraian) uraianRef.current?.focus?.();
-    else if (g.target_pada) targetRef.current?.focus?.();
   };
 
   const bersihkanGalatSimpan = () => {
@@ -1136,36 +1152,18 @@ function FormTujuanV2({
         galat={galat.uraian}
       />
 
-      <View style={s.seksiPil}>
-        <Isian
-          label={T.labelTarget}
-          petunjuk={T.petunjukTarget}
-          nilai={target}
-          onUbah={(v) => {
-            setTarget(v);
-            bersihkanGalatSimpan();
-            setGalat((g) => ({ ...g, target_pada: undefined, _: undefined }));
-          }}
-          maksPanjang={10}
-          inputRef={targetRef}
-          kunciKirim="done"
-          onKirim={kirim}
-          galat={galat.target_pada}
-        />
-        {target.trim().length > 0 ? (
-          <View style={s.barisAksiKiri}>
-            <Tombol
-              varian="teks"
-              label={T.bersihkanTarget}
-              onPress={() => {
-                setTarget('');
-                bersihkanGalatSimpan();
-                setGalat((g) => ({ ...g, target_pada: undefined, _: undefined }));
-              }}
-            />
-          </View>
-        ) : null}
-      </View>
+      <PemilihTanggal
+        label={T.labelTarget}
+        petunjuk={T.petunjukTarget}
+        nilai={target}
+        onUbah={(v) => {
+          setTarget(v);
+          bersihkanGalatSimpan();
+          setGalat((g) => ({ ...g, target_pada: undefined, _: undefined }));
+        }}
+        kosongkanLabel={T.bersihkanTarget}
+        galat={galat.target_pada}
+      />
 
       <Sentuh
         peran="checkbox"

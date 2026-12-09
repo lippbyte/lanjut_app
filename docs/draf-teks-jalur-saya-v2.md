@@ -59,8 +59,10 @@
 | `tanpaJalur` | `Belum terkait jalur` | Pilihan radio tujuan tanpa kaitan jalur |
 | `labelUraian` | `Cerita singkat (opsional)` | Label kolom uraian tujuan (`maks 2000 karakter`) |
 | `labelTarget` | `Target waktu (opsional)` | Label kolom tanggal target |
-| `petunjukTarget` | `Format Tahun-Bulan-Tanggal, mis. 2027-06-30` | Petunjuk format tanggal di atas/bawah kolom target |
+| `petunjukTarget` | `Ketuk untuk memilih tanggal.` | Petunjuk di bawah label target (Core Journey 01: pemilih tanggal menggantikan ketikan; format lama dihapus) |
 | `bersihkanTarget` | `Kosongkan` | Tombol menghapus tanggal target di formulir |
+| `jalurBelumDipilih` | `belum dipilih` | Keterangan di kartu tujuan bila jalur yang ditandai pada tujuan belum dipilih siswa (Core Journey 01) |
+| `pilihJalurIni` | `Pilih jalur ini` | Tombol di kartu tujuan; jalur baru terpilih saat siswa mengetuknya (Core Journey 01) |
 | `labelPrioritas` | `Jadikan fokus utama` | Kotak centang sukarela prioritas di formulir tujuan |
 | `simpan` | `Simpan` | Tombol simpan tujuan |
 | `batal` | `Batal` | Tombol menutup formulir tanpa menyimpan |
@@ -87,6 +89,15 @@
 | `konfirmasiHentikan` | `Hentikan tujuan ini?` | Konfirmasi sebaris sebelum mengarsipkan tujuan (LANJUT_051) |
 | `yaSelesai` | `Ya, selesai` | Konfirmasi menandai tujuan tercapai |
 | `yaHentikan` | `Ya, hentikan` | Konfirmasi mengarsipkan tujuan |
+
+Teks pemilih tanggal (`TEKS_PEMILIH_TANGGAL`, `lib/pemilihTanggal.ts`, Core Journey 01), semuanya DRAF:
+
+| Kunci | Teks |
+|---|---|
+| `belumDipilih` | `Belum dipilih` |
+| `tahun` / `bulan` / `tanggal` | `Tahun` / `Bulan` / `Tanggal` |
+| `tahunSebelumnya` / `tahunBerikutnya` | `Tahun sebelumnya` / `Tahun berikutnya` |
+| `tutup` | `Tutup` |
 
 > **Catatan label status tujuan v2 (perbaikan kecil di LANJUT_034):** khusus di Jalur Saya v2 (`LABEL_STATUS_TUJUAN_V2`), status tujuan aktif memakai label **`Aktif`** (sementara v1 di `lib/jalurTujuan.ts` tetap **`Sedang dikejar`** tanpa diubah). Label status lain (`Tercapai`, `Sudah diperbarui`, `Ditinggalkan`), format riwayat versi (`Versi ke-<nomor> (<tanggal> pukul <jam>): <judul>`), kalimat peristiwa perjalanan, serta pesan validasi dan kode galat server (`GALAT_ISIAN_TUJUAN`, `pesanGalatJalurTujuan`) memakai ulang fungsi yang sudah tercatat DRAF di `docs/draf-teks-jalur-tujuan.md`.
 

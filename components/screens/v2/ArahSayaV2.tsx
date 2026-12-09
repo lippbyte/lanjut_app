@@ -12,7 +12,9 @@ import {
   isiKartuLangkah,
   isiKosongLangkah,
   tampilkanJelajah,
+  teksJalurBelumDipilih,
   teksSapaanV2,
+  teksTujuanLain,
   type TujuanFokus,
 } from '../../../lib/arahSaya';
 import { teksRingkasLangkah } from '../../../lib/jalurSayaV2';
@@ -88,7 +90,14 @@ export function ArahSayaV2() {
             {data.arahku.keadaan === 'tidak_diketahui' ? null : (
             <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
               <Teks varian="h2">{TEKS_ARAH_SAYA.arahkuJudul}</Teks>
-              {data.tujuanFokus ? <KartuTujuan tujuan={data.tujuanFokus} onPress={() => router.push('/jalur-tujuan' as any)} /> : null}
+              {data.tujuanFokus ? (
+                <>
+                  <KartuTujuan tujuan={data.tujuanFokus} onPress={() => router.push('/jalur-tujuan' as any)} />
+                  {data.tujuanFokus.jalurBelumDipilih ? (
+                    <BarisPilihJalur jalur={data.tujuanFokus.jalurBelumDipilih} pilihJalur={data.pilihJalur} />
+                  ) : null}
+                </>
+              ) : null}
               {data.arahku.keadaan === 'ada_jalur' ? (
                 <View style={s.daftarChip}>
                   {data.arahku.chip.map((c) => (
@@ -290,19 +299,21 @@ export function ArahSayaV2() {
 function KartuTujuan({ tujuan, onPress }: { tujuan: TujuanFokus; onPress: () => void }) {
   const { warna } = useTemaV2();
   const ringkas = tujuan.total > 0 ? teksRingkasLangkah(tujuan.selesai, tujuan.total) : null;
+  const meta = [tujuan.jalur, tujuan.target].filter(Boolean).join(' · ');
+  const lain = tujuan.lainnya > 0 ? teksTujuanLain(tujuan.lainnya) : null;
   return (
     <Kartu
       varian="biasa"
-      labelAksi={[`${TEKS_ARAH_SAYA.labelTujuan}: ${tujuan.judul}`, tujuan.target].filter(Boolean).join('. ')}
+      labelAksi={[`${TEKS_ARAH_SAYA.labelTujuan}: ${tujuan.judul}`, meta, lain].filter(Boolean).join('. ')}
       onPress={onPress}
     >
       <Teks varian="keterangan" warna="teksSekunder">
         {TEKS_ARAH_SAYA.labelTujuan}
       </Teks>
       <Teks varian="judulKecil">{tujuan.judul}</Teks>
-      {tujuan.target ? (
+      {meta ? (
         <Teks varian="badanKecil" warna="teksSekunder">
-          {tujuan.target}
+          {meta}
         </Teks>
       ) : null}
       {ringkas ? (
@@ -325,7 +336,48 @@ function KartuTujuan({ tujuan, onPress }: { tujuan: TujuanFokus; onPress: () => 
           </Teks>
         </View>
       ) : null}
+      {lain ? (
+        <Teks varian="keterangan" warna="teksSekunder">
+          {lain}
+        </Teks>
+      ) : null}
     </Kartu>
+  );
+}
+
+/**
+ * Tujuan ditandai jalur yang belum dipilih siswa. Hanya menawarkan; jalur baru terpilih
+ * saat siswa mengetuk tombolnya (Core Journey 01: pilihan eksplisit tidak diubah otomatis).
+ */
+function BarisPilihJalur({
+  jalur,
+  pilihJalur,
+}: {
+  jalur: { id: string; label: string };
+  pilihJalur: (id: string) => Promise<void>;
+}) {
+  const [sibuk, setSibuk] = useState(false);
+  const [galat, setGalat] = useState(false);
+  return (
+    <View style={s.barisTanpaTujuan}>
+      <Teks varian="badanKecil" warna="teksSekunder">
+        {teksJalurBelumDipilih(jalur.label)}
+      </Teks>
+      <Tombol
+        varian="teks"
+        label={TEKS_ARAH_SAYA.aksiPilihJalurIni}
+        petunjuk={jalur.label}
+        memuat={sibuk}
+        onPress={() => {
+          setSibuk(true);
+          setGalat(false);
+          pilihJalur(jalur.id)
+            .catch(() => setGalat(true))
+            .finally(() => setSibuk(false));
+        }}
+      />
+      {galat ? <Teks varian="keterangan" warna="galat">{TEKS_ARAH_SAYA.galatPesan}</Teks> : null}
+    </View>
   );
 }
 

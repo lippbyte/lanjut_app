@@ -103,8 +103,10 @@ describe('LANJUT_046 — Kepatuhan token & interaksi keyboard form', () => {
     }
   });
 
-  test('FormTujuanV2 mendukung kirim keyboard Enter pada isian tunggal akhir', () => {
+  test('FormTujuanV2: Target memakai pemilih tanggal (bukan isian teks) dan formulir tetap terkirim lewat tombol Simpan', () => {
+    // Core Journey 01: isian teks Target diganti PemilihTanggal, jadi tidak ada lagi Enter-kirim di Target.
     const jalurSrc = baca('components/screens/v2/JalurSayaV2.tsx');
-    assert.match(jalurSrc, /label=\{T\.labelTarget\}[\s\S]*?kunciKirim="done"[\s\S]*?onKirim=\{kirim\}/);
+    assert.match(jalurSrc, /<PemilihTanggal[\s\S]*?label=\{T\.labelTarget\}/);
+    assert.match(jalurSrc, /<Tombol varian="utama" label=\{T\.simpan\}[^>]*onPress=\{kirim\}/);
   });
 });

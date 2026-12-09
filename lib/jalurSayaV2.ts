@@ -79,6 +79,9 @@ export const TEKS_JALUR_SAYA_V2 = {
   aksiFokus: 'Fokus',
   lepasFokus: 'Lepas fokus',
   lencanaFokus: 'Fokus',
+  // Core Journey 01: tujuan bertanda jalur yang belum dipilih; memilih jalur tetap ketukan siswa.
+  jalurBelumDipilih: 'belum dipilih',
+  pilihJalurIni: 'Pilih jalur ini',
   tandaiTercapai: 'Selesai',
   hentikanTujuan: 'Hentikan',
   konfirmasiSelesai: 'Tandai tujuan ini selesai?',
@@ -105,7 +108,7 @@ export const TEKS_JALUR_SAYA_V2 = {
   tanpaJalur: 'Belum terkait jalur',
   labelUraian: 'Cerita singkat (opsional)',
   labelTarget: 'Target waktu (opsional)',
-  petunjukTarget: 'Format Tahun-Bulan-Tanggal, mis. 2027-06-30',
+  petunjukTarget: 'Ketuk untuk memilih tanggal.',
   bersihkanTarget: 'Kosongkan',
   labelPrioritas: 'Jadikan fokus utama',
   simpan: 'Simpan',
@@ -329,6 +332,23 @@ export function kelompokTujuanV2(daftar: readonly (Tujuan & { jumlah_versi?: num
     .sort((a, b) => Number(Boolean(b.prioritas)) - Number(Boolean(a.prioritas)));
   const arsip = semua.filter((t) => t.status === 'tercapai' || t.status === 'ditinggalkan');
   return { aktif, arsip };
+}
+
+/**
+ * Tujuan aktif yang ditandai jalur disetujui, padahal jalur itu belum dipilih siswa (tidak ada babak
+ * aktif). Menandai jalur pada tujuan TIDAK memilih jalur: pilihan jalur milik siswa dan hanya berubah
+ * lewat ketukannya sendiri. `null` bila pilihan jalur belum terbaca, jangan menuduh tanpa data.
+ */
+export function jalurTujuanBelumDipilih(
+  tujuan: Pick<Tujuan, 'jalur_minat_id' | 'jalur_belum_tersedia' | 'status'> | null | undefined,
+  pilihan: readonly PilihanJalur[] | null | undefined,
+  daftarJalur: readonly JalurMinat[] | null | undefined
+): { id: string; label: string } | null {
+  if (!tujuan || tujuan.status !== 'aktif' || tujuan.jalur_belum_tersedia || !tujuan.jalur_minat_id || !pilihan) return null;
+  const jalur = jalurDisetujuiSaja(daftarJalur).find((j) => j.id === tujuan.jalur_minat_id);
+  if (!jalur) return null;
+  const dipilih = pilihan.some((p) => p.status === 'aktif' && !p.jalur_belum_tersedia && p.jalur_minat_id === jalur.id);
+  return dipilih ? null : { id: jalur.id, label: jalur.nama.trim() };
 }
 
 /** Prodi impian opsional hanya tampil bila sudah diisi siswa atau jalur Melanjutkan Pendidikan aktif. */

@@ -374,7 +374,8 @@ describe('Multi-pilihan jalur, penanda tertulis "Dipilih", tujuan berversi, dan 
     assert.match(fnForm, /const badan = badanTujuanV2\(isian, awal\);/);
     assert.match(fnForm, /maksPanjang=\{BATAS_TUJUAN\.judul\}/, 'Isian judul wajib dibatasi BATAS_TUJUAN.judul');
     assert.match(fnForm, /maksPanjang=\{BATAS_TUJUAN\.uraian\}/, 'Isian uraian wajib dibatasi BATAS_TUJUAN.uraian');
-    assert.match(fnForm, /maksPanjang=\{10\}/, 'Isian target wajib dibatasi 10 karakter tanggal');
+    // Core Journey 01: target tidak lagi diketik; pemilih tanggal merakit "YYYY-MM-DD" yang sah (lib/pemilihTanggal.ts).
+    assert.match(fnForm, /<PemilihTanggal[\s\S]*?nilai=\{target\}/, 'Target dipilih lewat PemilihTanggal');
 
     // Riwayat versi terlipat secara bawaan ("Lihat perubahan") dan bernomor + berjam seperti 026
     assert.match(layar, /const \[bukaRiwayat, setBukaRiwayat\] = useState\(false\);/);

@@ -12,6 +12,7 @@ export { Isian, type JenisIsian, type RefTeksIsian } from './Isian';
 export { Kartu, type VarianKartu } from './Kartu';
 export { KeadaanGalat } from './KeadaanGalat';
 export { KeadaanKosong } from './KeadaanKosong';
+export { PemilihTanggal } from './PemilihTanggal';
 export { PesanStatus } from './PesanStatus';
 export { Pilihan, type OpsiPilihan } from './Pilihan';
 export { PlaceholderMemuat } from './PlaceholderMemuat';

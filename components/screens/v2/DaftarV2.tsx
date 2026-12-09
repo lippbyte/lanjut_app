@@ -19,6 +19,7 @@ import {
   bentukKirimanDaftar,
   indeksLangkahAman,
   langkahDaftar,
+  nomorLangkahDaftar,
   periksaLangkah,
   type IsianDaftar,
   type Jenjang,
@@ -81,6 +82,7 @@ export function DaftarV2() {
   const daftarLangkah = langkahDaftar(isian.kelas, isian.usia);
   const indeksAktif = indeksLangkahAman(indeks, isian);
   const langkah = daftarLangkah[indeksAktif];
+  const nomorLangkah = nomorLangkahDaftar(langkah);
   const ubah = (sebagian: Partial<IsianDaftar>) => {
     if (error || Object.keys(medan).length > 0) resetGalat();
     setIsian((i) => ({ ...i, ...sebagian }));
@@ -258,7 +260,7 @@ export function DaftarV2() {
       }
     >
       <View ref={wadahLangkahRef} style={s.langkahWadah} {...(Platform.OS === 'web' ? ({ tabIndex: -1 } as any) : null)}>
-        <IndikatorLangkah ke={indeksAktif + 1} total={daftarLangkah.length} teks={TEKS_DAFTAR.langkahKe(indeksAktif + 1, daftarLangkah.length)} />
+        <IndikatorLangkah ke={nomorLangkah.ke} total={nomorLangkah.total} teks={TEKS_DAFTAR.langkahKe(nomorLangkah.ke, nomorLangkah.total)} />
         <IsiLangkah
           langkah={langkah}
           isian={isian}

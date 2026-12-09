@@ -201,7 +201,7 @@ describe('LANJUT_049 — Perjalanan Tanpa Jalan Buntu, Gating Hook & Kebersihan 
     const jalur = baca('components/screens/v2/JalurSayaV2.tsx');
     assert.match(jalur, /<Sentuh[\s\S]*router\.push\('\/akun'/);
     assert.equal(jalurV2.TEKS_JALUR_SAYA_V2.prodiKeterangan, 'Prodi opsional · Ubah di Akun & Privasi');
-    assert.equal(jalurV2.TEKS_JALUR_SAYA_V2.petunjukTarget, 'Format Tahun-Bulan-Tanggal, mis. 2027-06-30');
+    assert.equal(jalurV2.TEKS_JALUR_SAYA_V2.petunjukTarget, 'Ketuk untuk memilih tanggal.');
   });
 
   test('Bahasa jujur (perangkat ini, tanpa pengulangan) & batas 40 kata serta 0 HEX di semua berkas 049', () => {

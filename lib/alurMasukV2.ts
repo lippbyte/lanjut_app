@@ -188,6 +188,19 @@ export function langkahDaftar(kelas: Kelas | null, usia?: StatusUsia | null): La
   ];
 }
 
+const LANGKAH_UTAMA: readonly LangkahDaftar[] = ['usia', 'akun', 'email', 'persetujuan', 'jenjang', 'kelas', 'siap'];
+
+/**
+ * Nomor yang tampil di "Langkah X dari N". Layar yang hanya ada untuk sebagian siswa tidak menambah
+ * hitungan: konfirmasi orang tua/wali ikut nomor gerbang usia, jenis sekolah ikut nomor kelas.
+ * Dengan begitu N selalu 7 dan tidak berubah di tengah jalan saat siswa menjawab "Belum" atau
+ * memilih kelas 10–12 (sebelumnya 7 → 8 → 9). Gerbang usia dan persetujuan tetap berjalan utuh.
+ */
+export function nomorLangkahDaftar(langkah: LangkahDaftar): { ke: number; total: number } {
+  const dasar: LangkahDaftar = langkah === 'orang_tua' ? 'usia' : langkah === 'jenis' || langkah === 'prodi' ? 'kelas' : langkah;
+  return { ke: LANGKAH_UTAMA.indexOf(dasar) + 1, total: LANGKAH_UTAMA.length };
+}
+
 /** Galat medan dari server atau validasi lokal → langkah tempat medan itu diisi. */
 export const LANGKAH_MEDAN: Readonly<Record<string, LangkahDaftar>> = {
   usia: 'usia',
@@ -285,7 +298,7 @@ const statusPilihan = (mode: 'satu' | 'banyak') => `${mode === 'satu' ? LABEL_PI
  * Semua teks yang tampil per layar alur v2, untuk batas 60 kata per layar (LANJUT_030 §4.B) dan
  * docs/draf-teks-alur-masuk-v2.md. TIDAK termasuk teks kebijakan privasi dari JSON (ringkasan dan
  * isi lengkap, tidak boleh diubah) dan data dari server (nama prodi, nama dan keterangan jalur).
- * Total langkah daftar terpanjang = 8 (kelas 10–12).
+ * Nomor langkah selalu "dari 7" (lihat `nomorLangkahDaftar`); alur terpanjang punya 9 layar (Belum + kelas 10–12).
  */
 export function teksPerLayar(kelolaData: boolean): Record<string, string[]> {
   const p = TEKS_PENGANTAR;
