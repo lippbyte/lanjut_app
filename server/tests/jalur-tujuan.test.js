@@ -278,6 +278,79 @@ test('Memperbarui tujuan membuat versi baru; versi lama tetap ada dan isinya tid
   assert.equal((await panggil('GET', `/tujuan/${v1.id}/riwayat`, a.token)).json.data.length, 3);
 });
 
+test('Core Journey 01: daftar tujuan tetap berurutan menurut tujuan pertama dibuat, walau tujuan awal baru diedit', async () => {
+  const a = await akun();
+  const awal = await buatTujuan(a, { judul: 'Tujuan pertama' });
+  const kedua = await buatTujuan(a, { judul: 'Tujuan kedua' });
+  // Waktu dibuat dipasang eksplisit agar tidak bergantung pada detik yang sama.
+  await pool.execute('UPDATE tujuan SET dibuat_pada = ? WHERE id = ?', ['2026-11-13 08:00:00', awal.id]);
+  await pool.execute('UPDATE tujuan SET dibuat_pada = ? WHERE id = ?', ['2026-11-13 09:00:00', kedua.id]);
+  const edit = await panggil('POST', `/tujuan/${awal.id}/versi`, a.token, { target_pada: '2027-06-30' });
+  assert.equal(edit.status, 201, JSON.stringify(edit.json));
+
+  const daftar = (await panggil('GET', '/tujuan', a.token)).json.data.tujuan;
+  assert.deepEqual(daftar.map((t) => t.judul), ['Tujuan pertama', 'Tujuan kedua'], 'tujuan yang diedit tidak pindah ke urutan terakhir');
+  assert.deepEqual(daftar.map((t) => t.jumlah_versi), [2, 1]);
+
+  // Mengosongkan target (opsional) juga disimpan sebagai null, bukan teks kosong.
+  const kosong = await panggil('POST', `/tujuan/${edit.json.data.id}/versi`, a.token, { target_pada: null });
+  assert.equal(kosong.status, 201, JSON.stringify(kosong.json));
+  assert.equal(kosong.json.data.target_pada, null);
+});
+
+test('Core Journey 01: dua tujuan yang dibuat pada detik yang sama tidak bertukar urutan setelah diedit', async () => {
+  const a = await akun();
+  await buatTujuan(a, { judul: 'Kembar A' });
+  await buatTujuan(a, { judul: 'Kembar B' });
+  await pool.execute('UPDATE tujuan SET dibuat_pada = ? WHERE pengguna_id = ?', ['2026-11-13 08:00:00', a.id]);
+  const urutan = async () => (await panggil('GET', '/tujuan', a.token)).json.data.tujuan.map((t) => t.judul);
+  const semula = await urutan();
+  const pertama = (await panggil('GET', '/tujuan', a.token)).json.data.tujuan[0];
+  const edit = await panggil('POST', `/tujuan/${pertama.id}/versi`, a.token, { uraian: 'diubah' });
+  assert.equal(edit.status, 201, JSON.stringify(edit.json));
+  assert.deepEqual(await urutan(), semula);
+});
+
+test('Core Journey 01: urutan bertahan di sesi lain, dan edit tidak menyentuh tujuan lain, jalur, riwayat, atau pengarsipan', async () => {
+  const daftarAkun = await daftarPenggunaBaru(baseUrl, { versi_kebijakan: versiKebijakan });
+  const a = { id: daftarAkun.json.data.pengguna.id, token: daftarAkun.json.data.token };
+  await pilihJalur(a, 'melanjutkan');
+  await pilihJalur(a, 'bekerja');
+  const t1 = await buatTujuan(a, { judul: 'Satu', jalur_minat_id: 'melanjutkan' });
+  const t2 = await buatTujuan(a, { judul: 'Dua', jalur_minat_id: 'bekerja' });
+  const t3 = await buatTujuan(a, { judul: 'Tiga' });
+  for (const [i, t] of [t1, t2, t3].entries()) {
+    await pool.execute('UPDATE tujuan SET dibuat_pada = ? WHERE id = ?', [`2026-11-13 0${i + 1}:00:00`, t.id]);
+  }
+  const ambil = async (token = a.token) => (await panggil('GET', '/tujuan', token)).json.data.tujuan;
+  const jalurSaya = async () => (await panggil('GET', '/jalur-minat/saya', a.token)).json.data;
+  const jalurSemula = await jalurSaya();
+  const lainSemula = (await ambil()).filter((t) => t.id !== t1.id);
+
+  const edit = await panggil('POST', `/tujuan/${t1.id}/versi`, a.token, { judul: 'Satu (baru)' });
+  assert.equal(edit.status, 201, JSON.stringify(edit.json));
+  const sesudahEdit = await ambil();
+  assert.deepEqual(sesudahEdit.map((t) => t.judul), ['Satu (baru)', 'Dua', 'Tiga']);
+  assert.deepEqual(sesudahEdit.slice(1), lainSemula, 'tujuan lain tidak berubah satu medan pun');
+  assert.deepEqual(await jalurSaya(), jalurSemula, 'pilihan jalur tidak ikut berubah');
+
+  // Sesi kedua (perangkat lain) menerima daftar yang sama persis.
+  const masuk = await panggil('POST', '/auth/masuk', undefined, { nama_pengguna: daftarAkun.namaPengguna, kata_sandi: daftarAkun.kataSandi });
+  assert.equal(masuk.status, 200, JSON.stringify(masuk.json));
+  assert.notEqual(masuk.json.data.token, a.token);
+  assert.deepEqual(await ambil(masuk.json.data.token), sesudahEdit);
+
+  const riwayat = (await panggil('GET', `/tujuan/${edit.json.data.id}/riwayat`, a.token)).json.data;
+  assert.deepEqual(riwayat.map((r) => [r.versi_ke, r.judul, r.status]), [[1, 'Satu', 'diubah'], [2, 'Satu (baru)', 'aktif']]);
+
+  // Mengarsipkan dan mengaktifkan lagi tidak memindahkan posisi.
+  for (const status of ['ditinggalkan', 'aktif', 'tercapai']) {
+    const res = await panggil('PATCH', `/tujuan/${t2.id}/status`, a.token, { status });
+    assert.equal(res.status, 200, JSON.stringify(res.json));
+    assert.deepEqual((await ambil()).map((t) => [t.judul, t.status]), [['Satu (baru)', 'aktif'], ['Dua', status], ['Tiga', 'aktif']]);
+  }
+});
+
 test('Tujuan: tercapai dan ditinggalkan hanya untuk versi terkini, dan yang sudah berakhir tidak diperbarui', async () => {
   const a = await akun();
   const t = await buatTujuan(a, { judul: 'Ikut lomba desain' });

@@ -71,9 +71,16 @@ async function daftar(penggunaId) {
     idJalurTersedia(),
     prodiImpian(penggunaId),
   ]);
-  const tujuan = semua
+  // Urutan mengikuti kapan tujuan PERTAMA dibuat, bukan versi terkini: mengubah tujuan membuat baris baru,
+  // dan tanpa ini tujuan yang baru diedit pindah ke urutan terakhir (tujuan fokus berganti sendiri).
+  const dengan = semua
     .filter((t) => t.status !== 'diubah')
-    .map((t) => ({ ...bentukTujuan(t, tersedia), jumlah_versi: rantaiVersi(semua, t.id).length }));
+    .map((t) => {
+      const rantai = rantaiVersi(semua, t.id);
+      return { t, rantai, awal: new Date(rantai[0].dibuat_pada).getTime(), idAwal: rantai[0].id };
+    })
+    .sort((a, b) => a.awal - b.awal || a.idAwal.localeCompare(b.idAwal));
+  const tujuan = dengan.map(({ t, rantai }) => ({ ...bentukTujuan(t, tersedia), jumlah_versi: rantai.length }));
   return { tujuan, prodi_impian: prodi };
 }
 
