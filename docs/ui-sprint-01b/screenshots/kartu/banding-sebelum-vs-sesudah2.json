@@ -1,0 +1,50 @@
+{
+ "masuk-light": {
+  "pikselBeda": 328344,
+  "dari": 329160,
+  "selisihMaks": 207
+ },
+ "daftar-light": "identik (byte)",
+ "kebijakan-privasi-light": "identik (byte)",
+ "arah-saya-tujuan-light": {
+  "pikselBeda": 13550,
+  "dari": 329160,
+  "selisihMaks": 232
+ },
+ "jalur-tujuan-light": "identik (byte)",
+ "langkah-saya-light": "identik (byte)",
+ "akun-mode-tampilan-light": "identik (byte)",
+ "portofolio-light": {
+  "pikselBeda": 260,
+  "dari": 329160,
+  "selisihMaks": 25
+ },
+ "masuk-dark": "identik (byte)",
+ "daftar-dark": "identik (byte)",
+ "kebijakan-privasi-dark": "identik (byte)",
+ "arah-saya-tujuan-dark": {
+  "pikselBeda": 134948,
+  "dari": 329160,
+  "selisihMaks": 230
+ },
+ "jalur-tujuan-dark": {
+  "pikselBeda": 228272,
+  "dari": 329160,
+  "selisihMaks": 230
+ },
+ "langkah-saya-dark": {
+  "pikselBeda": 148894,
+  "dari": 329160,
+  "selisihMaks": 230
+ },
+ "akun-mode-tampilan-dark": {
+  "pikselBeda": 4442,
+  "dari": 329160,
+  "selisihMaks": 216
+ },
+ "portofolio-dark": {
+  "pikselBeda": 120582,
+  "dari": 329160,
+  "selisihMaks": 230
+ }
+}

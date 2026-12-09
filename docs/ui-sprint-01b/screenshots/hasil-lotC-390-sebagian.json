@@ -1,0 +1,29 @@
+{
+ "C2-semua-gagal": {
+  "saatGagal": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c2_pqlbcc6 | Belum bisa memuat | Periksa sambunganmu, lalu coba lagi. | Coba lagi | Arah Saya | Jelajah | Langkah Saya | Jejak Waktu | Jalur Saya",
+  "tanda": null,
+  "sesudahCobaLagi": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c2_pqlbcc6 | Arahku | Bekerja | Belum ada tujuan. | Tulis tujuan | Langkah berikutnya | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Tambah langkah | Semua langkah | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Je",
+  "tandaSesudah": null
+ },
+ "C3-muat-ulang-gagal": {
+  "saatGagal": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c3_pqlbcc6 | Belum bisa memuat | Periksa sambunganmu, lalu coba lagi. | Coba lagi | Arah Saya | Jelajah | Langkah Saya | Jejak Waktu | Jalur Saya"
+ },
+ "C4-offline": {
+  "saatOffline": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c4_pqlbcc6 | Belum bisa memuat | Periksa sambunganmu, lalu coba lagi. | Coba lagi | Arah Saya | Jelajah | Langkah Saya | Jejak Waktu | Jalur Saya",
+  "kerangkaMemuat": 0,
+  "sesudahOnline": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c4_pqlbcc6 | Arahku | Bekerja | Belum ada tujuan. | Tulis tujuan | Langkah berikutnya | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Tambah langkah | Semua langkah | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Je"
+ },
+ "C5-jalur-ditolak-403": {
+  "arahSaya": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c5_pqlbcc6 | Langkah berikutnya | Belum ada langkah | Mulai pelan saja. | Jelajah | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Jelajah | Langkah Saya | Jejak Waktu | Jalur Saya",
+  "tandaAwal": "dijawab",
+  "tandaSesudahLanjut": "dijawab",
+  "sesudah": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c5_pqlbcc6 | Langkah berikutnya | Belum ada langkah | Mulai pelan saja. | Jelajah | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Jelajah | Langkah Saya | Jejak Waktu | Jalur Saya"
+ },
+ "C6-daftar-jalur-403": {
+  "arahSaya": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c6_pqlbcc6 | Arahku | Masih eksplorasi, itu wajar. | Eksplorasi jalur | Ubah | Langkah berikutnya | Kenali 3 jalur setelah lulus | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Jelajah | Langkah Saya | Jejak Waktu | Jalur Saya",
+  "tandaAwal": "dijawab",
+  "saatUbah": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c6_pqlbcc6 | Arahku | Masih eksplorasi, itu wajar. | Eksplorasi jalur | Ubah | Langkah berikutnya | Kenali 3 jalur setelah lulus | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Jelajah | Langkah Saya | Jejak Waktu | Jalur Saya | Tutup",
+  "tandaSesudahLanjut": "dijawab",
+  "sesudah": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c6_pqlbcc6 | Arahku | Masih eksplorasi, itu wajar. | Eksplorasi jalur | Ubah | Langkah berikutnya | Kenali 3 jalur setelah lulus | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Jelajah | Langkah Saya | Jejak Waktu | Jalur Saya"
+ }
+}

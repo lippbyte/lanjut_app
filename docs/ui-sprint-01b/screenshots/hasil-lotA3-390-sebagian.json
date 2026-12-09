@@ -1,0 +1,16 @@
+{
+ "A3-tujuan-tanpa-langkah": {
+  "arahSaya": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_a3_ps989ai | Arahku | Tujuan | Coba jual satu produk kecil | Wirausaha | Langkah berikutnya | Tambah langkah | Semua langkah | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Jelajah | Langkah Saya | Jejak Waktu | Jalur Saya",
+  "ketuk": {
+   "url": "/langkah-saya?tujuanId=61809c36-37a5-40e7-9ad4-ddc2932534fa",
+   "dialog": "Tambah Langkah | Tutup | Saran jalur | Tulis sendiri | Tujuan terkait (opsional) | Belum terkait tujuan | Coba jual satu produk kecil | Catat 3 kebutuhan atau keluhan sederhana yang sering muncul di sekitarmu | Lihat apa yang sering membuat teman atau warga se",
+   "pilihanAktif": [
+    "Coba jual satu produk kecil"
+   ]
+  },
+  "sesudahMuatUlang": {
+   "url": "/langkah-saya?tujuanId=61809c36-37a5-40e7-9ad4-ddc2932534fa",
+   "dialogTerbukaLagi": false
+  }
+ }
+}

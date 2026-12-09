@@ -1,0 +1,30 @@
+{
+ "masuk-light": "identik (byte)",
+ "daftar-light": "identik (byte)",
+ "kebijakan-privasi-light": "identik (byte)",
+ "arah-saya-tujuan-light": {
+  "pikselBeda": 13550,
+  "dari": 329160,
+  "selisihMaks": 232
+ },
+ "jalur-tujuan-light": "identik (byte)",
+ "langkah-saya-light": "identik (byte)",
+ "akun-mode-tampilan-light": "identik (byte)",
+ "portofolio-light": "identik (byte)",
+ "masuk-dark": "identik (byte)",
+ "daftar-dark": "identik (byte)",
+ "kebijakan-privasi-dark": "identik (byte)",
+ "arah-saya-tujuan-dark": {
+  "pikselBeda": 9920,
+  "dari": 329160,
+  "selisihMaks": 216
+ },
+ "jalur-tujuan-dark": "identik (byte)",
+ "langkah-saya-dark": {
+  "pikselBeda": 52,
+  "dari": 329160,
+  "selisihMaks": 7
+ },
+ "akun-mode-tampilan-dark": "identik (byte)",
+ "portofolio-dark": "identik (byte)"
+}
