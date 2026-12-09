@@ -31,6 +31,32 @@ export type ArahV2 = {
 const galatBukanJaringan = (e: ApiError | null) => !!e && (e.status === 404 || e.status === 403);
 
 /**
+ * Tanda lokal "sudah menjawab", satu sumber untuk gerbang dan Arah Saya: keduanya terpasang
+ * bersamaan, jadi salinan state masing-masing membuat Arah Saya masih menawarkan "Pilih arahmu".
+ */
+export function useTandaArah(id: string | null, aktif: boolean) {
+  const queryClient = useQueryClient();
+  const { data } = useQuery<TandaArah | null>({
+    queryKey: ['tanda_arah', id],
+    queryFn: () => AsyncStorage.getItem(kunciTandaArah(id!)).then(uraiTandaArah, () => null),
+    enabled: aktif && !!id,
+    networkMode: 'always',
+    staleTime: Infinity,
+  });
+  const simpanTanda = useCallback(
+    async (t: TandaArah) => {
+      if (!id) return;
+      // Jawaban yang sudah ada tidak diturunkan jadi 'kosong' hanya karena daftar jalur gagal dimuat.
+      if (t === 'kosong' && queryClient.getQueryData(['tanda_arah', id]) === 'dijawab') return;
+      await AsyncStorage.setItem(kunciTandaArah(id), t).catch(() => {});
+      queryClient.setQueryData(['tanda_arah', id], t);
+    },
+    [id, queryClient]
+  );
+  return [aktif ? data : undefined, simpanTanda] as const;
+}
+
+/**
  * Kapan pertanyaan kecenderungan arah tampil (LANJUT_030, alur masuk v2). Saat saklar mati, hook
  * ini tidak membaca penyimpanan dan tidak memanggil API sama sekali (alur v1 tidak berubah).
  * Tampil hanya sesudah gerbang v1 (sandi baru, kelas, jenis sekolah) beres. Kunci kueri sama
@@ -42,21 +68,10 @@ export function useTanyaArahV2(pengguna: Pengguna | null): ArahV2 {
   const aktif =
     ALUR_V2 && !!pengguna && !perluBuatSandiBaru(pengguna) && !!pengguna.kelas && !belumIsiJenisSekolah(pengguna.kelas, pengguna.jenis_sekolah);
   const id = pengguna?.id ?? null;
-  const [tanda, setTanda] = useState<TandaArah | null | undefined>(undefined);
+  const [tanda, simpanTanda] = useTandaArah(id, aktif);
   const [lewati, setLewati] = useState(false);
 
-  useEffect(() => {
-    setTanda(undefined);
-    setLewati(false);
-    if (!aktif || !id) return;
-    let hidup = true;
-    AsyncStorage.getItem(kunciTandaArah(id))
-      .then((v) => hidup && setTanda(uraiTandaArah(v)))
-      .catch(() => hidup && setTanda(null));
-    return () => {
-      hidup = false;
-    };
-  }, [aktif, id]);
+  useEffect(() => setLewati(false), [aktif, id]);
 
   const perluData = aktif && !!token && (tanda === null || tanda === 'kosong') && !lewati;
   const daftar = useQuery<JalurMinat[], ApiError>({
@@ -85,22 +100,19 @@ export function useTanyaArahV2(pengguna: Pengguna | null): ArahV2 {
     [token, queryClient]
   );
 
-  const simpanTanda = useCallback(
-    async (t: TandaArah) => {
-      if (id) await AsyncStorage.setItem(kunciTandaArah(id), t).catch(() => {});
-      setTanda(t);
-    },
-    [id]
-  );
-
-  const nilaiDaftar = daftar.isError ? null : daftar.data;
-  const nilaiPilihan = pilihan.isError ? null : pilihan.data;
-  const keadaan: KeadaanTanya = lewati ? 'tidak' : keadaanTanyaArah({ aktif, tanda, daftar: nilaiDaftar, pilihan: nilaiPilihan });
+  // Data yang sudah ada tetap dipakai walau pemuatan ulangnya gagal.
+  const nilaiDaftar = daftar.data ?? (daftar.isError ? null : undefined);
+  const nilaiPilihan = pilihan.data ?? (pilihan.isError ? null : undefined);
+  // errorUpdateCount bertahan selama coba lagi; 'paused' = offline di web.
+  const pilihanGagal =
+    pilihan.data === undefined &&
+    (pilihan.fetchStatus === 'paused' || (pilihan.errorUpdateCount > 0 && !galatBukanJaringan(pilihan.error)));
+  const keadaan: KeadaanTanya = lewati ? 'tidak' : keadaanTanyaArah({ aktif, tanda, daftar: nilaiDaftar, pilihan: nilaiPilihan, pilihanGagal });
 
   return {
     keadaan,
     opsi: opsiArah(nilaiDaftar),
-    galatJaringan: daftar.isError && !galatBukanJaringan(daftar.error),
+    galatJaringan: daftar.data === undefined && daftar.isError && !galatBukanJaringan(daftar.error),
     muatUlang: () => {
       void daftar.refetch();
       void pilihan.refetch();

@@ -8,8 +8,8 @@ import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
 import { useResponsifV2 } from '../../../hooks/useResponsifV2';
 import {
   TEKS_ARAH_SAYA,
-  aksiKosongLangkah,
   daftarPintuArahSaya,
+  isiKosongLangkah,
   teksSapaanV2,
 } from '../../../lib/arahSaya';
 import { alatBelajarAktif, discoverAktif, jalurTujuanAktif, kelolaDataAkunAktif, portofolioAktif } from '../../../lib/fiturApp';
@@ -32,7 +32,6 @@ const SAKLAR = {
 };
 
 const PINTU = daftarPintuArahSaya(SAKLAR);
-const AKSI_KOSONG = aksiKosongLangkah(SAKLAR.discover);
 
 /**
  * Layar Arah Saya (Beranda v2, LANJUT_031, dua mode + Phosphor LANJUT_031b).
@@ -52,6 +51,7 @@ export function ArahSayaV2() {
 
   const tutupArah = useCallback(() => setBukaArah(false), []);
   const data = useArahSaya(tutupArah);
+  const kosong = isiKosongLangkah(data.sebabKosong, SAKLAR.discover);
 
   const bukaChipArah = () => {
     if (SAKLAR.jalurTujuan) router.push('/jalur-tujuan' as any);
@@ -76,6 +76,7 @@ export function ArahSayaV2() {
       ) : (
         <>
           <View style={adalahDesktop ? s.barisRingkasDesktop : s.tumpukSeksi}>
+            {data.arahku.keadaan === 'tidak_diketahui' ? null : (
             <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
               <Teks varian="h2">{TEKS_ARAH_SAYA.arahkuJudul}</Teks>
               {data.arahku.keadaan === 'ada_jalur' ? (
@@ -108,9 +109,12 @@ export function ArahSayaV2() {
                     { backgroundColor: warna.permukaan, borderColor: warna.garisKontrol },
                   ])}
                 >
-                  <Teks varian="badanKecil" warna="teksSekunder" gaya={s.fleks}>
+                  <Teks varian="badanKecil" warna="teksSekunder" gaya={s.barisPenuh}>
                     {TEKS_ARAH_SAYA.belumTahu}
                   </Teks>
+                  {SAKLAR.jalurTujuan ? (
+                    <Tombol varian="teks" label={TEKS_ARAH_SAYA.aksiEksplorasi} onPress={() => router.push('/jalur-tujuan' as any)} />
+                  ) : null}
                   <Tombol varian="teks" label={TEKS_ARAH_SAYA.ubahArah} onPress={() => setBukaArah(true)} />
                 </View>
               ) : (
@@ -121,6 +125,7 @@ export function ArahSayaV2() {
                 />
               )}
             </View>
+            )}
 
             <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
               <Teks varian="h2">{TEKS_ARAH_SAYA.langkahJudul}</Teks>
@@ -129,7 +134,7 @@ export function ArahSayaV2() {
                   varian="biasa"
                   judul={data.langkah.judul}
                   keterangan={data.langkah.keterangan}
-                  onPress={() => router.push(data.langkah!.href as any)}
+                  onPress={() => router.push({ pathname: data.langkah!.href, params: data.langkah!.params } as any)}
                 />
               ) : (
                 <View
@@ -151,15 +156,15 @@ export function ArahSayaV2() {
                     />
                   </View>
                   <Teks varian="judulKecil" rata="center">
-                    {TEKS_ARAH_SAYA.kosongJudul}
+                    {kosong.judul}
                   </Teks>
                   <Teks varian="badanKecil" warna="teksSekunder" rata="center">
-                    {TEKS_ARAH_SAYA.kosongTeks}
+                    {kosong.teks}
                   </Teks>
                   <Tombol
                     varian="utama"
-                    label={AKSI_KOSONG.label}
-                    onPress={() => router.push(AKSI_KOSONG.href as any)}
+                    label={kosong.label}
+                    onPress={() => router.push({ pathname: kosong.href, params: kosong.params } as any)}
                   />
                 </View>
               )}
@@ -280,6 +285,11 @@ const s = StyleSheet.create({
   fleks: {
     flex: 1,
     minWidth: 0,
+  },
+  // teks satu baris penuh, tombol turun ke baris berikutnya
+  barisPenuh: {
+    width: '100%',
+    paddingTop: ruang.r1,
   },
   daftarChip: {
     flexDirection: 'row',

@@ -87,7 +87,9 @@ describe('Saklar mati: alur v1 tidak berubah', () => {
     assert.equal(arah.keadaanTanyaArah({ aktif: false, tanda: undefined, daftar: undefined, pilihan: undefined }), 'tidak');
     const hook = baca('hooks/useArahV2.ts');
     assert.match(hook, /const aktif =\s+ALUR_V2 && !!pengguna/);
-    assert.match(hook, /if \(!aktif \|\| !id\) return;/);
+    // Tanda dibaca dari penyimpanan hanya saat saklar menyala (UI Sprint 01A: dibagi lewat React Query).
+    assert.match(hook, /enabled: aktif && !!id,/);
+    assert.match(hook, /useTandaArah\(id, aktif\)/);
     assert.match(hook, /const perluData = aktif && /);
     assert.equal((hook.match(/enabled: perluData,/g) || []).length, 2);
     const app = baca('app/(app)/_layout.tsx');

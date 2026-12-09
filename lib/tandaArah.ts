@@ -36,18 +36,20 @@ export type KeadaanTanya = 'tanya' | 'tidak' | 'menunggu';
 /**
  * Perlu menampilkan pertanyaan kecenderungan?
  * `tanda` undefined = tanda lokal belum terbaca. `daftar`/`pilihan` undefined = masih dimuat;
- * null = gagal dimuat (rute mati, kebijakan belum diterima, atau jaringan): dianggap tidak ada
- * jalur yang bisa dipilih, jadi tidak pernah memblokir.
+ * null = gagal dimuat. Rute mati atau kebijakan belum diterima: dianggap tidak ada jalur yang
+ * bisa dipilih (layar bisa dilewati). Jaringan/server: lihat `pilihanGagal`, tidak ditanya.
  */
 export function keadaanTanyaArah(p: {
   aktif: boolean;
   tanda: TandaArah | null | undefined;
   daftar: readonly JalurMinat[] | null | undefined;
   pilihan: readonly PilihanJalur[] | null | undefined;
+  /** Pilihan siswa tidak terbaca karena jaringan/server: bukan bukti ia belum punya jalur. */
+  pilihanGagal?: boolean;
 }): KeadaanTanya {
   if (!p.aktif) return 'tidak';
   if (p.tanda === undefined) return 'menunggu';
-  if (p.tanda === 'dijawab') return 'tidak';
+  if (p.tanda === 'dijawab' || p.pilihanGagal) return 'tidak';
   if (p.daftar === undefined || p.pilihan === undefined) return 'menunggu';
   if ((p.pilihan ?? []).some((x) => x.status === 'aktif')) return 'tidak';
   if (p.tanda === 'kosong' && opsiArah(p.daftar).length === 0) return 'tidak';

@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { useJejakWaktuV2 } from '../../../hooks/useJejakWaktuV2';
@@ -31,7 +31,9 @@ export function JejakWaktuV2() {
   const { pakaiSidebar } = useResponsifV2();
   const router = useRouter();
   const data = useJejakWaktuV2();
-  const [terbukaId, setTerbukaId] = useState<string | null>(null);
+  // `buka` datang dari kartu "Langkah berikutnya": rinciannya langsung terbuka.
+  const { buka } = useLocalSearchParams<{ buka?: string }>();
+  const [terbukaId, setTerbukaId] = useState<string | null>(buka ?? null);
   const [lewatTerbuka, setLewatTerbuka] = useState(false);
   const [perjalananTerbuka, setPerjalananTerbuka] = useState(false);
 

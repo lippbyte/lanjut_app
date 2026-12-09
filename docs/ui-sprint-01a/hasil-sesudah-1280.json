@@ -1,0 +1,115 @@
+{
+ "A1-saran-selesai": {
+  "arahSaya": "Halo, s_a1_vgqyczq | Arahku | Bekerja | Langkah berikutnya | Susun profil diri ringkas 1 halaman tanpa perlu pengalaman panjang | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "saranSelesaiMunculLagi": false,
+  "ketuk": {
+   "url": "/langkah-saya",
+   "sasaranTerlihat": true,
+   "dialog": "Tambah Langkah | Tutup | Saran jalur | Tulis sendiri | Susun profil diri ringkas 1 halaman tanpa perlu pengalaman panjang | Cantumkan keterampilan, kegiatan belajar, dan hal yang ingin dipelajari. | Tambah langkah | Catat 3 keterampilan atau hal yang paling ka",
+   "pilihanAktif": []
+  }
+ },
+ "A2-langkah-aktif": {
+  "arahSaya": "Halo, s_a2_vgqyczq | Arahku | Bekerja | Langkah berikutnya | Tanya kakak kelas soal magang | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "ketuk": {
+   "url": "/langkah-saya?sorot=14dcf476-12b1-4921-8f8a-e97ec7a77c89",
+   "sasaranTerlihat": true,
+   "dialog": null,
+   "pilihanAktif": []
+  },
+  "sesudahDiselesaikan": "Halo, s_a2_vgqyczq | Arahku | Bekerja | Langkah berikutnya | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu."
+ },
+ "A3-tujuan-tanpa-langkah": {
+  "arahSaya": "Halo, s_a3_vgqyczq | Arahku | Wirausaha | Langkah berikutnya | Coba jual satu produk kecil | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "ketuk": {
+   "url": "/langkah-saya?tujuanId=1c944f19-4bdb-4c31-8f88-16cdac0db1bc",
+   "dialog": "Tambah Langkah | Tutup | Saran jalur | Tulis sendiri | Tujuan terkait (opsional) | Belum terkait tujuan | Coba jual satu produk kecil | Catat 3 kebutuhan atau keluhan sederhana yang sering muncul di sekitarmu | Lihat apa yang sering membuat teman atau warga se",
+   "pilihanAktif": [
+    "Coba jual satu produk kecil"
+   ]
+  },
+  "sesudahMuatUlang": {
+   "url": "/langkah-saya?tujuanId=1c944f19-4bdb-4c31-8f88-16cdac0db1bc",
+   "dialogTerbukaLagi": false
+  }
+ },
+ "A4-semua-selesai": {
+  "arahSaya": "Halo, s_a4_vgqyczq | Arahku | Bekerja | Langkah berikutnya | Semua langkah selesai | Tambah lagi bila siap. | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "ketuk": {
+   "url": "/langkah-saya",
+   "dialog": "Tambah Langkah | Tutup | Saran jalur | Tulis sendiri | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Boleh berasal dari tugas sekolah, kegiatan ekstrakurikuler, atau bantuan di rumah. | Sudah ada | Susun profil diri ringkas 1 halaman tanpa p",
+   "pilihanAktif": []
+  }
+ },
+ "A5-hanya-ditunda": {
+  "arahSaya": "Halo, s_a5_vgqyczq | Arahku | Bekerja | Langkah berikutnya | Langkahmu sedang ditunda | Aktifkan kapan pun siap. | Langkah Saya | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "ketuk": {
+   "url": "/langkah-saya?ditunda=1",
+   "langkahDitundaTerlihat": true
+  }
+ },
+ "A6-daftar-periksa-k12": {
+  "arahSaya": "Halo, s_a6_vgqyczq | Arahku | Melanjutkan Pendidikan | Langkah berikutnya | Siapkan KTP | Pilih jalur seleksimu dulu | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "item": "Siapkan KTP",
+  "ketuk": {
+   "url": "/langkah-saya?sorot=ktp",
+   "sasaranTerlihat": false,
+   "dialog": null,
+   "pilihanAktif": []
+  },
+  "sesudahPilihSNBP": {
+   "itemTerlihat": true
+  }
+ },
+ "A7-jadwal-smp": {
+  "arahSaya": "Halo, s_a7_vgqyczq | Arahku | Masih eksplorasi, itu wajar. | Eksplorasi jalur | Ubah | Langkah berikutnya | UTS | 3 hari lagi | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "ketuk": {
+   "url": "/langkah-saya?sorot=36ff792c-38aa-4e92-8c43-c50185e71ecc",
+   "sasaranTerlihat": true,
+   "dialog": null,
+   "pilihanAktif": []
+  }
+ },
+ "B1-belum-tahu": {
+  "sesudahSimpan": "Halo, s_b1_vgqyczq | Arahku | Masih eksplorasi, itu wajar. | Eksplorasi jalur | Ubah | Langkah berikutnya | Kenali 3 jalur setelah lulus | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "tanda": "dijawab",
+  "sesudahMuatUlang": "Halo, s_b1_vgqyczq | Arahku | Masih eksplorasi, itu wajar. | Eksplorasi jalur | Ubah | Langkah berikutnya | Kenali 3 jalur setelah lulus | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "eksplorasiKe": "/jalur-tujuan",
+  "sesudahUbah": "Halo, s_b1_vgqyczq | Arahku | Bekerja | Langkah berikutnya | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "jalurDiServer": [
+   "bekerja"
+  ]
+ },
+ "C1-pilihan-gagal": {
+  "saatGagal": "Halo, s_c1_vgqyczq | Belum bisa memuat | Periksa sambunganmu, lalu coba lagi. | Coba lagi",
+  "tanda": null,
+  "sesudahCobaLagi": "Halo, s_c1_vgqyczq | Arahku | Bekerja | Langkah berikutnya | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu."
+ },
+ "C2-semua-gagal": {
+  "saatGagal": "Halo, s_c2_vgqyczq | Belum bisa memuat | Periksa sambunganmu, lalu coba lagi. | Coba lagi",
+  "tanda": null,
+  "sesudahCobaLagi": "Halo, s_c2_vgqyczq | Arahku | Bekerja | Langkah berikutnya | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "tandaSesudah": null
+ },
+ "C3-muat-ulang-gagal": {
+  "saatGagal": "Halo, s_c3_vgqyczq | Belum bisa memuat | Periksa sambunganmu, lalu coba lagi. | Coba lagi"
+ },
+ "C4-offline": {
+  "saatOffline": "Halo, s_c4_vgqyczq | Belum bisa memuat | Periksa sambunganmu, lalu coba lagi. | Coba lagi",
+  "kerangkaMemuat": 0,
+  "sesudahOnline": "Halo, s_c4_vgqyczq | Arahku | Bekerja | Langkah berikutnya | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu."
+ },
+ "C5-jalur-ditolak-403": {
+  "arahSaya": "Halo, s_c5_vgqyczq | Langkah berikutnya | Belum ada langkah | Mulai pelan saja. | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "tandaAwal": "dijawab",
+  "tandaSesudahLanjut": "dijawab",
+  "sesudah": "Halo, s_c5_vgqyczq | Langkah berikutnya | Belum ada langkah | Mulai pelan saja. | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu."
+ },
+ "C6-daftar-jalur-403": {
+  "arahSaya": "Halo, s_c6_vgqyczq | Arahku | Masih eksplorasi, itu wajar. | Eksplorasi jalur | Ubah | Langkah berikutnya | Kenali 3 jalur setelah lulus | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "tandaAwal": "dijawab",
+  "saatUbah": "Halo, s_c6_vgqyczq | Arahku | Masih eksplorasi, itu wajar. | Eksplorasi jalur | Ubah | Langkah berikutnya | Kenali 3 jalur setelah lulus | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "tandaSesudahLanjut": "dijawab",
+  "sesudah": "Halo, s_c6_vgqyczq | Arahku | Masih eksplorasi, itu wajar. | Eksplorasi jalur | Ubah | Langkah berikutnya | Kenali 3 jalur setelah lulus | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu."
+ }
+}

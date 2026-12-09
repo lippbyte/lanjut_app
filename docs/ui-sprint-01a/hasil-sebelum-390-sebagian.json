@@ -1,0 +1,31 @@
+{
+ "A7-jadwal-smp": {
+  "arahSaya": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_a7_u7l5kt6 | Arahku | Belum memilih jalur. Eksplorasi dulu. | Ubah | Langkah berikutnya | UTS | 3 hari lagi | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "ketuk": {
+   "url": "/langkah-saya",
+   "sasaranTerlihat": false,
+   "dialog": null,
+   "pilihanAktif": []
+  }
+ },
+ "C2-semua-gagal": {
+  "saatGagal": "Pilihan jalur belum bisa dimuat | Kamu bisa lanjut dulu. Pertanyaan ini muncul lagi nanti. | Coba lagi | Lanjut dulu",
+  "tanda": null,
+  "sesudahCobaLagi": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c2_u7l5kt6 | Belum bisa memuat | Periksa sambunganmu, lalu coba lagi. | Coba lagi",
+  "tandaSesudah": null
+ },
+ "C3-muat-ulang-gagal": {
+  "saatGagal": "Ke mana setelah lulus? | Pilih satu atau lebih jalur, atau mulai dari belum tahu. | Boleh pilih lebih dari satu · Belum ada yang dipilih | Melanjutkan Pendidikan | Jalur untuk mengeksplorasi kuliah, politeknik, kedinasan, atau pelatihan setelah lulus. | Bekerja | Jalur untuk menyiapkan keterampilan, bukti kerja, dan peluang masu"
+ },
+ "C4-offline": {
+  "saatOffline": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c4_u7l5kt6",
+  "kerangkaMemuat": 2,
+  "sesudahOnline": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c4_u7l5kt6 | Arahku | Bekerja | Langkah berikutnya | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Tambah langkah | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu."
+ },
+ "C5-jalur-ditolak-403": {
+  "arahSaya": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c5_u7l5kt6 | Arahku | Belum memilih jalur. Eksplorasi dulu. | Ubah | Langkah berikutnya | Belum ada langkah | Mulai pelan saja. | Langkah Saya | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu.",
+  "tandaAwal": "dijawab",
+  "tandaSesudahLanjut": "kosong",
+  "sesudah": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c5_u7l5kt6 | Arahku | Pilih arahmu | Langkah berikutnya | Belum ada langkah | Mulai pelan saja. | Langkah Saya | Jalur Saya | Atur tujuanmu. | Langkah Saya | Daftar langkahmu."
+ }
+}

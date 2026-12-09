@@ -35,7 +35,8 @@ export const TEKS_ARAH_SAYA = {
 
   arahkuJudul: 'Arahku',
   pilihArahmu: 'Pilih arahmu',
-  belumTahu: 'Belum memilih jalur. Eksplorasi dulu.',
+  belumTahu: 'Masih eksplorasi, itu wajar.',
+  aksiEksplorasi: 'Eksplorasi jalur',
   ubahArah: 'Ubah',
   // Aturan LANJUT_026: label netral untuk jalur yang masih draf/nonaktif; tidak pernah memuat id draf.
   jalurBelumTersedia: 'Belum bisa dipilih',
@@ -47,6 +48,11 @@ export const TEKS_ARAH_SAYA = {
   kosongTeks: 'Mulai pelan saja.',
   kosongTombolJelajah: 'Jelajah',
   kosongTombolLangkah: 'Langkah Saya',
+  selesaiJudul: 'Semua langkah selesai',
+  selesaiTeks: 'Tambah lagi bila siap.',
+  ditundaJudul: 'Langkahmu sedang ditunda',
+  ditundaTeks: 'Aktifkan kapan pun siap.',
+  pilihJalurSeleksi: 'Pilih jalur seleksimu dulu',
 
   pintuRekamJejakJudul: 'Rekam Jejak',
   pintuRekamJejakKeterangan: 'Catat karya dan prosesmu.',
@@ -91,10 +97,12 @@ export type ChipArah = {
 export type HasilArahku =
   | { keadaan: 'ada_jalur'; chip: ChipArah[]; adaIdDrafTerbuang: boolean }
   | { keadaan: 'belum_tahu'; chip: []; adaIdDrafTerbuang: false }
-  | { keadaan: 'belum_memilih'; chip: []; adaIdDrafTerbuang: false };
+  | { keadaan: 'belum_memilih'; chip: []; adaIdDrafTerbuang: false }
+  | { keadaan: 'tidak_diketahui'; chip: []; adaIdDrafTerbuang: false };
 
 /**
- * Tiga keadaan Arahku (LANJUT_031 §3.2):
+ * Keadaan Arahku (LANJUT_031 §3.2). `pilihan` null = gagal dimuat → `tidak_diketahui`, bukan
+ * "belum memilih". Selain itu tiga keadaan:
  * 1. `ada_jalur`: siswa punya minimal satu babak jalur berstatus aktif.
  *    Jalur yang `jalur_belum_tersedia` atau id-nya tidak ada di daftar disetujui
  *    ditampilkan dengan label netral — id mentah dan teks draf tidak pernah tampil.
@@ -107,6 +115,7 @@ export function keadaanArahku(p: {
   daftarJalur: readonly JalurMinat[] | null | undefined;
   tanda: TandaArah | null | undefined;
 }): HasilArahku {
+  if (p.pilihan === null) return { keadaan: 'tidak_diketahui', chip: [], adaIdDrafTerbuang: false };
   const aktif = (p.pilihan ?? []).filter((x) => x.status === 'aktif');
   if (aktif.length > 0) {
     const idDisetujui = new Set(jalurDisetujuiSaja(p.daftarJalur).map((j) => j.id));
@@ -144,6 +153,8 @@ export type LangkahBerikutnya = {
   judul: string;
   keterangan?: string;
   href: '/langkah-saya' | '/jejak-waktu' | '/jalur-tujuan';
+  /** Konteks untuk layar tujuan: butir yang disorot, atau jendela tambah yang dibuka. */
+  params?: Record<string, string>;
   sumber: SumberLangkah;
 };
 
@@ -169,6 +180,8 @@ export function pilihLangkahBerikutnya(p: {
   tujuanAktif?: readonly Pick<Tujuan, 'id' | 'judul' | 'jalur_minat_id' | 'prioritas' | 'status'>[] | null;
   prodiImpian?: string | null;
   jalurTujuanAktif?: boolean;
+  /** false = daftar seleksi di Langkah Saya masih tersembunyi sampai jalur seleksi dipilih. */
+  jalurSeleksiDipilih?: boolean;
 }): LangkahBerikutnya | null {
   const pribadiAktif = (p.butirPribadi ?? []).filter((b) => !b.selesai_pada && !b.ditunda_pada);
   const tujuanList = (p.tujuanAktif ?? []).filter((t) => t.status === 'aktif');
@@ -180,6 +193,7 @@ export function pilihLangkahBerikutnya(p: {
     return {
       judul: pribadiPrioritas.judul,
       href: '/langkah-saya',
+      params: { sorot: pribadiPrioritas.id },
       sumber: 'butir_pribadi',
     };
   }
@@ -195,6 +209,7 @@ export function pilihLangkahBerikutnya(p: {
       judul: tujuanKosong.judul,
       keterangan: TEKS_ARAH_SAYA.aksiTambahLangkahTujuan,
       href: '/langkah-saya',
+      params: { tujuanId: tujuanKosong.id, tambah: '1' },
       sumber: 'tujuan_tanpa_langkah',
     };
   }
@@ -212,7 +227,9 @@ export function pilihLangkahBerikutnya(p: {
     if (umumBelum) {
       return {
         judul: umumBelum.judul,
+        ...(p.jalurSeleksiDipilih === false ? { keterangan: TEKS_ARAH_SAYA.pilihJalurSeleksi } : {}),
         href: '/langkah-saya',
+        params: { sorot: umumBelum.id },
         sumber: 'butir_daftar_periksa',
       };
     }
@@ -231,6 +248,7 @@ export function pilihLangkahBerikutnya(p: {
         judul,
         keterangan: teksHitungMundur(sisa),
         href: '/langkah-saya',
+        params: { sorot: terdekat.id },
         sumber: 'event_sekolah',
       };
     }
@@ -243,18 +261,22 @@ export function pilihLangkahBerikutnya(p: {
         judul: terdekat.judul,
         keterangan: formatTanggal(tanggalMomen(terdekat, momen)),
         href: '/jejak-waktu',
+        params: { buka: `linimasa:${terdekat.id}` },
         sumber: 'tahapan_linimasa',
       };
     }
   }
 
   if (jalurDiketahui && jalurSet.size > 0) {
-    const saran = daftarSaranLangkahUntukKonteks({ jalurAktifIds: [...jalurSet] })[0];
+    // Templat yang sudah pernah disimpan (aktif, selesai, atau ditunda) tidak disarankan lagi.
+    const dipakai = new Set((p.butirPribadi ?? []).map((b) => b.kode_templat));
+    const saran = daftarSaranLangkahUntukKonteks({ jalurAktifIds: [...jalurSet] }).find((x) => !dipakai.has(x.kodeTemplat));
     if (saran) {
       return {
         judul: saran.judul,
         keterangan: TEKS_ARAH_SAYA.aksiTambahLangkahTujuan,
         href: '/langkah-saya',
+        params: { tambah: '1', saran: saran.kodeTemplat },
         sumber: 'saran_jalur',
       };
     }
@@ -326,11 +348,30 @@ export function daftarPintuArahSaya(saklar: SaklarNavigasiV2): PintuArahSaya[] {
   return daftar;
 }
 
-/** Tujuan tombol pada keadaan kosong "Langkah berikutnya": Jelajah bila menyala, else Langkah Saya. */
-export function aksiKosongLangkah(discoverAktif: boolean): { label: string; href: '/discover' | '/langkah-saya' } {
+type AksiKosong = { label: string; href: '/discover' | '/langkah-saya'; params?: Record<string, string> };
+
+/** Tombol saat belum ada langkah sama sekali: Jelajah bila menyala, else langsung tambah di Langkah Saya. */
+export function aksiKosongLangkah(discoverAktif: boolean): AksiKosong {
   return discoverAktif
     ? { label: TEKS_ARAH_SAYA.kosongTombolJelajah, href: '/discover' }
-    : { label: TEKS_ARAH_SAYA.kosongTombolLangkah, href: '/langkah-saya' };
+    : { label: TEKS_ARAH_SAYA.aksiTambahLangkahTujuan, href: '/langkah-saya', params: { tambah: '1' } };
+}
+
+export type SebabKosong = 'belum_ada' | 'selesai' | 'ditunda';
+
+/** Kenapa tidak ada "Langkah berikutnya"? Dipanggil hanya saat tidak ada rekomendasi. */
+export function sebabKosongLangkah(butirPribadi: readonly ButirPribadi[] | null | undefined): SebabKosong {
+  const semua = butirPribadi ?? [];
+  return semua.some((b) => b.ditunda_pada) ? 'ditunda' : semua.length > 0 ? 'selesai' : 'belum_ada';
+}
+
+export function isiKosongLangkah(sebab: SebabKosong, discoverAktif: boolean): AksiKosong & { judul: string; teks: string } {
+  const t = TEKS_ARAH_SAYA;
+  if (sebab === 'ditunda') {
+    return { judul: t.ditundaJudul, teks: t.ditundaTeks, label: t.kosongTombolLangkah, href: '/langkah-saya', params: { ditunda: '1' } };
+  }
+  if (sebab === 'selesai') return { judul: t.selesaiJudul, teks: t.selesaiTeks, ...aksiKosongLangkah(false) };
+  return { judul: t.kosongJudul, teks: t.kosongTeks, ...aksiKosongLangkah(discoverAktif) };
 }
 
 /**
@@ -341,15 +382,20 @@ export function teksTetapArahSaya(p: {
   saklar: SaklarNavigasiV2;
   arahku: 'ada_jalur' | 'ada_jalur_draf' | 'belum_tahu' | 'belum_memilih';
   langkahKosong: boolean;
+  sebabKosong?: SebabKosong;
 }): string[] {
   const hasil: string[] = [TEKS_ARAH_SAYA.sapaanKosong, TEKS_ARAH_SAYA.arahkuJudul];
   if (p.arahku === 'ada_jalur_draf') hasil.push(TEKS_ARAH_SAYA.jalurBelumTersedia);
   if (p.arahku === 'belum_memilih') hasil.push(TEKS_ARAH_SAYA.pilihArahmu);
-  if (p.arahku === 'belum_tahu') hasil.push(TEKS_ARAH_SAYA.belumTahu, TEKS_ARAH_SAYA.ubahArah);
+  if (p.arahku === 'belum_tahu') {
+    hasil.push(TEKS_ARAH_SAYA.belumTahu, TEKS_ARAH_SAYA.ubahArah);
+    if (p.saklar.jalurTujuan) hasil.push(TEKS_ARAH_SAYA.aksiEksplorasi);
+  }
 
   hasil.push(TEKS_ARAH_SAYA.langkahJudul);
   if (p.langkahKosong) {
-    hasil.push(TEKS_ARAH_SAYA.kosongJudul, TEKS_ARAH_SAYA.kosongTeks, aksiKosongLangkah(p.saklar.discover).label);
+    const kosong = isiKosongLangkah(p.sebabKosong ?? 'belum_ada', p.saklar.discover);
+    hasil.push(kosong.judul, kosong.teks, kosong.label);
   }
   for (const pintu of daftarPintuArahSaya(p.saklar)) {
     hasil.push(pintu.judul, pintu.keterangan);

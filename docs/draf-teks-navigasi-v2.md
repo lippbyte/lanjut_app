@@ -26,7 +26,7 @@ Nama rute, kunci API, tabel, dan saklar tidak berubah.
 
 ## 2. Teks layar Arah Saya
 
-Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaan kosong + Belum tahu + Alat belajar terlipat): **35 kata** dari batas **40 kata** (di luar data milik siswa seperti nama, nama jalur, judul langkah, dan daftar Alat belajar saat dibuka).
+Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaan kosong + Belum tahu + Alat belajar terlipat): **39 kata** dari batas **40 kata** (di luar data milik siswa seperti nama, nama jalur, judul langkah, dan daftar Alat belajar saat dibuka).
 
 | Bagian | Teks | Sumber |
 |---|---|---|
@@ -34,7 +34,8 @@ Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaa
 | Sapaan (dengan nama) | Halo, | DRAF |
 | Arahku — judul | Arahku | DRAF |
 | Arahku — belum memilih | Pilih arahmu | DRAF |
-| Arahku — belum tahu | Belum memilih jalur. Eksplorasi dulu. | DRAF |
+| Arahku — belum tahu | Masih eksplorasi, itu wajar. | DRAF |
+| Arahku — aksi eksplorasi (saat Jalur Saya menyala) | Eksplorasi jalur | DRAF |
 | Arahku — tautan ubah | Ubah | DRAF |
 | Arahku — jalur draf/nonaktif | Belum bisa dipilih | DRAF |
 | Langkah berikutnya — judul | Langkah berikutnya | DRAF |
@@ -43,7 +44,13 @@ Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaa
 | Langkah berikutnya — kosong judul | Belum ada langkah | DRAF |
 | Langkah berikutnya — kosong teks | Mulai pelan saja. | DRAF |
 | Langkah berikutnya — tombol kosong (Discover menyala) | Jelajah | DRAF |
-| Langkah berikutnya — tombol kosong (Discover mati) | Langkah Saya | DRAF |
+| Langkah berikutnya — tombol kosong (Discover mati) | Tambah langkah | DRAF |
+| Langkah berikutnya — semua selesai, judul | Semua langkah selesai | DRAF |
+| Langkah berikutnya — semua selesai, teks | Tambah lagi bila siap. | DRAF |
+| Langkah berikutnya — ditunda, judul | Langkahmu sedang ditunda | DRAF |
+| Langkah berikutnya — ditunda, teks | Aktifkan kapan pun siap. | DRAF |
+| Langkah berikutnya — ditunda, tombol | Langkah Saya | DRAF |
+| Langkah berikutnya — jalur seleksi belum dipilih | Pilih jalur seleksimu dulu | DRAF |
 | Pintu Rekam Jejak — judul | Rekam Jejak | DRAF |
 | Pintu Rekam Jejak — keterangan | Catat karya dan prosesmu. | DRAF |
 | Pintu Jelajah — judul | Jelajah | DRAF |

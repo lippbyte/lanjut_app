@@ -29,6 +29,7 @@ import {
   tampilanMateri,
   teksHitungMundur,
 } from '../../../lib/eventSekolah';
+import { TEKS_ARAH_SAYA } from '../../../lib/arahSaya';
 import { alatBelajarAktif } from '../../../lib/fiturApp';
 import {
   OPSI_JALUR_SELEKSI_LANGKAH,
@@ -36,6 +37,7 @@ import {
   TEKS_LANGKAH_SAYA,
   aksiKosongLangkahSaya,
   aksiTambahRisetProdi,
+  dahulukanButir,
   kalimatProgresLangkah,
   kelompokkanProdiPerRumpun,
   labelHapusButirPribadi,
@@ -85,7 +87,16 @@ export function LangkahSayaV2() {
   const { pakaiSidebar, adalahDesktop } = useResponsifV2();
   const kurangiGerak = useKurangiGerak();
   const router = useRouter();
-  const params = useLocalSearchParams<{ jalurId?: string; tujuanId?: string }>();
+  const params = useLocalSearchParams<{
+    jalurId?: string;
+    tujuanId?: string;
+    sorot?: string;
+    tambah?: string;
+    saran?: string;
+    ditunda?: string;
+  }>();
+  // Konteks dari kartu "Langkah berikutnya": butir atau jadwal yang disorot.
+  const sorot = typeof params.sorot === 'string' ? params.sorot : undefined;
   const konteksParam = useMemo<FilterKonteksLangkah | undefined>(() => {
     if (typeof params.tujuanId === 'string' && params.tujuanId.trim()) {
       return { jenis: 'tujuan', id: params.tujuanId.trim() };
@@ -102,7 +113,8 @@ export function LangkahSayaV2() {
   const [formEventSmp, setFormEventSmp] = useState<{ event?: EventSekolah } | null>(null);
   const [modalRisetTerbuka, setModalRisetTerbuka] = useState(false);
   const [modalTambahTerbuka, setModalTambahTerbuka] = useState(false);
-  const [ditundaTerbuka, setDitundaTerbuka] = useState(false);
+  const [ditundaTerbuka, setDitundaTerbuka] = useState(params.ditunda === '1');
+  const [saranUtama, setSaranUtama] = useState<string | undefined>();
   const [ptnOpsionalTerbuka, setPtnOpsionalTerbuka] = useState(false);
   const [pengumumanStatus, setPengumumanStatus] = useState('');
   const fokusAksiRef = useRef<{ jenis: 'batal_hapus' | 'hapus' | 'status'; id?: string } | null>(null);
@@ -146,6 +158,15 @@ export function LangkahSayaV2() {
     setModalTambahTerbuka(true);
   };
 
+  // `tambah=1` membuka jendela tambah sekali; param dibuang agar muat ulang tidak membukanya lagi.
+  useEffect(() => {
+    if (params.tambah !== '1' || data.memuat || data.galatJaringan) return;
+    setSaranUtama(typeof params.saran === 'string' ? params.saran : undefined);
+    bukaModalTambah();
+    router.setParams({ tambah: undefined, saran: undefined } as any);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.tambah, data.memuat, data.galatJaringan]);
+
   const bukaJalurTujuan = () => {
     router.push('/jalur-tujuan' as any);
   };
@@ -169,12 +190,88 @@ export function LangkahSayaV2() {
     data.tampilanPtn !== 'lipatan_opsional' &&
     (!data.smp.bisaEvent || (data.smp.daftarEvent.length === 0 && formEventSmp === null));
 
-  const daftarKategoriTampil =
-    data.tampilanPtn === 'terbuka'
-      ? data.kategori
-      : data.kategoriPribadi;
+  const daftarKategoriTampil = dahulukanButir(
+    data.tampilanPtn === 'terbuka' ? data.kategori : data.kategoriPribadi,
+    sorot
+  );
+  // Kartu progres turun ke bawah daftar supaya butir sorotan terlihat tanpa menggulir. Tidak
+  // bergantung pada status centang, agar tata letak tidak melompat saat butirnya dicentang.
+  const sorotDiPuncak = !!sorot && daftarKategoriTampil[0]?.butir[0]?.id === sorot;
+  const kartuProgres = <KartuProgresV2 progres={data.progres} />;
+  // Jadwal SMP ada di bawah daftar; kalau itu yang diketuk, naikkan ke atas.
+  const jadwalDiAtas = data.smp.daftarEvent.some((e) => e.id === sorot);
+  const bagianJadwal = data.smp.bisaEvent ? (
+    <BagianJadwalSmpV2
+      smp={data.smp}
+      kelas={pengguna?.kelas ?? null}
+      form={formEventSmp}
+      setForm={setFormEventSmp}
+      sorot={sorot}
+    />
+  ) : null;
 
   const labelBagianDitunda = `${TEKS_LANGKAH_SAYA.bagianDitunda} (${data.butirDitunda.length})`;
+  // Datang karena semua langkah ditunda: bagiannya naik ke atas, sudah terbuka.
+  const ditundaDiAtas = params.ditunda === '1';
+  const bagianDitunda =
+    data.butirDitunda.length > 0 ? (
+      <View style={s.seksi}>
+        <Sentuh
+          peran="button"
+          label={labelBagianDitunda}
+          terbuka={ditundaTerbuka}
+          kontrole="daftar-langkah-ditunda-v2"
+          onPress={() => setDitundaTerbuka((v) => !v)}
+          gaya={({ ditekan, hover }) => [
+            s.lipatTombol,
+            {
+              backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
+              borderColor: warna.garisKontrol,
+            },
+          ]}
+        >
+          <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
+            {labelBagianDitunda}
+          </Teks>
+          <Ikon
+            nama={ditundaTerbuka ? 'bawah' : 'panah'}
+            ukuran={ukuran.ikon}
+            warna={warna.teksSekunder}
+          />
+        </Sentuh>
+
+        {ditundaTerbuka ? (
+          <View nativeID="daftar-langkah-ditunda-v2">
+            <BagianDitundaV2
+              butir={data.butirDitunda}
+              tujuanAktif={data.tujuanAktif}
+              jalurDisetujui={data.jalurDisetujui}
+              konfirmasiHapusId={konfirmasiHapusId}
+              sedangHapus={data.sedangHapusButir}
+              onAktifkan={(id) => {
+                fokusAksiRef.current = { jenis: 'status' };
+                data.tundaLangkah(id, false, () =>
+                  setPengumumanStatus(TEKS_LANGKAH_SAYA.statusDiaktifkan)
+                );
+              }}
+              onMintaHapus={(id) => {
+                fokusAksiRef.current = { jenis: 'batal_hapus', id };
+                setKonfirmasiHapusId(id);
+              }}
+              onBatalHapus={() => {
+                fokusAksiRef.current = konfirmasiHapusId ? { jenis: 'hapus', id: konfirmasiHapusId } : null;
+                setKonfirmasiHapusId(null);
+              }}
+              onKonfirmasiHapus={(id) => {
+                fokusAksiRef.current = { jenis: 'status' };
+                data.hapusButirPribadi(id, () => setPengumumanStatus(TEKS_LANGKAH_SAYA.statusDihapus));
+                setKonfirmasiHapusId(null);
+              }}
+            />
+          </View>
+        ) : null}
+      </View>
+    ) : null;
 
   return (
     <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
@@ -262,6 +359,9 @@ export function LangkahSayaV2() {
         />
       ) : (
         <>
+          {jadwalDiAtas ? bagianJadwal : null}
+          {ditundaDiAtas ? bagianDitunda : null}
+
           {data.perluPilihJalur && data.tampilanPtn === 'terbuka' ? (
             <KartuKosongMaskot
               judul={TEKS_LANGKAH_SAYA.pilihJalurJudul}
@@ -279,13 +379,14 @@ export function LangkahSayaV2() {
 
           {daftarKategoriTampil.length > 0 ? (
             <>
-              <KartuProgresV2 progres={data.progres} />
+              {sorotDiPuncak ? null : kartuProgres}
 
               <GridResponsifV2 maksKolom={2} jarak={ruang.r3}>
                 {daftarKategoriTampil.map((k) => (
                   <KelompokLangkahV2
                     key={k.id}
                     kategori={k}
+                    sorot={sorot}
                     selesaiIds={data.selesaiIds}
                     pribadiIds={data.pribadiIds}
                     butirPribadiMap={data.butirPribadiMap}
@@ -322,6 +423,8 @@ export function LangkahSayaV2() {
                   />
                 ))}
               </GridResponsifV2>
+
+              {sorotDiPuncak ? kartuProgres : null}
             </>
           ) : data.filterKonteks.jenis !== 'semua' && data.butirDitunda.length === 0 ? (
             <KartuKosongMaskot
@@ -344,64 +447,7 @@ export function LangkahSayaV2() {
             />
           ) : null}
 
-          {data.butirDitunda.length > 0 ? (
-            <View style={s.seksi}>
-              <Sentuh
-                peran="button"
-                label={labelBagianDitunda}
-                terbuka={ditundaTerbuka}
-                kontrole="daftar-langkah-ditunda-v2"
-                onPress={() => setDitundaTerbuka((v) => !v)}
-                gaya={({ ditekan, hover }) => [
-                  s.lipatTombol,
-                  {
-                    backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
-                    borderColor: warna.garisKontrol,
-                  },
-                ]}
-              >
-                <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
-                  {labelBagianDitunda}
-                </Teks>
-                <Ikon
-                  nama={ditundaTerbuka ? 'bawah' : 'panah'}
-                  ukuran={ukuran.ikon}
-                  warna={warna.teksSekunder}
-                />
-              </Sentuh>
-
-              {ditundaTerbuka ? (
-                <View nativeID="daftar-langkah-ditunda-v2">
-                  <BagianDitundaV2
-                    butir={data.butirDitunda}
-                    tujuanAktif={data.tujuanAktif}
-                    jalurDisetujui={data.jalurDisetujui}
-                    konfirmasiHapusId={konfirmasiHapusId}
-                    sedangHapus={data.sedangHapusButir}
-                    onAktifkan={(id) => {
-                      fokusAksiRef.current = { jenis: 'status' };
-                      data.tundaLangkah(id, false, () =>
-                        setPengumumanStatus(TEKS_LANGKAH_SAYA.statusDiaktifkan)
-                      );
-                    }}
-                    onMintaHapus={(id) => {
-                      fokusAksiRef.current = { jenis: 'batal_hapus', id };
-                      setKonfirmasiHapusId(id);
-                    }}
-                    onBatalHapus={() => {
-                      fokusAksiRef.current = konfirmasiHapusId ? { jenis: 'hapus', id: konfirmasiHapusId } : null;
-                      setKonfirmasiHapusId(null);
-                    }}
-                    onKonfirmasiHapus={(id) => {
-                      fokusAksiRef.current = { jenis: 'status' };
-                      data.hapusButirPribadi(id, () => setPengumumanStatus(TEKS_LANGKAH_SAYA.statusDihapus));
-                      setKonfirmasiHapusId(null);
-                    }}
-                  />
-                </View>
-              ) : null}
-            </View>
-          ) : null}
+          {ditundaDiAtas ? null : bagianDitunda}
 
           {data.adaCatatanSnpmb ? (
             <Teks varian="keterangan" warna="teksSekunder">
@@ -512,14 +558,7 @@ export function LangkahSayaV2() {
             </View>
           ) : null}
 
-          {data.smp.bisaEvent ? (
-            <BagianJadwalSmpV2
-              smp={data.smp}
-              kelas={pengguna?.kelas ?? null}
-              form={formEventSmp}
-              setForm={setFormEventSmp}
-            />
-          ) : null}
+          {jadwalDiAtas ? null : bagianJadwal}
         </>
       )}
 
@@ -537,6 +576,7 @@ export function LangkahSayaV2() {
         terbuka={modalTambahTerbuka}
         kurangiGerak={kurangiGerak}
         data={data}
+        saranUtama={saranUtama}
         onSuksesSimpan={() => setPengumumanStatus(TEKS_LANGKAH_SAYA.statusDitambah)}
         onTutup={() => setModalTambahTerbuka(false)}
       />
@@ -794,6 +834,7 @@ function PilFilterKonteksV2({
 
 function KelompokLangkahV2({
   kategori,
+  sorot,
   selesaiIds,
   pribadiIds,
   butirPribadiMap,
@@ -808,6 +849,7 @@ function KelompokLangkahV2({
   onKonfirmasiHapus,
 }: {
   kategori: KategoriDaftarPeriksa;
+  sorot?: string;
   selesaiIds: ReadonlySet<string>;
   pribadiIds: ReadonlySet<string>;
   butirPribadiMap: ReadonlyMap<string, ButirPribadi>;
@@ -849,6 +891,7 @@ function KelompokLangkahV2({
             : null;
           const teksKaitan = [metaRingkas?.labelJalur, metaRingkas?.labelTujuan].filter(Boolean).join(' · ');
           const mintaKonfirmasi = konfirmasiHapusId === butir.id;
+          const disorot = butir.id === sorot && !tercentang;
           return (
             <View
               key={butir.id}
@@ -856,12 +899,13 @@ function KelompokLangkahV2({
                 s.pembungkusButir,
                 indeks > 0 && { borderTopWidth: garis.tipis, borderTopColor: warna.garisHalus },
                 tercentang && { backgroundColor: warna.permukaanLembut },
+                disorot && { borderWidth: garis.fokus, borderColor: warna.aksen, borderRadius: radius.sedang },
               ])}
             >
               <View style={s.barisButir}>
                 <Sentuh
                   peran="checkbox"
-                  label={butir.judul}
+                  label={disorot ? `${TEKS_ARAH_SAYA.langkahJudul}: ${butir.judul}` : butir.judul}
                   dicentang={tercentang}
                   onPress={() => onAlih(butir)}
                   gaya={({ ditekan, hover }) => [
@@ -883,6 +927,11 @@ function KelompokLangkahV2({
                     ) : null}
                   </View>
                   <View style={s.fleks}>
+                    {disorot ? (
+                      <Teks varian="keterangan" warna="aksen" gaya={s.teksTebal}>
+                        {TEKS_ARAH_SAYA.langkahJudul}
+                      </Teks>
+                    ) : null}
                     <Teks
                       varian="badan"
                       warna={tercentang ? 'teksSekunder' : 'teks'}
@@ -1071,7 +1120,9 @@ function BagianJadwalSmpV2({
   kelas,
   form,
   setForm,
+  sorot,
 }: {
+  sorot?: string;
   smp: DataLangkahSayaV2['smp'];
   kelas: '7' | '8' | '9' | '10' | '11' | '12' | null;
   form: { event?: EventSekolah } | null;
@@ -1080,6 +1131,7 @@ function BagianJadwalSmpV2({
   const { warna } = useTemaV2();
   const [lihatLewat, setLihatLewat] = useState(false);
   const { mendatang, lewat } = pisahEvent(smp.daftarEvent);
+  const mendatangTampil = [...mendatang].sort((a, b) => Number(b.id === sorot) - Number(a.id === sorot));
   const namaMapel = (id: string | null) => (id ? smp.mapel.find((m) => m.id === id)?.nama : undefined);
   const labelLipatLewat = `${TEKS_EVENT.sudahLewat} (${lewat.length})`;
 
@@ -1104,10 +1156,11 @@ function BagianJadwalSmpV2({
       )}
 
       <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
-        {mendatang.map((e) => (
+        {mendatangTampil.map((e) => (
           <KartuJadwalSmpV2
             key={e.id}
             event={e}
+            disorot={e.id === sorot}
             namaMapel={namaMapel(e.mapel_id)}
             smp={smp}
             onUbah={() => setForm({ event: e })}
@@ -1165,9 +1218,11 @@ function KartuJadwalSmpV2({
   event,
   namaMapel,
   lewat = false,
+  disorot = false,
   smp,
   onUbah,
 }: {
+  disorot?: boolean;
   event: EventSekolah;
   namaMapel?: string;
   lewat?: boolean;
@@ -1187,7 +1242,12 @@ function KartuJadwalSmpV2({
   const tanggalTeks = formatTanggal(event.tanggal);
 
   return (
-    <Kartu judul={judul} keterangan={`${tanggalTeks} · ${jarak}`}>
+    <Kartu judul={judul} keterangan={`${tanggalTeks} · ${jarak}`} varian={disorot ? 'lembut' : 'biasa'}>
+      {disorot ? (
+        <Teks varian="keterangan" warna="aksen" gaya={s.teksTebal}>
+          {TEKS_ARAH_SAYA.langkahJudul}
+        </Teks>
+      ) : null}
       {event.materi_teks ? (
         <Teks varian="badanKecil" warna="teks">
           {event.materi_teks}
@@ -1671,12 +1731,14 @@ function ModalTambahLangkahV2({
   terbuka,
   kurangiGerak,
   data,
+  saranUtama,
   onSuksesSimpan,
   onTutup,
 }: {
   terbuka: boolean;
   kurangiGerak: boolean;
   data: DataLangkahSayaV2;
+  saranUtama?: string;
   onSuksesSimpan?: () => void;
   onTutup: () => void;
 }) {
@@ -1817,7 +1879,7 @@ function ModalTambahLangkahV2({
                       {pesanGalatRisetProdi(data.galatSimpanLangkah)}
                     </PesanStatus>
                   ) : null}
-                  {data.saranLangkah.map((item) => {
+                  {[...data.saranLangkah].sort((a, b) => Number(b.kodeTemplat === saranUtama) - Number(a.kodeTemplat === saranUtama)).map((item) => {
                     const sudahAda = data.templatTersimpanIds.has(item.kodeTemplat);
                     return (
                       <View

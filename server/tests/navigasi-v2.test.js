@@ -424,7 +424,7 @@ describe('Arah Saya: pintu besar, tiga keadaan Arahku, jalur draf, langkah berik
       ],
       hariIniMs: hariIni,
     });
-    assert.deepEqual(dariPribadi, { judul: 'Riset kampus tujuan', href: '/langkah-saya', sumber: 'butir_pribadi' });
+    assert.deepEqual(dariPribadi, { judul: 'Riset kampus tujuan', href: '/langkah-saya', params: { sorot: 'bp2' }, sumber: 'butir_pribadi' });
 
     // 2. Butir daftar periksa umum (kelas 12) yang belum dicentang
     const dariUmum = arahSaya.pilihLangkahBerikutnya({
@@ -437,7 +437,7 @@ describe('Arah Saya: pintu besar, tiga keadaan Arahku, jalur draf, langkah berik
       kemajuan: [{ butir_id: 'b1', selesai_pada: '2026-10-01T00:00:00Z' }],
       hariIniMs: hariIni,
     });
-    assert.deepEqual(dariUmum, { judul: 'Siapkan rapor semester 1-5', href: '/langkah-saya', sumber: 'butir_daftar_periksa' });
+    assert.deepEqual(dariUmum, { judul: 'Siapkan rapor semester 1-5', href: '/langkah-saya', params: { sorot: 'b2' }, sumber: 'butir_daftar_periksa' });
 
     // 3. Tahapan linimasa yang belum terverifikasi TIDAK dipakai; yang terverifikasi dipakai
     const belumVerif = arahSaya.pilihLangkahBerikutnya({
