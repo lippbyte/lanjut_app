@@ -123,6 +123,7 @@ export function kolomGridV2(mode: ModeLayar, maksKolom: 2 | 3 = 2): 1 | 2 | 3 {
 const RUTE_DASHBOARD = new Set([
   '/arah-saya',
   '/discover',
+  '/discover-bidang',
   '/jejak-waktu',
   '/langkah-saya',
   '/jalur-tujuan',
@@ -283,6 +284,8 @@ const INDUK_SIDEBAR_V2: Readonly<Record<string, IdSidebarV2>> = {
   '/arah-saya': 'arah_saya',
   '/discover': 'jelajah',
   '/discover-refleksi': 'jelajah',
+  '/discover-bidang': 'jelajah',
+  '/discover-rencana': 'jelajah',
   '/jejak-waktu': 'jejak_waktu',
   '/linimasa': 'jejak_waktu',
   '/langkah-saya': 'langkah_saya',

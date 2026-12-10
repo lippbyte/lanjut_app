@@ -55,7 +55,8 @@ export const TEKS_JELAJAH_V2 = {
   penandaSudahDibaca: 'Sudah dibaca',
   lihatDetail: 'Lihat detail',
   kosongJudul: 'Kartu sedang disiapkan',
-  kosongTeks: 'Sementara itu, buka Profil Saya.',
+  kosongTeks: 'Sementara itu, lihat panduan tiga jalur.',
+  bukaPanduan: 'Lihat panduan jalur',
   bukaProfil: 'Buka Profil Saya',
 
   rincianJudul: 'Rincian',
@@ -327,7 +328,7 @@ export function teksTetapJelajahV2(
       TEKS_JELAJAH_V2.ringkasan,
       TEKS_JELAJAH_V2.kosongJudul,
       TEKS_JELAJAH_V2.kosongTeks,
-      TEKS_JELAJAH_V2.bukaProfil,
+      TEKS_JELAJAH_V2.bukaPanduan,
     ];
   }
   if (keadaan === 'jelajah_rincian') {

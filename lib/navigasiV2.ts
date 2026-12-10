@@ -151,6 +151,8 @@ export const JUDUL_ANAK_V2: Readonly<Record<string, string>> = {
   '/portofolio-butir': 'Catatan',
   '/discover': 'Jelajah',
   '/discover-refleksi': 'Tulis Refleksi',
+  '/discover-bidang': 'Bidang',
+  '/discover-rencana': 'Rencana',
   '/discover-profil': 'Profil Saya',
   '/akun': 'Akun & Privasi',
   '/hapus-akun': 'Hapus Akun',
@@ -195,6 +197,8 @@ const TAB_INDUK_V2: Readonly<Record<string, IdTabV2>> = {
   '/arah-saya': 'arah_saya',
   '/discover': 'jelajah',
   '/discover-refleksi': 'jelajah',
+  '/discover-bidang': 'jelajah',
+  '/discover-rencana': 'jelajah',
   '/langkah-saya': 'langkah_saya',
   '/daftar-periksa': 'langkah_saya',
   '/jejak-waktu': 'jejak_waktu',
@@ -210,6 +214,8 @@ const INDUK_RUTE_SEKUNDER: Readonly<Record<string, string>> = {
   '/portofolio-tulis': '/portofolio',
   '/portofolio-butir': '/portofolio',
   '/discover-refleksi': '/discover',
+  '/discover-bidang': '/discover',
+  '/discover-rencana': '/discover',
   '/discover-profil': '/discover',
 };
 
@@ -278,8 +284,10 @@ export function tujuanKembaliV2(p: {
 export const RUTE_ANAK_DARI_LAYAR: Readonly<Record<string, readonly { href: string; saklar?: KunciSaklarV2 }[]>> = {
   '/discover': [
     { href: '/discover-refleksi', saklar: 'discover' },
+    { href: '/discover-bidang', saklar: 'discover' },
     { href: '/discover-profil', saklar: 'discover' },
   ],
+  '/discover-bidang': [{ href: '/discover-rencana', saklar: 'jalurTujuan' }],
   '/jalur-tujuan': [{ href: '/jalur-tujuan-tulis', saklar: 'jalurTujuan' }],
   '/portofolio': [
     { href: '/portofolio-tulis', saklar: 'portofolio' },
@@ -398,7 +406,7 @@ export function butuhWadahTerangV1(pathname: string, saklar: SaklarNavigasiV2): 
     return false;
   }
   if (bersih === '/jalur-tujuan' || bersih === '/jalur-tujuan-tulis') return !saklar.jalurTujuan;
-  if (bersih === '/discover' || bersih === '/discover-refleksi' || bersih === '/discover-profil') {
+  if (['/discover', '/discover-refleksi', '/discover-profil', '/discover-bidang', '/discover-rencana'].includes(bersih)) {
     return !saklar.discover;
   }
   if (bersih === '/portofolio' || bersih === '/portofolio-tulis' || bersih === '/portofolio-butir') {
@@ -459,6 +467,8 @@ export function judulHalamanWebV2(pathname: string, namaAnak?: string | null): s
     '/daftar': 'Daftar',
     '/discover': 'Jelajah',
     '/discover-refleksi': 'Refleksi',
+    '/discover-bidang': 'Bidang',
+    '/discover-rencana': 'Rencana',
     '/discover-profil': 'Profil Saya',
     '/portofolio': 'Rekam Jejak',
     '/portofolio-tulis': 'Tulis bukti',

@@ -25,8 +25,9 @@ Menggunakan kalimat yang **sama persis** dengan `TEKS_DISCOVER.privasi` di `docs
 | `penandaSudahDibaca` | `Sudah dibaca` | Penanda tertulis + ikon centang pada kartu yang sudah dibuka rinciannya pada sesi ini |
 | `lihatDetail` | `Lihat detail` | Tautan/petunjuk pada kartu besar untuk membuka rincian |
 | `kosongJudul` | `Kartu sedang disiapkan` | Judul keadaan kosong saat belum ada kartu disetujui (dengan maskot di lingkaran `latarMaskot`) |
-| `kosongTeks` | `Sementara itu, buka Profil Saya.` | Kalimat penjelas keadaan kosong Jelajah |
-| `bukaProfil` | `Buka Profil Saya` | Tombol menuju `/discover-profil` pada keadaan kosong Jelajah |
+| `kosongTeks` | `Sementara itu, lihat panduan tiga jalur.` | Kalimat penjelas keadaan kosong Jelajah (hanya bila tidak ada bidang maupun kartu) |
+| `bukaPanduan` | `Lihat panduan jalur` | Tombol menuju `/jalur-tujuan` pada keadaan kosong Jelajah |
+| `bukaProfil` | `Buka Profil Saya` | Tautan menuju `/discover-profil`, hanya bila ada kartu atau refleksi |
 | `rincianJudul` | `Rincian` | Judul bilah atas modal rincian kartu |
 | `tutup` | `Tutup` | Tombol menutup modal rincian kartu |
 | `labelSumber` | `Sumber` | Awalan URL/penanda sumber (hanya tampil bila `url_sumber` ada di data) |

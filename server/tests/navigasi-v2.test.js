@@ -211,7 +211,8 @@ describe('Inventaris dan keterjangkauan seluruh rute v1 di v2', () => {
   const RUTE_LUAR_SESI = ['/', '/masuk', '/masuk-google', '/daftar', '/kebijakan-privasi'];
 
   test('Semua 35 rute v1 tetap ada dengan nama aslinya (tidak ada nama rute lama diubah)', () => {
-    assert.equal(RUTE_APP_DI_DISK.length, 30);
+    // 30 rute lama + /discover-bidang dan /discover-rencana (Jelajah 02).
+    assert.equal(RUTE_APP_DI_DISK.length, 32);
     for (const r of [
       '/linimasa',
       '/jenjang-saya',

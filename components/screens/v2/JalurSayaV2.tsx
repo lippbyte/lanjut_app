@@ -394,7 +394,7 @@ export function TujuanTulisV2() {
   );
 }
 
-function KeadaanNonSiapV2({ keadaan, onCobaLagi }: { keadaan: KeadaanData; onCobaLagi: () => void }) {
+export function KeadaanNonSiapV2({ keadaan, onCobaLagi }: { keadaan: KeadaanData; onCobaLagi: () => void }) {
   const router = useRouter();
   const { pakaiSidebar } = useResponsifV2();
   const gayaWadah = pakaiSidebar ? s.wadahDesktop : s.wadah;
@@ -1003,10 +1003,11 @@ function DaftarPerjalananV2({
   );
 }
 
-function FormTujuanV2({
+export function FormTujuanV2({
   daftarJalur,
   awal,
   jalurAwal,
+  judulAwal,
   onSelesai,
   onBatal,
   onSimpanBerubah,
@@ -1014,13 +1015,15 @@ function FormTujuanV2({
   daftarJalur: readonly JalurMinat[];
   awal?: Tujuan;
   jalurAwal?: string | null;
-  onSelesai: () => void;
+  /** Judul terisi awal untuk tujuan baru (dari Jelajah); tetap bisa diubah sebelum disimpan. */
+  judulAwal?: string;
+  onSelesai: (tersimpan: Tujuan) => void;
   onBatal?: () => void;
   onSimpanBerubah?: (memuat: boolean) => void;
 }) {
   const { warna } = useTemaV2();
   const simpan = useSimpanTujuanV2();
-  const [judul, setJudul] = useState(awal?.judul ?? '');
+  const [judul, setJudul] = useState(awal?.judul ?? judulAwal ?? '');
   const [uraian, setUraian] = useState(awal?.uraian ?? '');
   const [target, setTarget] = useState(awal?.target_pada ?? '');
   const [prioritas, setPrioritas] = useState(Boolean(awal?.prioritas));
@@ -1032,6 +1035,8 @@ function FormTujuanV2({
   const [galat, setGalat] = useState<GalatIsianTujuan>({});
   const judulRef = useRef<RefTeksIsian | null>(null);
   const uraianRef = useRef<RefTeksIsian | null>(null);
+  // Dua ketukan cepat bisa lolos sebelum tombol sempat nonaktif; yang kedua ditolak server (409) dan tampil sebagai galat.
+  const sedangKirim = useRef(false);
 
   useEffect(() => {
     onSimpanBerubah?.(simpan.isPending);
@@ -1057,11 +1062,14 @@ function FormTujuanV2({
       return;
     }
 
+    if (sedangKirim.current) return;
+    sedangKirim.current = true;
     simpan.mutate(
       { id: awal?.id, badan },
       {
         onSuccess: onSelesai,
         onError: (err) => {
+          sedangKirim.current = false;
           const g = galatMedanServerTujuan(err.medan, err.kode);
           setGalat(g);
           fokusMedanGalat(g);
