@@ -136,12 +136,22 @@ function validasiUrlApiLokal(urlMentah) {
   };
 }
 
+// `--jelajah` (npm run web:jelajah): uji internal Jelajah di mesin pengembang saja. Hanya berlaku untuk
+// proses ini; berkas env, eas.json, dan bawaan aplikasi tidak berubah.
+const SAKLAR_JELAJAH_INTERNAL = {
+  EXPO_PUBLIC_NAVIGASI_V2: '1',
+  EXPO_PUBLIC_ALUR_MASUK_V2: '1',
+  EXPO_PUBLIC_MODE_GELAP: '1',
+  EXPO_PUBLIC_JALUR_TUJUAN: '1',
+  EXPO_PUBLIC_DISCOVER: '1',
+};
+
 /**
  * Menyusun environment anak yang terisolasi untuk proses Expo Web dev.
  * Prioritas: override sesi shell > `.env.development.local` > bawaan aman.
  * Berkas `.env` TIDAK pernah dimuat (`EXPO_NO_DOTENV=1`).
  */
-function susunEnvWebDev({ envSesi = process.env, isiBerkasDev = null } = {}) {
+function susunEnvWebDev({ envSesi = process.env, isiBerkasDev = null, jelajah = false } = {}) {
   const dariBerkas = isiBerkasDev !== null ? uraiBerkasEnvKlien(isiBerkasDev) : {};
 
   // Salin env proses kecuali kunci produksi / API override yang bisa menimbulkan fallback diam-diam.
@@ -161,6 +171,8 @@ function susunEnvWebDev({ envSesi = process.env, isiBerkasDev = null } = {}) {
       envAnak[kunci] = nilai;
     }
   }
+
+  if (jelajah) Object.assign(envAnak, SAKLAR_JELAJAH_INTERNAL);
 
   // Pastikan saklar Alat belajar bawaan tetap mati (0) bila tidak ditentukan eksplisit.
   if (envAnak.EXPO_PUBLIC_ALAT_BELAJAR === undefined || envAnak.EXPO_PUBLIC_ALAT_BELAJAR === '') {
@@ -235,11 +247,12 @@ async function periksaBackendLokal(originApi) {
 async function utama() {
   const args = process.argv.slice(2);
   const hanyaCek = args.includes('--cek') || args.includes('--dry-run');
-  const argsExpo = args.filter((a) => a !== '--cek' && a !== '--dry-run');
+  const jelajah = args.includes('--jelajah');
+  const argsExpo = args.filter((a) => a !== '--cek' && a !== '--dry-run' && a !== '--jelajah');
 
   const adaBerkasDev = fs.existsSync(BERKAS_ENV_DEV);
   const isiBerkasDev = adaBerkasDev ? fs.readFileSync(BERKAS_ENV_DEV, 'utf8') : '';
-  const hasil = susunEnvWebDev({ envSesi: process.env, isiBerkasDev });
+  const hasil = susunEnvWebDev({ envSesi: process.env, isiBerkasDev, jelajah });
 
   if (!hasil.sah) {
     console.error(`[web-dev] DIHENTIKAN: ${hasil.alasan}`);
@@ -256,6 +269,7 @@ async function utama() {
   console.log(`[web-dev] Target API    : ${hasil.urlApi} (sumber: ${hasil.sumberUrl})`);
   console.log(`[web-dev] Status API    : ${statusApi.pesan}`);
   console.log(`[web-dev] Saklar aktif  : ${saklarAktif.length ? saklarAktif.join(', ') : '(semua mati bawaan / mode v1)'}`);
+  if (jelajah) console.log('[web-dev] Uji internal  : Jelajah menyala. Server juga perlu DISCOVER_AKTIF=1 dan JALUR_TUJUAN_AKTIF=1.');
 
   if (hanyaCek) {
     process.exit(0);
