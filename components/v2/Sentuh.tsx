@@ -15,7 +15,7 @@ import { useTemaV2 } from '../../theme/v2/konteks';
 /**
  * Dasar semua kontrol yang bisa ditekan di komponen v2 (LANJUT_029, dua mode LANJUT_031b).
  * Satu-satunya pemakai Pressable di folder ini, supaya aturan berikut tidak bisa terlewat:
- *   - target sentuh minimal ukuran.sentuhMin (44) ke dua arah;
+ *   - target sentuh minimal ukuran.sentuhMin (48) ke dua arah;
  *   - peran (accessibilityRole) dan label wajib;
  *   - keadaan nonaktif, sibuk, terpilih, dan terbuka dibacakan lewat accessibilityState;
  *   - cincin fokus terlihat saat dijangkau papan ketik atau pembaca layar (bukan hanya warna:

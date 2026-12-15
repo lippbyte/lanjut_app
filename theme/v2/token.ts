@@ -27,6 +27,7 @@ export const keluargaHuruf = {
 export const HURUF_BADAN_TUJUAN = 'Source Sans 3';
 
 export type VarianTeks =
+  | 'hero'
   | 'h1'
   | 'h2'
   | 'judulKecil'
@@ -39,6 +40,7 @@ export type VarianTeks =
 
 /** Ukuran dasar dalam pt/dp. Rasio tinggi baris 1,3 untuk judul dan 1,45–1,55 untuk badan. */
 export const tipografi: Readonly<Record<VarianTeks, TextStyle & { fontSize: number; lineHeight: number }>> = {
+  hero: { fontFamily: keluargaHuruf.judulTebal, fontSize: 30, lineHeight: 38 },
   h1: { fontFamily: keluargaHuruf.judulTebal, fontSize: 28, lineHeight: 36 },
   h2: { fontFamily: keluargaHuruf.judulSedang, fontSize: 20, lineHeight: 28 },
   judulKecil: { fontFamily: keluargaHuruf.judulTebal, fontSize: 17, lineHeight: 24 },
@@ -56,6 +58,8 @@ export const tipografi: Readonly<Record<VarianTeks, TextStyle & { fontSize: numb
  * dari 14 (v1 memakai 13), dan H1 24/30 (standar EDILAKSO). Dipakai hanya di dalam GayaHurufV1.
  */
 export const tipografiPoppins: Readonly<Record<VarianTeks, TextStyle & { fontSize: number; lineHeight: number }>> = {
+  // Sapaan hero Living Companion: satu-satunya teks 30 pt, khusus kepala beranda (pengecualian komposisi hero).
+  hero: { fontFamily: keluargaHuruf.judulTebal, fontSize: 30, lineHeight: 38 },
   h1: { fontFamily: keluargaHuruf.judulTebal, fontSize: 24, lineHeight: 30 },
   h2: { fontFamily: keluargaHuruf.judulTebal, fontSize: 20, lineHeight: 28 },
   judulKecil: { fontFamily: keluargaHuruf.judulTebal, fontSize: 18, lineHeight: 24 },
@@ -85,6 +89,8 @@ export const radius = {
   kecil: 8,
   sedang: 16,
   besar: 24,
+  /** Kartu hero, lembar atas, dan bilah tab melayang (standar EDILAKSO: hero 28, kartu isi 24). */
+  hero: 28,
   pil: 999,
 } as const;
 
@@ -97,14 +103,19 @@ export const garis = {
 export const elevasi = {
   datar: {},
   angkat: { boxShadow: '0px 1px 3px rgba(26, 26, 26, 0.08)' },
+  /** Hanya untuk elemen yang benar-benar terangkat dari halaman: bilah tab melayang dan panel pengaturan maskot. */
+  melayang: { boxShadow: '0px 4px 16px rgba(26, 26, 26, 0.12)' },
 } as const;
 
 /**
- * Ukuran (pt/dp). sentuhMin 44 = batas sentuh minimal (Apple HIG 44 pt; Android 48 dp
- * disarankan). Ikon dan lingkaran ikon kelipatan 4 atau 8.
+ * Ukuran (pt/dp). sentuhMin 48 = batas sentuh minimal (standar EDILAKSO dan Android 48 dp;
+ * dinaikkan dari 44 di LANJUT-UI-REDESIGN-01). Ikon dan lingkaran ikon kelipatan 4 atau 8.
  */
 export const ukuran = {
-  sentuhMin: 44,
+  sentuhMin: 48,
+  /** Maskot pendamping di kepala beranda; `maskotRingkas` untuk layar pendek (tinggi di bawah 760). */
+  maskotHero: 88,
+  maskotRingkas: 56,
   ikonCentang: 16,
   ikon: 20,
   ikonBesar: 32,

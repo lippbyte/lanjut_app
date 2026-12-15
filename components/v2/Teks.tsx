@@ -49,18 +49,20 @@ export function Teks({
   const { warna } = useTemaV2();
   const hurufV1 = useHurufV1();
   const web = Platform.OS === 'web';
-  const judul = varian === 'h1' || varian === 'h2' || varian === 'judulKecil';
+  // `hero` (sapaan kepala beranda) adalah heading level 1 juga: satu per layar.
+  const adalahH1 = varian === 'h1' || varian === 'hero';
+  const judul = adalahH1 || varian === 'h2' || varian === 'judulKecil';
   const gayaGabung = StyleSheet.flatten([
     (hurufV1 ? tipografiPoppins : tipografi)[varian],
     { color: warna[w] },
     rata ? { textAlign: rata } : null,
     garisBawah ? s.garisBawah : null,
     angkaTabular ? s.tabular : null,
-    (varian === 'h1' || varian === 'h2') && web ? s.resetHeadingWeb : null,
+    (adalahH1 || varian === 'h2') && web ? s.resetHeadingWeb : null,
     gaya,
   ]);
 
-  if (varian === 'h1') {
+  if (adalahH1) {
     return (
       <H1
         nativeID={nativeID}

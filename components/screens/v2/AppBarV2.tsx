@@ -14,8 +14,9 @@ const GUTTER = ruang.r2 + ruang.r1 / 2; // 20 pt, sama dengan v1
 const SKALA_TEKAN = 0.97;
 
 /**
- * App bar mobile bergaya v1 (restore v1, 15 Des 2026): maskot kiri, wordmark tengah, profil kanan di atas
- * biru muda; halaman anak mendapat baris judul putih dengan tombol kembali di bawahnya (.pagebar v1).
+ * App bar mobile bergaya v1 (restore v1, 15 Des 2026): wordmark kiri, profil kanan di atas biru muda; halaman
+ * anak mendapat baris judul putih dengan tombol kembali di bawahnya (.pagebar v1). Tanpa maskot (keputusan PO
+ * 15 Des 2026, redesain 01B): satu-satunya maskot pendamping ada di kepala Arah Saya.
  * `menyatu`: tanpa garis dan bayangan bawah, supaya menyambung kepala bergradasi Arah Saya.
  * Wordmark putih di atas biru muda adalah apa adanya v1; logo dikecualikan dari ambang kontras teks.
  */
@@ -36,7 +37,7 @@ export function AppBarV2({
   onAkun: () => void;
   onKembali: () => void;
 }) {
-  const { mode, warna } = useTemaV2();
+  const { warna } = useTemaV2();
   const kurangiGerak = useKurangiGerak();
   const boleh = gerakBoleh(kurangiGerak);
   return (
@@ -50,19 +51,6 @@ export function AppBarV2({
         ]}
       >
         <View style={s.baris}>
-          <View
-            style={s.sisi}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            aria-hidden={Platform.OS === 'web' ? true : undefined}
-          >
-            <Image
-              source={mode === 'gelap' ? require('../../../assets/mascot-white.png') : require('../../../assets/mascot-blue.png')}
-              style={s.maskot}
-              resizeMode="contain"
-              accessible={false}
-            />
-          </View>
           {/* [PERLU DIKONFIRMASI]: aset resmi hanya punya wordmark putih (tidak ada varian gelap), jadi diberi bidang navy badgeLogo (opsi D PO). Mode gelap: bidang transparan karena bar sudah navy. */}
           <View style={[s.wordmarkBidang, { backgroundColor: warna.badgeLogo }]}>
             <Image
@@ -152,8 +140,6 @@ const s = StyleSheet.create({
     maxWidth: tataLetak.lebarMaks,
     alignSelf: 'center',
   },
-  sisi: { width: ukuran.sentuhMin, height: ukuran.sentuhMin, alignItems: 'center', justifyContent: 'center' },
-  maskot: { width: ukuran.ikonBesar, height: ukuran.ikonBesar },
   wordmarkBidang: {
     borderRadius: radius.sedang,
     paddingHorizontal: ruang.r1 + ruang.r1 / 2,

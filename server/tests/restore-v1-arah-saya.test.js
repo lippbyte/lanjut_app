@@ -113,16 +113,18 @@ test('gerak: hanya opacity dan transform, mati saat Kurangi gerakan, tanpa putar
 test('kartu langkah utama hanya satu di Arah Saya, dan prop sorot Kartu lama tidak lagi dipakai siapa pun', () => {
   const layar = baca('components/screens/v2/ArahSayaV2.tsx');
   assert.equal((layar.match(/<KartuLangkahUtama\b/g) || []).length, 1);
-  assert.equal((layar.match(/aksi="bulat"/g) || []).length, 1);
+  // Redesain 01 Fase 1: kartu aksi utama berwarna penuh dipilih lewat varian="utama" (tombol bundar sudah bagian varian).
+  assert.equal((layar.match(/varian="utama"/g) || []).length, 1);
   assert.doesNotMatch(layar, /<Kartu\b/);
 });
 
-test('app bar: banner, label akun dari prop, wordmark berlabel LANJUT, maskot disembunyikan, tombol kembali di halaman anak', () => {
+test('app bar: banner, label akun dari prop, wordmark berlabel LANJUT, tanpa maskot (redesain 01B), tombol kembali di halaman anak', () => {
   const bar = baca('components/screens/v2/AppBarV2.tsx');
   assert.match(bar, /role=\{Platform\.OS === 'web' \? \('banner' as any\) : undefined\}/);
   assert.match(bar, /label=\{labelAkun\}/);
   assert.match(bar, /accessibilityLabel="LANJUT"/);
-  assert.match(bar, /accessibilityElementsHidden/);
+  // Keputusan PO (redesain 01B): maskot kecil dekoratif dihapus dari app bar; hanya wordmark resmi yang tersisa.
+  assert.doesNotMatch(bar.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''), /mascot/i);
   assert.match(bar, /label=\{TEKS_ARAH_SAYA\.kembali\}/);
   const shell = baca('components/screens/v2/AppShellV2.tsx');
   assert.match(shell, /labelAkun=\{TEKS_NAVIGASI_V2\.tombolAkunLabel\}/);
