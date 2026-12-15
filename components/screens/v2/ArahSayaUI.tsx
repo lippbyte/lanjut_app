@@ -103,7 +103,8 @@ function Awan() {
 }
 
 /**
- * Kepala bergradasi (blue200 ke blue300 di mode terang). Mobile: menyambung app bar dan ditimpa
+ * Kepala bergradasi: dari warna app bar (`kepalaAtas`) ke langit pucat (`kepalaBerandaBawah`, redesain 01C) di mode
+ * terang; mode gelap tidak berubah. Mobile: menyambung app bar dan ditimpa
  * `LembarBeranda`. Tablet/desktop (ada sidebar, tanpa app bar): kartu bergradasi bersudut 28.
  * `kompak` (layar pendek) merapatkan bantalan bawah supaya aksi utama tetap terlihat di atas bilah tab.
  */
@@ -111,7 +112,7 @@ export function KepalaBeranda({ mobile, kompak = false, children }: { mobile: bo
   const { warna } = useTemaV2();
   return (
     <LinearGradient
-      colors={[warna.kepalaAtas, warna.kepalaBawah]}
+      colors={[warna.kepalaAtas, warna.kepalaBerandaBawah]}
       start={{ x: 0, y: 0 }}
       end={{ x: 0, y: 1 }}
       style={mobile ? [s.kepalaMobile, kompak ? s.kepalaKompak : null] : s.kepalaLebar}

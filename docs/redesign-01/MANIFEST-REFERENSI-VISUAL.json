@@ -1,0 +1,138 @@
+{
+  "versi": "01C",
+  "diperiksa": "2026-12-15",
+  "sumber": "LANJUT_Visual_References_v1/LANJUT_UI_Visual_References_v1 (di folder induk repo; tidak diubah, tidak di-commit di repo App)",
+  "catatan": "Setiap gambar dibuka dan dibaca satu per satu. Kolom isiSebenarnya diambil dari judul yang tertulis di dalam gambar, bukan dari nama berkas. Rute dan saklar dari kode (app/(app), lib/navigasiV2.ts, lib/fiturApp.ts). Gambar adalah konsep visual, bukan bukti fitur ada.",
+  "saklarPeluncurUji": {
+    "nyala": ["navigasiV2", "alurMasukV2", "modeGelap", "jalurTujuan", "discover"],
+    "mati": ["portofolio", "kelolaDataAkun", "alatBelajar", "mikrofonNgobrol", "galeriKomponen"]
+  },
+  "gambar": [
+    {
+      "berkas": "00_exploration_board.png",
+      "ukuran": "1448x1086",
+      "isiSebenarnya": "Papan eksplorasi tiga arah (A Refined v1, B Editorial Explorer, C Living Companion) dan panel Brief dan Prinsip Desain",
+      "namaCocok": true,
+      "rute": null,
+      "statusFitur": "bukan layar; hanya pembanding arah. Arah C yang diterima PO",
+      "fase": null,
+      "tidakDisalin": ["angka 70%", "lonceng", "tombol tengah Ngobrol", "teks contoh"]
+    },
+    {
+      "berkas": "01_arah_saya.png",
+      "ukuran": "863x1822",
+      "isiSebenarnya": "Arah Saya",
+      "namaCocok": true,
+      "rute": "/arah-saya",
+      "komponen": "ArahSayaV2 + ArahSayaUI",
+      "statusFitur": "aktif (v2, selalu ada)",
+      "fase": 1,
+      "tidakDisalin": ["progres 70%", "teks gelembung buatan", "lonceng notifikasi", "kelinci berwarna", "tombol tengah Ngobrol", "tiga ubin pintasan (sudah jadi tab)"]
+    },
+    {
+      "berkas": "02_jelajah.png",
+      "ukuran": "863x1822",
+      "isiSebenarnya": "Level-In (judul \"Ayo, Belajar Bersama!\")",
+      "namaCocok": false,
+      "namaBenar": "level_in",
+      "rute": "/level-in",
+      "komponen": "LevelInScreen (v1)",
+      "statusFitur": "tertutup: saklar alatBelajar mati, rute dialihkan ke /arah-saya",
+      "fase": 4,
+      "tidakDisalin": ["streak 5 hari", "12 modul", "70% dan 60%", "rekomendasi khusus untukmu", "Video, Quiz, Modul, Resume"]
+    },
+    {
+      "berkas": "03_detail_bidang.png",
+      "ukuran": "863x1822",
+      "isiSebenarnya": "Arsip Belajar",
+      "namaCocok": false,
+      "namaBenar": "arsip_belajar",
+      "rute": "/arsip",
+      "komponen": "ArsipScreen (v1)",
+      "statusFitur": "tertutup: saklar alatBelajar mati, rute dialihkan ke /arah-saya",
+      "fase": 4,
+      "tidakDisalin": ["daftar berkas contoh PDF, DOC, PPT, XLS", "tanggal contoh", "kolom cari"]
+    },
+    {
+      "berkas": "04_jalur_saya.png",
+      "ukuran": "863x1822",
+      "isiSebenarnya": "Detail Bidang (Teknik Informatika)",
+      "namaCocok": false,
+      "namaBenar": "detail_bidang",
+      "rute": "/discover-bidang",
+      "komponen": "BidangV2",
+      "statusFitur": "sebagian: saklar discover; berkas BidangV2 punya perubahan Jelajah yang belum di-commit",
+      "fase": 3,
+      "tidakDisalin": ["Tips Lanjut: cocok buat kamu", "Cocok untuk kamu jika...", "isi Teknik Informatika yang tidak terverifikasi", "lonceng"]
+    },
+    {
+      "berkas": "05_langkah_saya.png",
+      "ukuran": "863x1822",
+      "isiSebenarnya": "Langkah Saya",
+      "namaCocok": true,
+      "rute": "/langkah-saya",
+      "komponen": "LangkahSayaV2",
+      "statusFitur": "aktif (v2, selalu ada)",
+      "fase": 2,
+      "tidakDisalin": ["persentase 70%", "prioritas dan tanggal contoh", "tombol tengah Ngobrol"]
+    },
+    {
+      "berkas": "06_tulis_tujuan.png",
+      "ukuran": "863x1822",
+      "isiSebenarnya": "Jelajah (\"Temukan Minat, Jalur, dan Peluang\")",
+      "namaCocok": false,
+      "namaBenar": "jelajah",
+      "rute": "/discover",
+      "komponen": "JelajahV2",
+      "statusFitur": "sebagian: saklar discover; berkas JelajahV2 punya perubahan Jelajah yang belum di-commit",
+      "fase": 3,
+      "tidakDisalin": ["Bidang Unggulan Teknik Informatika", "Bisnis Digital dan Desain tanpa konten terverifikasi", "foto Cerita Alumni", "tab Kampus dan Usaha"]
+    },
+    {
+      "berkas": "07_level_in.png",
+      "ukuran": "863x1822",
+      "isiSebenarnya": "Jalur Saya",
+      "namaCocok": false,
+      "namaBenar": "jalur_saya",
+      "rute": "/jalur-tujuan",
+      "komponen": "JalurSayaV2",
+      "statusFitur": "sebagian: saklar jalurTujuan",
+      "fase": 2,
+      "tidakDisalin": ["Kenapa jalur ini cocok? (klaim kecocokan)", "tahap jalur contoh", "lonceng"]
+    },
+    {
+      "berkas": "08_arsip_belajar.png",
+      "ukuran": "863x1822",
+      "isiSebenarnya": "Tulis Tujuan",
+      "namaCocok": false,
+      "namaBenar": "tulis_tujuan",
+      "rute": "/jalur-tujuan-tulis",
+      "komponen": "TujuanTulisV2",
+      "statusFitur": "sebagian: saklar jalurTujuan",
+      "fase": 2,
+      "tidakDisalin": ["Tips Menulis Tujuan buatan", "contoh isian", "lonceng"]
+    },
+    {
+      "berkas": "09_rekam_jejak.png",
+      "ukuran": "863x1822",
+      "isiSebenarnya": "Rekam Jejak (Portofolio)",
+      "namaCocok": true,
+      "rute": "/portofolio",
+      "komponen": "RekamJejakDaftarV2",
+      "statusFitur": "sebagian: saklar portofolio (mati di peluncur uji)",
+      "fase": 4,
+      "tidakDisalin": ["avatar siswa", "statistik 12, 5, 7, 4", "pembuat CV (tidak ada di kode)", "sertifikat dan lomba contoh"]
+    },
+    {
+      "berkas": "10_ngobrol_konsep_belum_aktif.png",
+      "ukuran": "863x1822",
+      "isiSebenarnya": "Ngobrol dengan AI LANJUT",
+      "namaCocok": true,
+      "rute": "/ngobrol",
+      "komponen": "NgobrolScreen (v1)",
+      "statusFitur": "tertutup: saklar alatBelajar mati; terkunci bila boleh_pakai_ai tidak disetujui; mikrofon lewat saklar mikrofonNgobrol",
+      "fase": 5,
+      "tidakDisalin": ["seluruh percakapan AI", "saran pertanyaan buatan", "tombol tengah Ngobrol di tab bar"]
+    }
+  ]
+}

@@ -96,7 +96,10 @@ export const warnaTerang = {
   latarMaskot: palet.biruMuda,
   // Restore v1 (PO, 15 Des 2026): app bar dan kepala bergradasi seperti v1 (gradient.kepala: blue200 ke blue300).
   kepalaAtas: palet.biruMuda, // #B4E1EB, sama dengan app bar v1
-  kepalaBawah: palet.biruSedang, // #95BDD7
+  kepalaBawah: palet.biruSedang, // #95BDD7 (baseline Restore v1 yang diterima PO; tidak diubah, kini tidak dipakai komponen)
+  // Redesain 01C (PO): ujung bawah kepala Arah Saya menuju langit pucat. Token BARU khusus kepala beranda; token lama
+  // di atas tidak diubah.
+  kepalaBerandaBawah: palet.biru100, // #E4F3F7
   transparan: 'transparent',
 } as const;
 
@@ -141,6 +144,7 @@ export const warnaGelap: SetWarnaV2 = {
   // permukaanLembut dan permukaan), bukan warna baru; diuji di restore-v1-arah-saya. Belum keputusan brand final.
   kepalaAtas: '#1E3761', // = permukaanLembut
   kepalaBawah: '#16294A', // = permukaan
+  kepalaBerandaBawah: '#16294A', // = permukaan; mode gelap tidak berubah dari Restore v1
   transparan: 'transparent',
 } as const;
 
@@ -184,6 +188,8 @@ export const PASANGAN: readonly Pasangan[] = [
   { depan: 'teks', latar: 'kepalaAtas', jenis: 'teks', dipakai: 'app bar dan ujung atas kepala bergradasi' },
   { depan: 'teks', latar: 'kepalaBawah', jenis: 'teks', dipakai: 'sapaan di ujung bawah kepala bergradasi' },
   { depan: 'aksen', latar: 'kepalaAtas', jenis: 'kontrol', dipakai: 'ikon profil dan batas fokus di app bar' },
+  { depan: 'teks', latar: 'kepalaBerandaBawah', jenis: 'teks', dipakai: 'sapaan di ujung bawah kepala beranda (langit pucat)' },
+  { depan: 'fokus', latar: 'kepalaBerandaBawah', jenis: 'kontrol', dipakai: 'cincin fokus maskot pendamping di kepala beranda' },
   { depan: 'teks', latar: 'suksesLatar', jenis: 'teks', dipakai: 'Pesan sukses' },
   { depan: 'teks', latar: 'galatLatar', jenis: 'teks', dipakai: 'Pesan galat' },
   { depan: 'teksSekunder', latar: 'permukaan', jenis: 'teks', dipakai: 'keterangan di Kartu, BarisDaftar, Pilihan' },
