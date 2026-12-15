@@ -55,8 +55,18 @@ cd D:\lanjut-uat\snapshot-01c
 npm run android:jelajah
 ```
 
-Peluncur tidak membaca berkas `.env` aplikasi, jadi salinan bersih tidak butuh berkas lingkungan. Selesai menguji: `git worktree remove --force D:\lanjut-uat\snapshot-01c`.
+Peluncur tidak membaca berkas `.env` aplikasi, jadi salinan bersih tidak butuh berkas lingkungan.
+
+Selesai menguji, **lepas tautan dulu**, baru hapus salinan (supaya penghapusan tidak menyentuh `node_modules` asli):
+
+```powershell
+cmd /c rmdir D:\lanjut-uat\snapshot-01c\node_modules
+git worktree remove --force D:\lanjut-uat\snapshot-01c
+```
+
 Bila Cara B gagal di komputer Anda, pakai Cara A dan catat di lembar hasil bahwa layar Jelajah ikut tampil.
+
+Sudah dicoba di komputer ini (dari commit 1C, tanpa Expo Go): `git worktree add`, `mklink /J`, `tsc` bersih, dan bundel Android dengan lima saklar peluncur berhasil (satu berkas Hermes 2,6 MB). Itu bukti kompilasi dari snapshot yang bersih, **bukan** bukti tampil di HP.
 
 ### Akun uji
 
