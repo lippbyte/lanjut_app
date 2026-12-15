@@ -18,6 +18,9 @@ export const keluargaHuruf = {
   judulSedang: 'Poppins_500Medium',
   badan: 'SourceSans3_400Regular',
   badanTebal: 'SourceSans3_600SemiBold',
+  // Restore v1: Poppins juga untuk isi, dipakai lewat GayaHurufV1 (theme/v2/konteks.tsx).
+  poppinsBadan: 'Poppins_400Regular',
+  poppinsSedang: 'Poppins_500Medium',
 } as const;
 
 /** Nama keluarga untuk badan menurut design.md §3. */
@@ -44,6 +47,23 @@ export const tipografi: Readonly<Record<VarianTeks, TextStyle & { fontSize: numb
   badanTebal: { fontFamily: keluargaHuruf.badanTebal, fontSize: 17, lineHeight: 26 },
   badanKecil: { fontFamily: keluargaHuruf.badan, fontSize: 15, lineHeight: 22 },
   keterangan: { fontFamily: keluargaHuruf.badan, fontSize: 14, lineHeight: 20 },
+  tombol: { fontFamily: keluargaHuruf.judulTebal, fontSize: 16, lineHeight: 22 },
+};
+
+/**
+ * Skala tipografi identitas v1 (Poppins untuk semua peran, restore v1 15 Des 2026). Ukuran mengikuti
+ * theme/tokens.ts v1 (body 16/26, bodySm 14/22) dengan dua keputusan: teks pendukung tidak lebih kecil
+ * dari 14 (v1 memakai 13), dan H1 24/30 (standar EDILAKSO). Dipakai hanya di dalam GayaHurufV1.
+ */
+export const tipografiPoppins: Readonly<Record<VarianTeks, TextStyle & { fontSize: number; lineHeight: number }>> = {
+  h1: { fontFamily: keluargaHuruf.judulTebal, fontSize: 24, lineHeight: 30 },
+  h2: { fontFamily: keluargaHuruf.judulTebal, fontSize: 20, lineHeight: 28 },
+  judulKecil: { fontFamily: keluargaHuruf.judulTebal, fontSize: 18, lineHeight: 24 },
+  label: { fontFamily: keluargaHuruf.judulSedang, fontSize: 20, lineHeight: 27 },
+  badan: { fontFamily: keluargaHuruf.poppinsBadan, fontSize: 16, lineHeight: 26 },
+  badanTebal: { fontFamily: keluargaHuruf.poppinsSedang, fontSize: 16, lineHeight: 26 },
+  badanKecil: { fontFamily: keluargaHuruf.poppinsBadan, fontSize: 14, lineHeight: 22 },
+  keterangan: { fontFamily: keluargaHuruf.poppinsBadan, fontSize: 14, lineHeight: 20 },
   tombol: { fontFamily: keluargaHuruf.judulTebal, fontSize: 16, lineHeight: 22 },
 };
 
@@ -88,6 +108,9 @@ export const ukuran = {
   ikonCentang: 16,
   ikon: 20,
   ikonBesar: 32,
+  /** Label kecil bilah tab dan eyebrow (hanya huruf kapital pendek, bukan teks bacaan). */
+  teksKecil: 12,
+  barisKecil: 16,
   lingkaranIkon: 64,
   kolomGandaMin: 96,
   pilMin: 96,

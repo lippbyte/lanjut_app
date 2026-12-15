@@ -87,13 +87,15 @@ test('label Tujuan tercatat sebagai teks tetap dan dihitung dalam batas 40 kata'
 test('layar: tujuan dan tombol Tulis tujuan hanya saat daftar tujuan sungguh dimuat; progres berlabel teks', () => {
   const layar = fs.readFileSync(path.join(__dirname, '..', '..', 'components/screens/v2/ArahSayaV2.tsx'), 'utf8');
   assert.match(layar, /data\.tujuanDimuat && !data\.tujuanFokus/);
-  assert.match(layar, /accessibilityRole="progressbar"[\s\S]*?accessibilityLabel=\{ringkas\}/);
+  const ui = fs.readFileSync(path.join(__dirname, '..', '..', 'components/screens/v2/ArahSayaUI.tsx'), 'utf8');
+  assert.match(ui, /accessibilityRole="progressbar"[\s\S]*?accessibilityLabel=\{label\}/);
+  assert.match(layar, /<BilahProgres[\s\S]*?label=\{ringkas\}/);
   assert.match(layar, /jalur-tujuan-tulis/);
-  assert.match(layar, /TEKS_ARAH_SAYA\.labelTujuan\}\s*<\/Teks>/);
+  assert.match(layar, /TEKS_ARAH_SAYA\.labelTujuan\}\s*<\/Eyebrow>/);
   assert.match(layar, /isiKartuLangkah\(data\.langkah, data\.tujuanFokus\)/);
 });
 
-test('prop sorot pada Kartu v2 hanya dipakai satu kartu (langkah berikutnya) dan default-nya tidak mengubah kartu lain', () => {
+test('prop sorot pada Kartu v2 tetap aman (default tidak mengubah kartu lain) dan, sejak Restore v1, tidak dipakai kartu mana pun; langkah berikutnya memakai KartuLangkahUtama', () => {
   const akar = path.join(__dirname, '..', '..');
   const kartu = fs.readFileSync(path.join(akar, 'components/v2/Kartu.tsx'), 'utf8');
   assert.match(kartu, /sorot = false/);
@@ -121,5 +123,7 @@ test('prop sorot pada Kartu v2 hanya dipakai satu kartu (langkah berikutnya) dan
   };
   telusuri(path.join(akar, 'components'));
   telusuri(path.join(akar, 'app'));
-  assert.deepEqual(pemakai, [['components/screens/v2/ArahSayaV2.tsx', 1]]);
+  assert.deepEqual(pemakai, []);
+  const layarArah = fs.readFileSync(path.join(akar, 'components/screens/v2/ArahSayaV2.tsx'), 'utf8');
+  assert.equal((layarArah.match(/<KartuLangkahUtama/g) || []).length, 1);
 });

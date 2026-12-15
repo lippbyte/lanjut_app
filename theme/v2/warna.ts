@@ -94,6 +94,9 @@ export const warnaTerang = {
   badgeLogo: palet.biruMalam,
   // Keputusan 24 Nov 2026: lingkaran latar maskot kelinci #B4E1EB di kedua mode agar garis maskot tidak redup di gelap.
   latarMaskot: palet.biruMuda,
+  // Restore v1 (PO, 15 Des 2026): app bar dan kepala bergradasi seperti v1 (gradient.kepala: blue200 ke blue300).
+  kepalaAtas: palet.biruMuda, // #B4E1EB, sama dengan app bar v1
+  kepalaBawah: palet.biruSedang, // #95BDD7
   transparan: 'transparent',
 } as const;
 
@@ -134,6 +137,10 @@ export const warnaGelap: SetWarnaV2 = {
   infoLatar: '#1E3761',
   badgeLogo: 'transparent', // wordmark putih tampil langsung di atas bg/surface gelap
   latarMaskot: palet.biruMuda, // keputusan 24 Nov 2026: tetap #B4E1EB di mode gelap agar garis maskot jelas
+  // Restore v1: v1 tidak punya mode gelap. Kepala gelap memakai nilai yang SUDAH ada di set ini (sama persis dengan
+  // permukaanLembut dan permukaan), bukan warna baru; diuji di restore-v1-arah-saya. Belum keputusan brand final.
+  kepalaAtas: '#1E3761', // = permukaanLembut
+  kepalaBawah: '#16294A', // = permukaan
   transparan: 'transparent',
 } as const;
 
@@ -174,6 +181,9 @@ export const PASANGAN: readonly Pasangan[] = [
   { depan: 'teks', latar: 'halaman', jenis: 'teks', dipakai: 'HeaderLayar, KeadaanKosong, KeadaanGalat' },
   { depan: 'teks', latar: 'permukaanLembut', jenis: 'teks', dipakai: 'Pilihan terpilih' },
   { depan: 'teks', latar: 'brand', jenis: 'teks', dipakai: 'Kartu varian brand (judul dan keterangan)' },
+  { depan: 'teks', latar: 'kepalaAtas', jenis: 'teks', dipakai: 'app bar dan ujung atas kepala bergradasi' },
+  { depan: 'teks', latar: 'kepalaBawah', jenis: 'teks', dipakai: 'sapaan di ujung bawah kepala bergradasi' },
+  { depan: 'aksen', latar: 'kepalaAtas', jenis: 'kontrol', dipakai: 'ikon profil dan batas fokus di app bar' },
   { depan: 'teks', latar: 'suksesLatar', jenis: 'teks', dipakai: 'Pesan sukses' },
   { depan: 'teks', latar: 'galatLatar', jenis: 'teks', dipakai: 'Pesan galat' },
   { depan: 'teksSekunder', latar: 'permukaan', jenis: 'teks', dipakai: 'keterangan di Kartu, BarisDaftar, Pilihan' },

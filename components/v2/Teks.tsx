@@ -2,8 +2,8 @@ import React from 'react';
 import { H1, H2 } from '@expo/html-elements';
 import { Platform, StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 
-import { tipografi, type VarianTeks } from '../../theme/v2';
-import { useTemaV2 } from '../../theme/v2/konteks';
+import { tipografi, tipografiPoppins, type VarianTeks } from '../../theme/v2';
+import { useHurufV1, useTemaV2 } from '../../theme/v2/konteks';
 
 /** Peran warna yang boleh dipakai teks. Semua punya pasangan kontras di theme/v2/warna.ts. */
 export type WarnaTeks =
@@ -47,10 +47,11 @@ export function Teks({
   children: React.ReactNode;
 }) {
   const { warna } = useTemaV2();
+  const hurufV1 = useHurufV1();
   const web = Platform.OS === 'web';
   const judul = varian === 'h1' || varian === 'h2' || varian === 'judulKecil';
   const gayaGabung = StyleSheet.flatten([
-    tipografi[varian],
+    (hurufV1 ? tipografiPoppins : tipografi)[varian],
     { color: warna[w] },
     rata ? { textAlign: rata } : null,
     garisBawah ? s.garisBawah : null,

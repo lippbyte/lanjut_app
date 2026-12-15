@@ -3,14 +3,13 @@ import { A, Main } from '@expo/html-elements';
 import { useFonts } from '@expo-google-fonts/poppins';
 import Constants from 'expo-constants';
 import { usePathname, useRouter } from 'expo-router';
-import { Animated, BackHandler, Easing, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
 import { useResponsifV2 } from '../../../hooks/useResponsifV2';
 import { TEKS_ARAH_SAYA } from '../../../lib/arahSaya';
 import { alatBelajarAktif, discoverAktif, jalurTujuanAktif, kelolaDataAkunAktif, portofolioAktif } from '../../../lib/fiturApp';
-import { gerakBoleh } from '../../../lib/kurangiGerak';
 import {
   PINTU_TAB_V2,
   TEKS_NAVIGASI_V2,
@@ -31,9 +30,10 @@ import {
   jenisWadahUntukRute,
 } from '../../../lib/responsifV2';
 import { useSesi } from '../../../providers/AuthProvider';
-import { garis, gerak, radius, ruang, tataLetak, ukuran, warnaTerang } from '../../../theme/v2';
+import { garis, radius, ruang, tataLetak, ukuran, warnaTerang } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
 import { Ikon, Kartu, Sentuh, Teks } from '../../v2';
+import { AppBarV2, useTransisiHalaman } from './AppBarV2';
 import { PilihModeTampilanV2 } from './PilihModeTampilanV2';
 import { SidebarV2 } from './SidebarV2';
 import { TabBarV2 } from './TabBarV2';
@@ -48,8 +48,6 @@ const SAKLAR = {
 };
 
 const TANPA_GULIR_HALAMAN = new Set(['/ngobrol']);
-const NATIVE = Platform.OS !== 'web';
-const [x1, y1, x2, y2] = gerak.kurva.standar;
 
 /**
  * Shell navigasi v2 (LANJUT_031, dua mode + Phosphor LANJUT_031b, saklar EXPO_PUBLIC_NAVIGASI_V2).
@@ -134,24 +132,7 @@ export function AppShellV2({ children }: { children: React.ReactNode }) {
     }
   }, [pathname, judulAnak]);
 
-  const muncul = useRef(new Animated.Value(1)).current;
-  useEffect(() => {
-    if (!gerakBoleh(kurangiGerak)) {
-      muncul.setValue(1);
-      return;
-    }
-    muncul.setValue(0);
-    const anim = Animated.timing(muncul, {
-      toValue: 1,
-      duration: gerak.durasi.cepat,
-      easing: Easing.bezier(x1, y1, x2, y2),
-      useNativeDriver: NATIVE,
-    });
-    anim.start();
-    return () => anim.stop();
-    // Hanya saat layar/tab berganti.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  const muncul = useTransisiHalaman(pathname);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -192,8 +173,6 @@ export function AppShellV2({ children }: { children: React.ReactNode }) {
     }
   }, [tujuanAlih, router]);
 
-  // Di mode gelap wordmark tampil langsung di atas `bg` (warna.halaman); di mode terang di dalam badge biru LANJUT.
-  const latarAppbar = mode === 'gelap' ? warna.halaman : warna.permukaan;
   // LANJUT_039: rute anak v1 di dalam shell gelap dibungkus permukaan terang (`warnaTerang.halaman`)
   // agar teks v1 tidak kehilangan kontras, sementara bilah atas dan tab bawah tetap serasi v2.
   const ruteV1Terang = mode === 'gelap' && butuhWadahTerangV1(pathname, SAKLAR);
@@ -260,83 +239,25 @@ export function AppShellV2({ children }: { children: React.ReactNode }) {
           ) : null}
 
           {!pakaiSidebar ? (
-            <View
-              role={Platform.OS === 'web' ? ('banner' as any) : undefined}
-              style={StyleSheet.flatten([
-                s.appbar,
-                { backgroundColor: latarAppbar, borderBottomColor: warna.garisHalus, paddingTop: top + ruang.r1 },
-              ])}
-            >
-              {judulAnak ? (
-                <View style={s.barisAnak}>
-                  <Sentuh
-                    peran="button"
-                    label={TEKS_ARAH_SAYA.kembali}
-                    onPress={kembaliAtas}
-                    gaya={({ ditekan, hover }) => [
-                      s.tombolKembali,
-                      (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
-                    ]}
-                  >
-                    <Ikon nama="kembali" ukuran={ukuran.ikon} warna={warna.teks} />
-                  </Sentuh>
-                  <Teks varian="label" baris={1} gaya={s.judulAnak}>
-                    {judulAnak}
-                  </Teks>
-                </View>
-              ) : (
-                <View style={s.barisMerek}>
-                  {/* [PERLU DIKONFIRMASI]: penampung sementara wordmark putih di mode terang (#2F5273, opsi D, token badgeLogo). */}
-                  <View
-                    style={StyleSheet.flatten([
-                      s.wordmarkBadge,
-                      mode === 'terang' ? { backgroundColor: warna.badgeLogo } : null,
-                    ])}
-                  >
-                    <Image
-                      source={require('../../../assets/lanjut-wordmark.png')}
-                      style={s.wordmark}
-                      resizeMode="contain"
-                      accessibilityLabel="LANJUT"
-                    />
-                  </View>
-                  <Sentuh
-                    peran="link"
-                    label={TEKS_NAVIGASI_V2.tombolAkunLabel}
-                    saatIni={diAreaAkun}
-                    onPress={() => {
-                      if (pathname !== '/akun') router.push('/akun' as any);
-                    }}
-                      gaya={({ ditekan, hover }) => [
-                        s.tombolAkunMobile,
-                        {
-                          borderColor: diAreaAkun ? warna.aksen : warna.garisKontrol,
-                          backgroundColor:
-                            diAreaAkun || ditekan || hover ? warna.permukaanLembut : warna.halaman,
-                        },
-                      ]}
-                    >
-                      <Ikon
-                        nama="akun"
-                        ukuran={ukuran.ikon}
-                        warna={diAreaAkun ? warna.aksen : warna.teksSekunder}
-                        bobot={diAreaAkun ? 'fill' : 'regular'}
-                      />
-                      <Teks varian="badanKecil" warna={diAreaAkun ? 'aksen' : 'teks'}>
-                        {TEKS_NAVIGASI_V2.tombolAkunSingkat}
-                      </Teks>
-                    </Sentuh>
-                  </View>
-                )}
-              </View>
-            ) : null}
+            <AppBarV2
+              top={top}
+              judulAnak={judulAnak}
+              menyatu={pathname === '/arah-saya' && !judulAnak}
+              diAreaAkun={diAreaAkun}
+              labelAkun={TEKS_NAVIGASI_V2.tombolAkunLabel}
+              onAkun={() => {
+                if (pathname !== '/akun') router.push('/akun' as any);
+              }}
+              onKembali={kembaliAtas}
+            />
+          ) : null}
 
           <Main
             id="konten-utama"
             tabIndex={-1}
             style={StyleSheet.flatten([s.main, { backgroundColor: latarIsi }])}
           >
-            <Animated.View style={StyleSheet.flatten([s.isiAnimasi, pakaiSidebar && s.mainDesktop, { opacity: muncul }])}>
+            <Animated.View style={StyleSheet.flatten([s.isiAnimasi, pakaiSidebar && s.mainDesktop, { opacity: muncul, transform: [{ translateY: muncul.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }])}>
               {TANPA_GULIR_HALAMAN.has(pathname) ? (
                 <View
                   style={StyleSheet.flatten([

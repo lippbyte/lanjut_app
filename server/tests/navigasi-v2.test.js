@@ -478,9 +478,11 @@ describe('Arah Saya: pintu besar, tiga keadaan Arahku, jalur draf, langkah berik
 
     // Keadaan kosong, memuat, galat + tombol Coba lagi di layar ArahSayaV2
     const layar = baca('components/screens/v2/ArahSayaV2.tsx');
-    assert.match(layar, /<PlaceholderMemuat/);
+    const ui = baca('components/screens/v2/ArahSayaUI.tsx');
+    assert.match(ui, /<PlaceholderMemuat/);
+    assert.match(layar, /<KerangkaArahSaya/);
     assert.match(layar, /<KeadaanGalat[\s\S]*onCobaLagi=\{data\.muatUlang\}/);
-    assert.match(layar, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/);
+    assert.match(ui, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/);
     assert.equal(arahSaya.aksiKosongLangkah(true).href, '/discover');
     assert.equal(arahSaya.aksiKosongLangkah(false).href, '/langkah-saya');
   });
@@ -524,8 +526,8 @@ describe('Teks, aksesibilitas, reduce motion, dan tombol kembali', () => {
     assert.match(tb, /<Sentuh[\s\S]*peran="link"[\s\S]*label=\{t\.label\}[\s\S]*saatIni=\{sedang\}/);
     assert.match(tb, /<IkonTab nama=\{t\.ikon\} terisi=\{sedang\} warnaIkon=\{warnaIkon\} \/>/);
     assert.match(tb, /<Teks[\s\S]*?>\s*\{t\.label\}\s*<\/Teks>/, 'tab harus menampilkan label teks, bukan hanya ikon');
-    assert.match(tb, /fontFamily: keluargaHuruf\.badanTebal/);
-    assert.match(tb, /pilAktif/);
+    assert.match(tb, /fontFamily: keluargaHuruf\.judulTebal/);
+    assert.match(tb, /<PilIkon aktif=\{sedang\}>/);
     assert.doesNotMatch(tb, /\b(Pressable|TouchableOpacity|TouchableHighlight)\b/);
     assert.doesNotMatch(tb, /peran="tab"/);
     assert.equal((tb.match(/peran="link"/g) || []).length, 1);
@@ -544,7 +546,9 @@ describe('Teks, aksesibilitas, reduce motion, dan tombol kembali', () => {
     }
     const shell = baca('components/screens/v2/AppShellV2.tsx');
     assert.match(shell, /const kurangiGerak = useKurangiGerak\(\);/);
-    assert.match(shell, /if \(!gerakBoleh\(kurangiGerak\)\) \{\n\s+muncul\.setValue\(1\);/);
+    // Restore v1: animasi pindah halaman ada di useTransisiHalaman (AppBarV2) dan tunduk pada Kurangi gerakan.
+    assert.match(shell, /useTransisiHalaman\(pathname\)/);
+    assert.match(baca('components/screens/v2/AppBarV2.tsx'), /if \(!gerakBoleh\(kurangiGerak\)\) \{\n\s+nilai\.setValue\(1\);/);
     const arah = baca('components/screens/v2/ArahSayaV2.tsx');
     assert.match(arah, /animationType=\{kurangiGerak \? 'none' : 'slide'\}/);
   });

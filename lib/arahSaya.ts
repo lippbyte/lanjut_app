@@ -158,6 +158,15 @@ export function keadaanArahku(p: {
   return { keadaan: 'belum_memilih', chip: [], adaIdDrafTerbuang: false };
 }
 
+/**
+ * Baris keterangan kartu tujuan: jalur dan tanggal target. Jalur yang sama sudah tampil sebagai chip
+ * di bawah kartu, jadi tidak diulang (restore v1, 15 Des 2026). Tanpa chip, jalur tetap tampil.
+ */
+export function metaTujuan(t: { jalur: string | null; target: string | null }, labelChip: readonly string[]): string {
+  const jalur = t.jalur && labelChip.includes(t.jalur) ? null : t.jalur;
+  return [jalur, t.target].filter(Boolean).join(' · ');
+}
+
 export type TujuanFokus = {
   id: string;
   judul: string;

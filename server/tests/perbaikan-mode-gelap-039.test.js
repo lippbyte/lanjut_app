@@ -214,8 +214,9 @@ describe('Maskot PengantarV2, label TabBarV2 font besar, dan kebocoran istilah v
     const tb = baca('components/screens/v2/TabBarV2.tsx');
     assert.match(tb, /baris=\{2\}/);
     assert.doesNotMatch(tb, /baris=\{1\}|numberOfLines=\{1\}/);
-    assert.match(tb, /paddingHorizontal:\s*0/);
-    assert.match(tb, /labelTab:\s*\{\s*width:\s*'100%',?\s*\}/);
+    // Restore v1: label memakai lebar penuh kolom tab; tidak ada padding horizontal ekstra pada label.
+    assert.match(tb, /labelTab:\s*\{\s*width:\s*'100%',/);
+    assert.doesNotMatch(tb, /labelTab:[^}]*padding/);
     // Diperbarui LANJUT_049: memakai peran="link" saatIni={sedang} di dalam landmark <Nav>
     assert.match(tb, /<Sentuh[\s\S]*peran="link"[\s\S]*label=\{t\.label\}[\s\S]*saatIni=\{sedang\}/);
     assert.match(tb, /<IkonTab nama=\{t\.ikon\} terisi=\{sedang\} warnaIkon=\{warnaIkon\} \/>/);

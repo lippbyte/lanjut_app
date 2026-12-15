@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useArahSaya } from '../../../hooks/useArahSaya';
 import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
@@ -11,6 +11,7 @@ import {
   daftarPintuArahSaya,
   isiKartuLangkah,
   isiKosongLangkah,
+  metaTujuan,
   tampilkanJelajah,
   teksJalurBelumDipilih,
   teksSapaanV2,
@@ -22,8 +23,19 @@ import { alatBelajarAktif, discoverAktif, jalurTujuanAktif, kelolaDataAkunAktif,
 import { ALAT_BELAJAR_V2 } from '../../../lib/navigasiV2';
 import { useSesi } from '../../../providers/AuthProvider';
 import { garis, radius, ruang, ukuran } from '../../../theme/v2';
-import { useTemaV2 } from '../../../theme/v2/konteks';
-import { BarisDaftar, Ikon, Kartu, KeadaanGalat, PlaceholderMemuat, Sentuh, Teks, Tombol } from '../../v2';
+import { GayaHurufV1, useTemaV2 } from '../../../theme/v2/konteks';
+import { BarisDaftar, Ikon, KeadaanGalat, Sentuh, Teks, Tombol } from '../../v2';
+import {
+  BilahProgres,
+  ChipArah,
+  Eyebrow,
+  KartuBeranda,
+  KepalaBeranda,
+  KerangkaArahSaya,
+  KosongBeranda,
+  LembarBeranda,
+  Muncul,
+} from './ArahSayaUI';
 import { DialogV2 } from './DialogV2';
 import { GridResponsifV2 } from './GridResponsifV2';
 import { GerbangArahV2 } from './KecenderunganV2';
@@ -70,208 +82,177 @@ export function ArahSayaV2() {
   };
 
   return (
-    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
-      <Teks varian="h1">{teksSapaanV2(pengguna)}</Teks>
+    <>
+      <GayaHurufV1>
+        <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
+          <KepalaBeranda mobile={!pakaiSidebar}>
+            <Teks varian="h1">{teksSapaanV2(pengguna)}</Teks>
+          </KepalaBeranda>
 
-      {data.memuat ? (
-        <View style={s.seksi}>
-          <PlaceholderMemuat baris={2} label={TEKS_ARAH_SAYA.memuatLabel} />
-          <PlaceholderMemuat baris={3} label={TEKS_ARAH_SAYA.memuatLabel} />
-        </View>
-      ) : data.galatJaringan ? (
-        <KeadaanGalat
-          judul={TEKS_ARAH_SAYA.galatJudul}
-          pesan={TEKS_ARAH_SAYA.galatPesan}
-          onCobaLagi={data.muatUlang}
-        />
-      ) : (
-        <>
-          <View style={adalahDesktop ? s.barisRingkasDesktop : s.tumpukSeksi}>
-            {data.arahku.keadaan === 'tidak_diketahui' ? null : (
-            <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
-              <Teks varian="h2">{TEKS_ARAH_SAYA.arahkuJudul}</Teks>
-              {data.tujuanFokus ? (
-                <>
-                  <KartuTujuan tujuan={data.tujuanFokus} onPress={() => router.push('/jalur-tujuan' as any)} />
-                  {data.tujuanFokus.jalurBelumDipilih ? (
-                    <BarisPilihJalur jalur={data.tujuanFokus.jalurBelumDipilih} pilihJalur={data.pilihJalur} />
-                  ) : null}
-                </>
-              ) : null}
-              {data.arahku.keadaan === 'ada_jalur' ? (
-                <View style={s.daftarChip}>
-                  {data.arahku.chip.map((c) => (
-                    <Sentuh
-                      key={c.id}
-                      peran="button"
-                      label={c.label}
-                      onPress={bukaChipArah}
-                      gaya={({ ditekan, hover }) => [
-                        s.chip,
-                        {
-                          backgroundColor: ditekan || hover ? warna.brand : warna.permukaanLembut,
-                          borderColor: warna.aksen,
-                        },
-                      ]}
-                    >
-                      <Teks varian="badanKecil" warna="teks" gaya={s.chipTeks}>
-                        {c.label}
-                      </Teks>
-                      <Ikon nama="panah" ukuran={ukuran.ikon} warna={warna.aksen} />
-                    </Sentuh>
-                  ))}
-                  {data.tujuanDimuat && !data.tujuanFokus ? (
-                    <View style={s.barisTanpaTujuan}>
-                      <Teks varian="badanKecil" warna="teksSekunder">
-                        {TEKS_ARAH_SAYA.tanpaTujuan}
-                      </Teks>
-                      <Tombol
-                        varian="teks"
-                        label={TEKS_ARAH_SAYA.aksiTulisTujuan}
-                        onPress={() => router.push('/jalur-tujuan-tulis' as any)}
-                      />
+          <LembarBeranda mobile={!pakaiSidebar}>
+            {data.memuat ? (
+              <KerangkaArahSaya label={TEKS_ARAH_SAYA.memuatLabel} />
+            ) : data.galatJaringan ? (
+              <KeadaanGalat judul={TEKS_ARAH_SAYA.galatJudul} pesan={TEKS_ARAH_SAYA.galatPesan} onCobaLagi={data.muatUlang} />
+            ) : (
+              <>
+                <View style={adalahDesktop ? s.barisRingkasDesktop : s.tumpukSeksi}>
+                  {data.arahku.keadaan === 'tidak_diketahui' ? null : (
+                    <Muncul urutan={0}>
+                      <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
+                        <Teks varian="h2">{TEKS_ARAH_SAYA.arahkuJudul}</Teks>
+                        {data.tujuanFokus ? (
+                          <>
+                            <KartuTujuan
+                              tujuan={data.tujuanFokus}
+                              labelChip={data.arahku.chip.map((c) => c.label)}
+                              onPress={() => router.push('/jalur-tujuan' as any)}
+                            />
+                            {data.tujuanFokus.jalurBelumDipilih ? (
+                              <BarisPilihJalur jalur={data.tujuanFokus.jalurBelumDipilih} pilihJalur={data.pilihJalur} />
+                            ) : null}
+                          </>
+                        ) : null}
+                        {data.arahku.keadaan === 'ada_jalur' ? (
+                          <View style={s.daftarChip}>
+                            {data.arahku.chip.map((c) => (
+                              <ChipArah key={c.id} label={c.label} onPress={bukaChipArah} />
+                            ))}
+                            {data.tujuanDimuat && !data.tujuanFokus ? (
+                              <View style={s.barisTanpaTujuan}>
+                                <Teks varian="badanKecil" warna="teksSekunder">
+                                  {TEKS_ARAH_SAYA.tanpaTujuan}
+                                </Teks>
+                                <Tombol
+                                  varian="teks"
+                                  label={TEKS_ARAH_SAYA.aksiTulisTujuan}
+                                  onPress={() => router.push('/jalur-tujuan-tulis' as any)}
+                                />
+                              </View>
+                            ) : null}
+                          </View>
+                        ) : data.arahku.keadaan === 'belum_tahu' ? (
+                          <View
+                            style={StyleSheet.flatten([
+                              s.barisBelumTahu,
+                              { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
+                            ])}
+                          >
+                            <Teks varian="badanKecil" warna="teksSekunder" gaya={s.barisPenuh}>
+                              {TEKS_ARAH_SAYA.belumTahu}
+                            </Teks>
+                            {SAKLAR.jalurTujuan ? (
+                              <Tombol varian="teks" label={TEKS_ARAH_SAYA.aksiEksplorasi} onPress={() => router.push('/jalur-tujuan' as any)} />
+                            ) : null}
+                            <Tombol varian="teks" label={TEKS_ARAH_SAYA.ubahArah} onPress={() => setBukaArah(true)} />
+                          </View>
+                        ) : (
+                          <KartuBeranda varian="lembut" label={TEKS_ARAH_SAYA.pilihArahmu} onPress={() => setBukaArah(true)}>
+                            <Teks varian="judulKecil">{TEKS_ARAH_SAYA.pilihArahmu}</Teks>
+                          </KartuBeranda>
+                        )}
+                      </View>
+                    </Muncul>
+                  )}
+
+                  <Muncul urutan={1}>
+                    <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
+                      <Teks varian="h2">{TEKS_ARAH_SAYA.langkahJudul}</Teks>
+                      {data.langkah ? (
+                        <KartuLangkahUtama
+                          kartu={isiKartuLangkah(data.langkah, data.tujuanFokus)}
+                          semuaLangkah={data.langkah.href === '/langkah-saya'}
+                          onPress={() => router.push({ pathname: data.langkah!.href, params: data.langkah!.params } as any)}
+                          onSemuaLangkah={() => router.push('/langkah-saya' as any)}
+                        />
+                      ) : (
+                        <KosongBeranda
+                          judul={kosong.judul}
+                          teks={kosong.teks}
+                          label={kosong.label}
+                          onPress={() => router.push({ pathname: kosong.href, params: kosong.params } as any)}
+                        />
+                      )}
                     </View>
-                  ) : null}
+                  </Muncul>
                 </View>
-              ) : data.arahku.keadaan === 'belum_tahu' ? (
-                <View
-                  style={StyleSheet.flatten([
-                    s.barisBelumTahu,
-                    { backgroundColor: warna.permukaan, borderColor: warna.garisKontrol },
-                  ])}
-                >
-                  <Teks varian="badanKecil" warna="teksSekunder" gaya={s.barisPenuh}>
-                    {TEKS_ARAH_SAYA.belumTahu}
-                  </Teks>
-                  {SAKLAR.jalurTujuan ? (
-                    <Tombol varian="teks" label={TEKS_ARAH_SAYA.aksiEksplorasi} onPress={() => router.push('/jalur-tujuan' as any)} />
-                  ) : null}
-                  <Tombol varian="teks" label={TEKS_ARAH_SAYA.ubahArah} onPress={() => setBukaArah(true)} />
-                </View>
-              ) : (
-                <Kartu
-                  varian="lembut"
-                  judul={TEKS_ARAH_SAYA.pilihArahmu}
-                  onPress={() => setBukaArah(true)}
-                />
-              )}
-            </View>
+
+                {tampilJelajah || PINTU.length > 0 ? (
+                  <Muncul urutan={2}>
+                    <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
+                      {tampilJelajah ? (
+                        <KartuBeranda
+                          ikon="jelajah"
+                          label={TEKS_ARAH_SAYA.pintuJelajahJudul}
+                          petunjuk={TEKS_ARAH_SAYA.pintuJelajahKeterangan}
+                          onPress={() => router.push('/discover' as any)}
+                        >
+                          <Teks varian="judulKecil">{TEKS_ARAH_SAYA.pintuJelajahJudul}</Teks>
+                          <Teks varian="badanKecil" warna="teksSekunder">
+                            {TEKS_ARAH_SAYA.pintuJelajahKeterangan}
+                          </Teks>
+                        </KartuBeranda>
+                      ) : null}
+                      {PINTU.map((p) => (
+                        <KartuBeranda key={p.id} ikon="rekamJejak" label={p.judul} petunjuk={p.keterangan} onPress={() => router.push(p.href as any)}>
+                          <Teks varian="judulKecil">{p.judul}</Teks>
+                          <Teks varian="badanKecil" warna="teksSekunder">
+                            {p.keterangan}
+                          </Teks>
+                        </KartuBeranda>
+                      ))}
+                    </GridResponsifV2>
+                  </Muncul>
+                ) : null}
+
+                {SAKLAR.alatBelajar ? (
+                  <Muncul urutan={3}>
+                    <View style={s.seksi}>
+                      <Sentuh
+                        peran="button"
+                        label={TEKS_ARAH_SAYA.alatBelajarJudul}
+                        terbuka={alatTerbuka}
+                        kontrole="daftar-alat-belajar-v2"
+                        onPress={() => setAlatTerbuka((v) => !v)}
+                        gaya={({ ditekan, hover }) => [
+                          s.lipatTombol,
+                          {
+                            backgroundColor: ditekan ? warna.brand : hover ? warna.permukaanLembut : warna.permukaan,
+                            borderColor: warna.garisHalus,
+                          },
+                        ]}
+                      >
+                        <Teks varian="judulKecil" gaya={s.fleks}>
+                          {TEKS_ARAH_SAYA.alatBelajarJudul}
+                        </Teks>
+                        <Ikon nama={alatTerbuka ? 'bawah' : 'panah'} ukuran={ukuran.ikon} warna={warna.teksSekunder} />
+                      </Sentuh>
+                      {alatTerbuka ? (
+                        <View
+                          nativeID="daftar-alat-belajar-v2"
+                          style={StyleSheet.flatten([
+                            s.daftarAlat,
+                            { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
+                          ])}
+                        >
+                          {ALAT_BELAJAR_V2.map((a, idx) => (
+                            <BarisDaftar
+                              key={a.id}
+                              judul={a.label}
+                              pemisah={idx < ALAT_BELAJAR_V2.length - 1}
+                              onPress={() => router.push(a.href as any)}
+                            />
+                          ))}
+                        </View>
+                      ) : null}
+                    </View>
+                  </Muncul>
+                ) : null}
+              </>
             )}
-
-            <View style={adalahDesktop ? s.kolomSeksi : s.seksi}>
-              <Teks varian="h2">{TEKS_ARAH_SAYA.langkahJudul}</Teks>
-              {data.langkah ? (
-                <>
-                  <Kartu
-                    varian="brand"
-                    sorot
-                    {...isiKartuLangkah(data.langkah, data.tujuanFokus)}
-                    onPress={() => router.push({ pathname: data.langkah!.href, params: data.langkah!.params } as any)}
-                  />
-                  {data.langkah.href === '/langkah-saya' ? (
-                    <Tombol varian="teks" label={TEKS_ARAH_SAYA.aksiSemuaLangkah} onPress={() => router.push('/langkah-saya' as any)} />
-                  ) : null}
-                </>
-              ) : (
-                <View
-                  style={StyleSheet.flatten([
-                    s.kosongKartu,
-                    { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-                  ])}
-                >
-                  <View
-                    style={StyleSheet.flatten([s.lingkaranMaskot, { backgroundColor: warna.latarMaskot }])}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                  >
-                    <Image
-                      source={require('../../../assets/mascot-blue.png')}
-                      style={s.maskot}
-                      resizeMode="contain"
-                      accessible={false}
-                    />
-                  </View>
-                  <Teks varian="judulKecil" rata="center">
-                    {kosong.judul}
-                  </Teks>
-                  <Teks varian="badanKecil" warna="teksSekunder" rata="center">
-                    {kosong.teks}
-                  </Teks>
-                  <Tombol
-                    varian="utama"
-                    label={kosong.label}
-                    onPress={() => router.push({ pathname: kosong.href, params: kosong.params } as any)}
-                  />
-                </View>
-              )}
-            </View>
-          </View>
-
-          {tampilJelajah || PINTU.length > 0 ? (
-            <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
-              {tampilJelajah ? (
-                <Kartu
-                  varian="biasa"
-                  judul={TEKS_ARAH_SAYA.pintuJelajahJudul}
-                  keterangan={TEKS_ARAH_SAYA.pintuJelajahKeterangan}
-                  onPress={() => router.push('/discover' as any)}
-                />
-              ) : null}
-              {PINTU.map((p) => (
-                <Kartu
-                  varian="biasa"
-                  key={p.id}
-                  judul={p.judul}
-                  keterangan={p.keterangan}
-                  onPress={() => router.push(p.href as any)}
-                />
-              ))}
-            </GridResponsifV2>
-          ) : null}
-
-          {SAKLAR.alatBelajar ? (
-            <View style={s.seksi}>
-              <Sentuh
-                peran="button"
-                label={TEKS_ARAH_SAYA.alatBelajarJudul}
-                terbuka={alatTerbuka}
-                kontrole="daftar-alat-belajar-v2"
-                onPress={() => setAlatTerbuka((v) => !v)}
-                gaya={({ ditekan, hover }) => [
-                  s.lipatTombol,
-                  {
-                    backgroundColor: ditekan ? warna.brand : hover ? warna.permukaanLembut : warna.permukaan,
-                    borderColor: warna.garisKontrol,
-                  },
-                ]}
-              >
-                <Teks varian="judulKecil" gaya={s.fleks}>
-                  {TEKS_ARAH_SAYA.alatBelajarJudul}
-                </Teks>
-                <Ikon nama={alatTerbuka ? 'bawah' : 'panah'} ukuran={ukuran.ikon} warna={warna.teksSekunder} />
-              </Sentuh>
-              {alatTerbuka ? (
-                <View
-                  nativeID="daftar-alat-belajar-v2"
-                  style={StyleSheet.flatten([
-                    s.daftarAlat,
-                    { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-                  ])}
-                >
-                  {ALAT_BELAJAR_V2.map((a, idx) => (
-                    <BarisDaftar
-                      key={a.id}
-                      judul={a.label}
-                      pemisah={idx < ALAT_BELAJAR_V2.length - 1}
-                      onPress={() => router.push(a.href as any)}
-                    />
-                  ))}
-                </View>
-              ) : null}
-            </View>
-          ) : null}
-        </>
-      )}
+          </LembarBeranda>
+        </View>
+      </GayaHurufV1>
 
       <DialogV2
         terbuka={bukaArah}
@@ -288,7 +269,38 @@ export function ArahSayaV2() {
           </View>
         </View>
       </DialogV2>
-    </View>
+    </>
+  );
+}
+
+/** Langkah berikutnya: satu-satunya kartu biru penuh di layar (aksi utama), dengan tombol bundar di kanan. */
+function KartuLangkahUtama({
+  kartu,
+  semuaLangkah,
+  onPress,
+  onSemuaLangkah,
+}: {
+  kartu: { judul: string; keterangan?: string };
+  semuaLangkah: boolean;
+  onPress: () => void;
+  onSemuaLangkah: () => void;
+}) {
+  return (
+    <>
+      <KartuBeranda varian="lembut" aksi="bulat" label={kartu.judul} petunjuk={kartu.keterangan} onPress={onPress}>
+        <Teks varian="judulKecil">{kartu.judul}</Teks>
+        {kartu.keterangan ? (
+          <Teks varian="badanKecil" warna="teksSekunder">
+            {kartu.keterangan}
+          </Teks>
+        ) : null}
+      </KartuBeranda>
+      {semuaLangkah ? (
+        <View style={s.tautanSejajar}>
+          <Tombol varian="teks" label={TEKS_ARAH_SAYA.aksiSemuaLangkah} onPress={onSemuaLangkah} />
+        </View>
+      ) : null}
+    </>
   );
 }
 
@@ -296,20 +308,16 @@ export function ArahSayaV2() {
  * Tujuan yang sedang difokuskan. Progres hanya tampil bila ada langkah aktif yang terhubung
  * (tanpa angka karangan); batang diberi label teks "x/y langkah", bukan hanya warna.
  */
-function KartuTujuan({ tujuan, onPress }: { tujuan: TujuanFokus; onPress: () => void }) {
-  const { warna } = useTemaV2();
+function KartuTujuan({ tujuan, labelChip, onPress }: { tujuan: TujuanFokus; labelChip: readonly string[]; onPress: () => void }) {
   const ringkas = tujuan.total > 0 ? teksRingkasLangkah(tujuan.selesai, tujuan.total) : null;
-  const meta = [tujuan.jalur, tujuan.target].filter(Boolean).join(' · ');
+  const meta = metaTujuan(tujuan, labelChip);
   const lain = tujuan.lainnya > 0 ? teksTujuanLain(tujuan.lainnya) : null;
   return (
-    <Kartu
-      varian="biasa"
-      labelAksi={[`${TEKS_ARAH_SAYA.labelTujuan}: ${tujuan.judul}`, meta, lain].filter(Boolean).join('. ')}
+    <KartuBeranda
+      label={[`${TEKS_ARAH_SAYA.labelTujuan}: ${tujuan.judul}`, tujuan.jalur, tujuan.target, lain].filter(Boolean).join('. ')}
       onPress={onPress}
     >
-      <Teks varian="keterangan" warna="teksSekunder">
-        {TEKS_ARAH_SAYA.labelTujuan}
-      </Teks>
+      <Eyebrow>{TEKS_ARAH_SAYA.labelTujuan}</Eyebrow>
       <Teks varian="judulKecil">{tujuan.judul}</Teks>
       {meta ? (
         <Teks varian="badanKecil" warna="teksSekunder">
@@ -318,19 +326,7 @@ function KartuTujuan({ tujuan, onPress }: { tujuan: TujuanFokus; onPress: () => 
       ) : null}
       {ringkas ? (
         <View style={s.progresTujuan}>
-          <View
-            accessibilityRole="progressbar"
-            accessibilityLabel={ringkas}
-            accessibilityValue={{ min: 0, max: tujuan.total, now: tujuan.selesai }}
-            style={StyleSheet.flatten([s.batangLatar, { backgroundColor: warna.kerangka }])}
-          >
-            <View
-              style={StyleSheet.flatten([
-                s.batangIsi,
-                { width: `${Math.round((tujuan.selesai / tujuan.total) * 100)}%`, backgroundColor: warna.aksen },
-              ])}
-            />
-          </View>
+          <BilahProgres selesai={tujuan.selesai} total={tujuan.total} label={ringkas} />
           <Teks varian="keterangan" warna="teksSekunder" angkaTabular>
             {ringkas}
           </Teks>
@@ -341,7 +337,7 @@ function KartuTujuan({ tujuan, onPress }: { tujuan: TujuanFokus; onPress: () => 
           {lain}
         </Teks>
       ) : null}
-    </Kartu>
+    </KartuBeranda>
   );
 }
 
@@ -382,18 +378,11 @@ function BarisPilihJalur({
 }
 
 const s = StyleSheet.create({
+  // Tombol teks punya bantalan sentuh 16 pt; ditarik ke kiri supaya hurufnya sejajar tepi isi.
+  tautanSejajar: { marginLeft: -ruang.r2 },
   progresTujuan: {
     gap: ruang.r1,
     paddingTop: ruang.r1,
-  },
-  batangLatar: {
-    height: ruang.r1,
-    borderRadius: radius.pil,
-    overflow: 'hidden',
-  },
-  batangIsi: {
-    height: ruang.r1,
-    borderRadius: radius.pil,
   },
   barisTanpaTujuan: {
     width: '100%',
@@ -403,9 +392,7 @@ const s = StyleSheet.create({
     gap: ruang.r1,
   },
   wadah: {
-    paddingHorizontal: ruang.tepi,
-    paddingVertical: ruang.r3,
-    gap: ruang.r3,
+    flexGrow: 1,
   },
   wadahDesktop: {
     paddingVertical: ruang.r4,
@@ -441,19 +428,6 @@ const s = StyleSheet.create({
     flexWrap: 'wrap',
     gap: ruang.r1,
   },
-  chip: {
-    maxWidth: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: ruang.r1,
-    paddingHorizontal: ruang.r2,
-    paddingVertical: ruang.r1,
-    borderRadius: radius.pil,
-    borderWidth: garis.tipis,
-  },
-  chipTeks: {
-    flexShrink: 1,
-  },
   barisBelumTahu: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -461,26 +435,8 @@ const s = StyleSheet.create({
     gap: ruang.r2,
     paddingHorizontal: ruang.r2,
     paddingVertical: ruang.r1,
-    borderRadius: radius.sedang,
+    borderRadius: radius.besar,
     borderWidth: garis.tipis,
-  },
-  kosongKartu: {
-    alignItems: 'center',
-    gap: ruang.r2,
-    padding: ruang.r3,
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
-  },
-  lingkaranMaskot: {
-    width: ukuran.lingkaranIkon,
-    height: ukuran.lingkaranIkon,
-    borderRadius: radius.pil,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  maskot: {
-    width: ukuran.ikonBesar,
-    height: ukuran.ikonBesar,
   },
   lipatTombol: {
     flexDirection: 'row',
@@ -488,11 +444,11 @@ const s = StyleSheet.create({
     gap: ruang.r2,
     paddingHorizontal: ruang.r2,
     paddingVertical: ruang.r1,
-    borderRadius: radius.sedang,
+    borderRadius: radius.besar,
     borderWidth: garis.tipis,
   },
   daftarAlat: {
-    borderRadius: radius.sedang,
+    borderRadius: radius.besar,
     borderWidth: garis.tipis,
     paddingHorizontal: ruang.r2,
   },

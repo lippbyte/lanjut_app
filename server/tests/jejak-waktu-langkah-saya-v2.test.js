@@ -136,7 +136,7 @@ describe('Saklar mati vs menyala: isolasi v1 dan sambungan navigasi v2', () => {
     // Sprint 01B: Arah Saya tidak lagi mengulang tab sebagai kartu; Langkah Saya dijangkau lewat
     // tab dan lewat tombol "Semua langkah" di bawah kartu Langkah berikutnya.
     assert.deepEqual(arahSaya.daftarPintuArahSaya({ discover: false, jalurTujuan: false, portofolio: false }), []);
-    assert.match(baca('components/screens/v2/ArahSayaV2.tsx'), /aksiSemuaLangkah[\s\S]*?router\.push\('\/langkah-saya'/);
+    assert.match(baca('components/screens/v2/ArahSayaV2.tsx'), /onSemuaLangkah=\{[\s\S]*?router\.push\('\/langkah-saya'/);
 
     // Peta navigasi dan RUTE_V1_DIGANTIKAN_V2 mencatat penggantian beserta alasan
     const peta = baca('docs/peta-navigasi-v2.md');
@@ -390,7 +390,8 @@ describe('Keadaan kosong (maskot #B4E1EB dua mode), memuat, galat, aksesibilitas
       'components/screens/v2/JejakWaktuV2.tsx',
       'components/screens/v2/LangkahSayaV2.tsx',
     ]) {
-      const s = baca(rel);
+      // Restore v1: keadaan kosong, kerangka memuat, dan bilah progres Arah Saya pindah ke ArahSayaUI.
+      const s = baca(rel) + (rel.endsWith('ArahSayaV2.tsx') ? baca('components/screens/v2/ArahSayaUI.tsx') : '');
       assert.match(s, /backgroundColor:\s*warna\.latarMaskot/, `${rel} wajib memakai warna.latarMaskot pada lingkaran maskot`);
       assert.match(s, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/, `${rel} wajib memakai aset maskot asli`);
       assert.match(s, /<PlaceholderMemuat/, `${rel} wajib punya kerangka memuat`);
