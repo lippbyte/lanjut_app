@@ -10,7 +10,7 @@ import {
   useSimpanButirV2,
 } from '../../../hooks/useRekamJejakV2';
 import { useResponsifV2 } from '../../../hooks/useResponsifV2';
-import { formatTanggal } from '../../../lib/linimasa';
+import { formatTanggalInstan } from '../../../lib/linimasa';
 import {
   BATAS_ISIAN,
   JENIS_BUTIR,
@@ -48,7 +48,7 @@ import { FotoTerlindungV2, SeksiFotoV2 } from './RekamJejakFotoV2';
 
 const PERILAKU_PAPAN_KETIK = Platform.OS === 'ios' ? 'padding' : undefined;
 
-const tanggalButir = (b: ButirBukti) => formatTanggal(b.tanggal_karya ?? b.dibuat_pada);
+const tanggalButir = (b: ButirBukti) => formatTanggalInstan(b.tanggal_karya ?? b.dibuat_pada);
 
 function useKeadaanDaftarV2() {
   const daftar = useDaftarButirV2();

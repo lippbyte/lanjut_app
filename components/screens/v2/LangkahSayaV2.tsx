@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Constants from 'expo-constants';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import type {
   ButirDaftarPeriksa,
@@ -29,6 +29,7 @@ import {
   tampilanMateri,
   teksHitungMundur,
 } from '../../../lib/eventSekolah';
+import { TEKS_ARAH_SAYA } from '../../../lib/arahSaya';
 import { alatBelajarAktif } from '../../../lib/fiturApp';
 import {
   OPSI_JALUR_SELEKSI_LANGKAH,
@@ -36,6 +37,7 @@ import {
   TEKS_LANGKAH_SAYA,
   aksiKosongLangkahSaya,
   aksiTambahRisetProdi,
+  dahulukanButir,
   kalimatProgresLangkah,
   kelompokkanProdiPerRumpun,
   labelHapusButirPribadi,
@@ -52,12 +54,15 @@ import { useSesi } from '../../../providers/AuthProvider';
 import { elevasi, garis, keluargaHuruf, radius, ruang, tataLetak, ukuran } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
 import {
-  HeaderLayar,
   Ikon,
   Isian,
   Kartu,
   KeadaanGalat,
   KeadaanKosong,
+  KotakCentang,
+  Lipat,
+  PanahLipat,
+  Percik,
   PesanStatus,
   PlaceholderMemuat,
   Sentuh,
@@ -65,8 +70,11 @@ import {
   Tombol,
   type RefTeksIsian,
 } from '../../v2';
+import { BilahProgres } from './ArahSayaUI';
 import { DialogV2 } from './DialogV2';
 import { GridResponsifV2 } from './GridResponsifV2';
+import { HalamanLangit, IlustrasiKosong } from './HalamanLangit';
+import { JejakProgres } from './JejakProgres';
 
 const UKURAN_KOTAK_CENTANG = ukuran.ikon + garis.fokus * 2;
 const ALAT_BELAJAR = alatBelajarAktif(Constants.expoConfig?.extra);
@@ -77,15 +85,24 @@ const PERILAKU_PAPAN_KETIK = Platform.OS === 'ios' ? 'padding' : undefined;
  * - Reskin daftar periksa dengan satu progres ringkas di atas ("3 dari 8 selesai" + batang progres).
  * - Kotak centang >= 44 pt dengan `accessibilityRole="checkbox"` dan `accessibilityState.checked`.
  * - Butir selesai tampil tenang (tanpa coretan agresif); kalimat hangat singkat saat semua selesai.
- * - Keadaan kosong memakai maskot kelinci di dalam lingkaran `warna.latarMaskot` di kedua mode.
+ * - Ilustrasi keadaan kosong mendampingi satu kelinci di kepala halaman.
  * - Mempertahankan seluruh perilaku data v1 (`kemajuan_pengguna`, `butir_pribadi`, dan `event_sekolah` SMP).
  */
 export function LangkahSayaV2() {
   const { warna } = useTemaV2();
-  const { pakaiSidebar, adalahDesktop } = useResponsifV2();
+  const { adalahDesktop } = useResponsifV2();
   const kurangiGerak = useKurangiGerak();
   const router = useRouter();
-  const params = useLocalSearchParams<{ jalurId?: string; tujuanId?: string }>();
+  const params = useLocalSearchParams<{
+    jalurId?: string;
+    tujuanId?: string;
+    sorot?: string;
+    tambah?: string;
+    saran?: string;
+    ditunda?: string;
+  }>();
+  // Konteks dari kartu "Langkah berikutnya": butir atau jadwal yang disorot.
+  const sorot = typeof params.sorot === 'string' ? params.sorot : undefined;
   const konteksParam = useMemo<FilterKonteksLangkah | undefined>(() => {
     if (typeof params.tujuanId === 'string' && params.tujuanId.trim()) {
       return { jenis: 'tujuan', id: params.tujuanId.trim() };
@@ -102,7 +119,8 @@ export function LangkahSayaV2() {
   const [formEventSmp, setFormEventSmp] = useState<{ event?: EventSekolah } | null>(null);
   const [modalRisetTerbuka, setModalRisetTerbuka] = useState(false);
   const [modalTambahTerbuka, setModalTambahTerbuka] = useState(false);
-  const [ditundaTerbuka, setDitundaTerbuka] = useState(false);
+  const [ditundaTerbuka, setDitundaTerbuka] = useState(params.ditunda === '1');
+  const [saranUtama, setSaranUtama] = useState<string | undefined>();
   const [ptnOpsionalTerbuka, setPtnOpsionalTerbuka] = useState(false);
   const [pengumumanStatus, setPengumumanStatus] = useState('');
   const fokusAksiRef = useRef<{ jenis: 'batal_hapus' | 'hapus' | 'status'; id?: string } | null>(null);
@@ -146,6 +164,15 @@ export function LangkahSayaV2() {
     setModalTambahTerbuka(true);
   };
 
+  // `tambah=1` membuka jendela tambah sekali; param dibuang agar muat ulang tidak membukanya lagi.
+  useEffect(() => {
+    if (params.tambah !== '1' || data.memuat || data.galatJaringan) return;
+    setSaranUtama(typeof params.saran === 'string' ? params.saran : undefined);
+    bukaModalTambah();
+    router.setParams({ tambah: undefined, saran: undefined } as any);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.tambah, data.memuat, data.galatJaringan]);
+
   const bukaJalurTujuan = () => {
     router.push('/jalur-tujuan' as any);
   };
@@ -154,6 +181,9 @@ export function LangkahSayaV2() {
     data.smp.bisaEvent && aksiKosong
       ? aksiKosong.label
       : TEKS_LANGKAH_SAYA.tambahLangkah;
+  // Kepala halaman sudah memuat tombol "Tambah langkah". Keadaan kosong tidak mengulang tombol utama yang sama persis
+  // di layar yang sama; ia hanya memakai tombolnya sendiri bila aksinya lain (mis. "Tambah jadwal" di SMP).
+  const tombolKosongSendiri = labelTombolKosong !== TEKS_LANGKAH_SAYA.tambahLangkah;
   const jalankanAksiKosong = () => {
     if (data.smp.bisaEvent && aksiKosong?.jenis === 'tambah_jadwal') {
       setFormEventSmp({});
@@ -169,15 +199,92 @@ export function LangkahSayaV2() {
     data.tampilanPtn !== 'lipatan_opsional' &&
     (!data.smp.bisaEvent || (data.smp.daftarEvent.length === 0 && formEventSmp === null));
 
-  const daftarKategoriTampil =
-    data.tampilanPtn === 'terbuka'
-      ? data.kategori
-      : data.kategoriPribadi;
+  const daftarKategoriTampil = dahulukanButir(
+    data.tampilanPtn === 'terbuka' ? data.kategori : data.kategoriPribadi,
+    sorot
+  );
+  // Kartu progres turun ke bawah daftar supaya butir sorotan terlihat tanpa menggulir. Tidak
+  // bergantung pada status centang, agar tata letak tidak melompat saat butirnya dicentang.
+  const sorotDiPuncak = !!sorot && daftarKategoriTampil[0]?.butir[0]?.id === sorot;
+  const kartuProgres = <KartuProgresV2 progres={data.progres} />;
+  // Jadwal SMP ada di bawah daftar; kalau itu yang diketuk, naikkan ke atas.
+  const jadwalDiAtas = data.smp.daftarEvent.some((e) => e.id === sorot);
+  const bagianJadwal = data.smp.bisaEvent ? (
+    <BagianJadwalSmpV2
+      smp={data.smp}
+      kelas={pengguna?.kelas ?? null}
+      form={formEventSmp}
+      setForm={setFormEventSmp}
+      sorot={sorot}
+    />
+  ) : null;
 
   const labelBagianDitunda = `${TEKS_LANGKAH_SAYA.bagianDitunda} (${data.butirDitunda.length})`;
+  // Datang karena semua langkah ditunda: bagiannya naik ke atas, sudah terbuka.
+  const ditundaDiAtas = params.ditunda === '1';
+  const bagianDitunda =
+    data.butirDitunda.length > 0 ? (
+      <View style={s.seksi}>
+        <Sentuh
+          peran="button"
+          label={labelBagianDitunda}
+          terbuka={ditundaTerbuka}
+          kontrole="daftar-langkah-ditunda-v2"
+          onPress={() => setDitundaTerbuka((v) => !v)}
+          tekan="baris"
+          gaya={() => [s.lipatTombol, { borderTopColor: warna.garisHalus }]}
+        >
+          <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
+            {labelBagianDitunda}
+          </Teks>
+          <PanahLipat terbuka={ditundaTerbuka} />
+        </Sentuh>
+
+        <Lipat terbuka={ditundaTerbuka} nativeID="daftar-langkah-ditunda-v2">
+          <View>
+            <BagianDitundaV2
+              butir={data.butirDitunda}
+              tujuanAktif={data.tujuanAktif}
+              jalurDisetujui={data.jalurDisetujui}
+              konfirmasiHapusId={konfirmasiHapusId}
+              sedangHapus={data.sedangHapusButir}
+              onAktifkan={(id) => {
+                fokusAksiRef.current = { jenis: 'status' };
+                data.tundaLangkah(id, false, () =>
+                  setPengumumanStatus(TEKS_LANGKAH_SAYA.statusDiaktifkan)
+                );
+              }}
+              onMintaHapus={(id) => {
+                fokusAksiRef.current = { jenis: 'batal_hapus', id };
+                setKonfirmasiHapusId(id);
+              }}
+              onBatalHapus={() => {
+                fokusAksiRef.current = konfirmasiHapusId ? { jenis: 'hapus', id: konfirmasiHapusId } : null;
+                setKonfirmasiHapusId(null);
+              }}
+              onKonfirmasiHapus={(id) => {
+                fokusAksiRef.current = { jenis: 'status' };
+                data.hapusButirPribadi(id, () => setPengumumanStatus(TEKS_LANGKAH_SAYA.statusDihapus));
+                setKonfirmasiHapusId(null);
+              }}
+            />
+          </View>
+        </Lipat>
+      </View>
+    ) : null;
 
   return (
-    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
+    <HalamanLangit
+      judul={TEKS_LANGKAH_SAYA.judul}
+      ringkasan={TEKS_LANGKAH_SAYA.ringkasan}
+      // Satu pendamping: kelinci di kepala halaman memegang piala saat semua langkah selesai (lihat KartuProgresV2).
+      pose={data.progres.status === 'selesai' ? 'piala' : 'membaca'}
+      aksi={
+        !data.memuat && !data.galatJaringan ? (
+          <Tombol varian="utama" label={TEKS_LANGKAH_SAYA.tambahLangkah} onPress={bukaModalTambah} />
+        ) : undefined
+      }
+    >
       {Platform.OS === 'web' ? (
         <View
           nativeID="status-langkah-saya"
@@ -188,15 +295,6 @@ export function LangkahSayaV2() {
           <Teks varian="keterangan">{pengumumanStatus}</Teks>
         </View>
       ) : null}
-
-      <View style={s.barisHeaderLangkah}>
-        <View style={s.judulHeaderLangkah}>
-          <HeaderLayar tanpaTepi judul={TEKS_LANGKAH_SAYA.judul} ringkasan={TEKS_LANGKAH_SAYA.ringkasan} />
-        </View>
-        {!data.memuat && !data.galatJaringan ? (
-          <Tombol varian="utama" label={TEKS_LANGKAH_SAYA.tambahLangkah} onPress={bukaModalTambah} />
-        ) : null}
-      </View>
 
       {!data.memuat && !data.galatJaringan && (data.jalurAktif.length > 0 || data.tujuanAktif.length > 0) ? (
         <View style={s.daftarPil} accessibilityRole="radiogroup" accessibilityLabel={TEKS_LANGKAH_SAYA.saringJalurLabel}>
@@ -252,18 +350,21 @@ export function LangkahSayaV2() {
           onCobaLagi={data.muatUlang}
         />
       ) : tidakAdaIsiSamaSekali ? (
-        <KartuKosongMaskot
+        <KartuKosongLangkah
           judul={TEKS_LANGKAH_SAYA.kosongJudul}
           teks={TEKS_LANGKAH_SAYA.kosongTeks}
-          labelTombol={labelTombolKosong}
+          labelTombol={tombolKosongSendiri ? labelTombolKosong : undefined}
           onTekan={jalankanAksiKosong}
           labelTombolKedua={TEKS_LANGKAH_SAYA.kosongTombolTujuan}
           onTekanKedua={bukaJalurTujuan}
         />
       ) : (
         <>
+          {jadwalDiAtas ? bagianJadwal : null}
+          {ditundaDiAtas ? bagianDitunda : null}
+
           {data.perluPilihJalur && data.tampilanPtn === 'terbuka' ? (
-            <KartuKosongMaskot
+            <KartuKosongLangkah
               judul={TEKS_LANGKAH_SAYA.pilihJalurJudul}
               teks={TEKS_LANGKAH_SAYA.pilihJalurTeks}
               labelTombol={aksiRisetProdi?.label}
@@ -279,13 +380,14 @@ export function LangkahSayaV2() {
 
           {daftarKategoriTampil.length > 0 ? (
             <>
-              <KartuProgresV2 progres={data.progres} />
+              {sorotDiPuncak ? null : kartuProgres}
 
               <GridResponsifV2 maksKolom={2} jarak={ruang.r3}>
                 {daftarKategoriTampil.map((k) => (
                   <KelompokLangkahV2
                     key={k.id}
                     kategori={k}
+                    sorot={sorot}
                     selesaiIds={data.selesaiIds}
                     pribadiIds={data.pribadiIds}
                     butirPribadiMap={data.butirPribadiMap}
@@ -322,9 +424,11 @@ export function LangkahSayaV2() {
                   />
                 ))}
               </GridResponsifV2>
+
+              {sorotDiPuncak ? kartuProgres : null}
             </>
           ) : data.filterKonteks.jenis !== 'semua' && data.butirDitunda.length === 0 ? (
-            <KartuKosongMaskot
+            <KartuKosongLangkah
               judul={TEKS_LANGKAH_SAYA.filterKosongJudul}
               teks={TEKS_LANGKAH_SAYA.filterKosongTeks}
               labelTombol={TEKS_LANGKAH_SAYA.filterResetSemua}
@@ -334,74 +438,17 @@ export function LangkahSayaV2() {
               }}
             />
           ) : data.tampilanPtn === 'lipatan_opsional' && data.butirDitunda.length === 0 ? (
-            <KartuKosongMaskot
+            <KartuKosongLangkah
               judul={TEKS_LANGKAH_SAYA.kosongJudul}
               teks={TEKS_LANGKAH_SAYA.kosongTeks}
-              labelTombol={TEKS_LANGKAH_SAYA.tambahLangkah}
+              labelTombol={undefined}
               onTekan={bukaModalTambah}
               labelTombolKedua={TEKS_LANGKAH_SAYA.kosongTombolTujuan}
               onTekanKedua={bukaJalurTujuan}
             />
           ) : null}
 
-          {data.butirDitunda.length > 0 ? (
-            <View style={s.seksi}>
-              <Sentuh
-                peran="button"
-                label={labelBagianDitunda}
-                terbuka={ditundaTerbuka}
-                kontrole="daftar-langkah-ditunda-v2"
-                onPress={() => setDitundaTerbuka((v) => !v)}
-                gaya={({ ditekan, hover }) => [
-                  s.lipatTombol,
-                  {
-                    backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
-                    borderColor: warna.garisKontrol,
-                  },
-                ]}
-              >
-                <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
-                  {labelBagianDitunda}
-                </Teks>
-                <Ikon
-                  nama={ditundaTerbuka ? 'bawah' : 'panah'}
-                  ukuran={ukuran.ikon}
-                  warna={warna.teksSekunder}
-                />
-              </Sentuh>
-
-              {ditundaTerbuka ? (
-                <View nativeID="daftar-langkah-ditunda-v2">
-                  <BagianDitundaV2
-                    butir={data.butirDitunda}
-                    tujuanAktif={data.tujuanAktif}
-                    jalurDisetujui={data.jalurDisetujui}
-                    konfirmasiHapusId={konfirmasiHapusId}
-                    sedangHapus={data.sedangHapusButir}
-                    onAktifkan={(id) => {
-                      fokusAksiRef.current = { jenis: 'status' };
-                      data.tundaLangkah(id, false, () =>
-                        setPengumumanStatus(TEKS_LANGKAH_SAYA.statusDiaktifkan)
-                      );
-                    }}
-                    onMintaHapus={(id) => {
-                      fokusAksiRef.current = { jenis: 'batal_hapus', id };
-                      setKonfirmasiHapusId(id);
-                    }}
-                    onBatalHapus={() => {
-                      fokusAksiRef.current = konfirmasiHapusId ? { jenis: 'hapus', id: konfirmasiHapusId } : null;
-                      setKonfirmasiHapusId(null);
-                    }}
-                    onKonfirmasiHapus={(id) => {
-                      fokusAksiRef.current = { jenis: 'status' };
-                      data.hapusButirPribadi(id, () => setPengumumanStatus(TEKS_LANGKAH_SAYA.statusDihapus));
-                      setKonfirmasiHapusId(null);
-                    }}
-                  />
-                </View>
-              ) : null}
-            </View>
-          ) : null}
+          {ditundaDiAtas ? null : bagianDitunda}
 
           {data.adaCatatanSnpmb ? (
             <Teks varian="keterangan" warna="teksSekunder">
@@ -417,13 +464,8 @@ export function LangkahSayaV2() {
                 terbuka={ptnOpsionalTerbuka}
                 kontrole="daftar-ptn-opsional-v2"
                 onPress={() => setPtnOpsionalTerbuka((v) => !v)}
-                gaya={({ ditekan, hover }) => [
-                  s.lipatTombol,
-                  {
-                    backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
-                    borderColor: warna.garisKontrol,
-                  },
-                ]}
+                tekan="baris"
+                gaya={() => [s.lipatTombol, { borderTopColor: warna.garisHalus }]}
               >
                 <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
                   {TEKS_LANGKAH_SAYA.ptnBagianJudul}
@@ -512,14 +554,7 @@ export function LangkahSayaV2() {
             </View>
           ) : null}
 
-          {data.smp.bisaEvent ? (
-            <BagianJadwalSmpV2
-              smp={data.smp}
-              kelas={pengguna?.kelas ?? null}
-              form={formEventSmp}
-              setForm={setFormEventSmp}
-            />
-          ) : null}
+          {jadwalDiAtas ? null : bagianJadwal}
         </>
       )}
 
@@ -537,14 +572,15 @@ export function LangkahSayaV2() {
         terbuka={modalTambahTerbuka}
         kurangiGerak={kurangiGerak}
         data={data}
+        saranUtama={saranUtama}
         onSuksesSimpan={() => setPengumumanStatus(TEKS_LANGKAH_SAYA.statusDitambah)}
         onTutup={() => setModalTambahTerbuka(false)}
       />
-    </View>
+    </HalamanLangit>
   );
 }
 
-function KartuKosongMaskot({
+function KartuKosongLangkah({
   judul,
   teks,
   labelTombol,
@@ -559,59 +595,48 @@ function KartuKosongMaskot({
   labelTombolKedua?: string;
   onTekanKedua?: () => void;
 }) {
-  const { warna } = useTemaV2();
   return (
-    <View
-      style={StyleSheet.flatten([
-        s.kosongKartu,
-        { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-      ])}
-    >
-      <View
-        style={StyleSheet.flatten([s.lingkaranMaskot, { backgroundColor: warna.latarMaskot }])}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Image
-          source={require('../../../assets/mascot-blue.png')}
-          style={s.maskot}
-          resizeMode="contain"
-          accessible={false}
-        />
-      </View>
-      <Teks varian="judulKecil" rata="center">
+    <View style={s.kosongKartu}>
+      <IlustrasiKosong objek="tabletPena" />
+      <Teks varian="h2" rata="center">
         {judul}
       </Teks>
       <Teks varian="badanKecil" warna="teksSekunder" rata="center">
         {teks}
       </Teks>
-      {labelTombol && onTekan ? <Tombol varian="utama" label={labelTombol} onPress={onTekan} /> : null}
+      {/* Jalan kosong menuju bendera: belum ada langkah, jalannya sudah terbuka. */}
+      <View style={s.jejakKosong}>
+        <JejakProgres selesai={0} total={0} />
+      </View>
+      {labelTombol && onTekan ? (
+        <View style={s.aksiKosong}>
+          <Tombol varian="utama" label={labelTombol} onPress={onTekan} />
+        </View>
+      ) : null}
       {labelTombolKedua && onTekanKedua ? (
-        <Tombol varian="teks" label={labelTombolKedua} onPress={onTekanKedua} />
+        <View style={s.aksiKosong}>
+          <Tombol varian="teks" label={labelTombolKedua} onPress={onTekanKedua} />
+        </View>
       ) : null}
     </View>
   );
 }
 
+/**
+ * Progres ringkas (UX Refinement 02, Seamless Companion): terbuka tanpa kotak. Angka, jejak setapak bersimpul satu per
+ * langkah menuju bendera, dan satu kalimat. Penyelesaian satu langkah adalah satu rangkaian: kotak terisi, simpulnya
+ * ikut tercap dan garis menuju ke sana terisi, dan bila semuanya selesai bendera berubah hijau, lencana "Selesai"
+ * muncul, serta kelinci di kepala halaman memegang piala (lihat `pose` di LangkahSayaV2). Dulu seluruhnya berupa
+ * panel hijau dengan kelinci kedua; satu pendamping saja yang bereaksi, dan kabar yang sama tetap teks.
+ */
 function KartuProgresV2({ progres }: { progres: Progres }) {
-  const { mode, warna } = useTemaV2();
+  const { warna } = useTemaV2();
   const semuaSelesai = progres.status === 'selesai';
-  const persen = persenProgres(progres);
   const ringkasan = teksRingkasanProgres(progres);
   const kalimat = kalimatProgresLangkah(progres.status);
-  const bayangan = mode === 'terang' ? elevasi.angkat : elevasi.datar;
 
   return (
-    <View
-      style={StyleSheet.flatten([
-        s.kartuProgres,
-        bayangan,
-        {
-          backgroundColor: semuaSelesai ? warna.suksesLatar : warna.permukaan,
-          borderColor: semuaSelesai ? warna.sukses : warna.garisHalus,
-        },
-      ])}
-    >
+    <View style={s.progres}>
       <View style={s.barisJudulProgres}>
         <Teks varian="judulKecil" warna="teks" angkaTabular gaya={s.fleks}>
           {ringkasan}
@@ -625,24 +650,7 @@ function KartuProgresV2({ progres }: { progres: Progres }) {
           </View>
         ) : null}
       </View>
-
-      <View
-        accessibilityRole="progressbar"
-        accessibilityLabel={TEKS_LANGKAH_SAYA.progresLabelAkses}
-        accessibilityValue={{ min: 0, max: progres.total, now: progres.selesai }}
-        style={StyleSheet.flatten([s.batangLatar, { backgroundColor: warna.kerangka }])}
-      >
-        <View
-          style={StyleSheet.flatten([
-            s.batangIsi,
-            {
-              width: `${persen}%`,
-              backgroundColor: semuaSelesai ? warna.sukses : warna.aksen,
-            },
-          ])}
-        />
-      </View>
-
+      <BilahProgres bentuk="jejak" selesai={progres.selesai} total={progres.total} label={TEKS_LANGKAH_SAYA.progresLabelAkses} />
       <Teks varian="badanKecil" warna={semuaSelesai ? 'teks' : 'teksSekunder'}>
         {kalimat}
       </Teks>
@@ -681,16 +689,12 @@ function BarisPilSaring<T extends string>({
               terpilih={terpilih}
               dicentang={terpilih}
               onPress={() => onPilih(nilai)}
-              gaya={({ ditekan, hover }) => [
+              tekan="tombol"
+              gaya={() => [
                 s.pil,
                 {
-                  backgroundColor: terpilih
-                    ? warna.permukaanLembut
-                    : ditekan || hover
-                      ? warna.permukaanLembut
-                      : warna.halaman,
+                  backgroundColor: terpilih ? warna.permukaanLembut : warna.halaman,
                   borderColor: terpilih ? warna.aksen : warna.garisKontrol,
-                  borderWidth: terpilih ? garis.fokus : garis.tipis,
                 },
               ]}
             >
@@ -771,20 +775,24 @@ function PilFilterKonteksV2({
       kontrole={peranPil === 'tab' ? kontrole : undefined}
       tabIndexWeb={peranPil === 'tab' ? (aktif ? 0 : -1) : undefined}
       onPress={onPilih}
-      gaya={({ ditekan, hover }) => [
+      tekan="tombol"
+      gaya={() => [
         s.pil,
         {
-          backgroundColor: aktif ? warna.brand : ditekan || hover ? warna.permukaanLembut : warna.permukaan,
+          backgroundColor: aktif ? warna.brand : warna.permukaan,
           borderColor: aktif ? warna.aksen : warna.garisKontrol,
-          borderWidth: aktif ? garis.fokus : garis.tipis,
         },
       ]}
     >
       {aktif ? <Ikon nama="centang" ukuran={ukuran.ikonCentang} warna={warna.aksen} /> : null}
+      {/* Judul tujuan bisa panjang: dua baris lalu elipsis agar pil tidak melewati lebar layar (REV05-03).
+          Nama lengkap tetap ada di label aksesibilitas Sentuh. */}
       <Teks
         varian="badanKecil"
         warna={aktif ? 'aksen' : 'teks'}
-        gaya={aktif ? s.teksTebal : undefined}
+        baris={2}
+        rata="center"
+        gaya={aktif ? [s.teksPil, s.teksTebal] : s.teksPil}
       >
         {label}
       </Teks>
@@ -794,6 +802,7 @@ function PilFilterKonteksV2({
 
 function KelompokLangkahV2({
   kategori,
+  sorot,
   selesaiIds,
   pribadiIds,
   butirPribadiMap,
@@ -808,6 +817,7 @@ function KelompokLangkahV2({
   onKonfirmasiHapus,
 }: {
   kategori: KategoriDaftarPeriksa;
+  sorot?: string;
   selesaiIds: ReadonlySet<string>;
   pribadiIds: ReadonlySet<string>;
   butirPribadiMap: ReadonlyMap<string, ButirPribadi>;
@@ -821,25 +831,17 @@ function KelompokLangkahV2({
   onBatalHapus: () => void;
   onKonfirmasiHapus: (id: string) => void;
 }) {
-  const { mode, warna } = useTemaV2();
   const catatan = CATATAN_KATEGORI[kategori.id];
-  const bayangan = mode === 'terang' ? elevasi.angkat : elevasi.datar;
 
   return (
     <View style={s.seksi}>
-      <Teks varian="h2">{kategori.nama}</Teks>
+      <Teks varian="judulKecil">{kategori.nama}</Teks>
       {catatan ? (
         <Teks varian="keterangan" warna="teksSekunder">
           {catatan}
         </Teks>
       ) : null}
-      <View
-        style={StyleSheet.flatten([
-          s.kartuKelompok,
-          bayangan,
-          { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-        ])}
-      >
+      <View>
         {kategori.butir.map((butir, indeks) => {
           const tercentang = selesaiIds.has(butir.id);
           const adalahPribadi = pribadiIds.has(butir.id);
@@ -848,120 +850,187 @@ function KelompokLangkahV2({
             ? ringkasanMetaLangkahPribadiV2(metaAsli, tujuanAktif, jalurDisetujui)
             : null;
           const teksKaitan = [metaRingkas?.labelJalur, metaRingkas?.labelTujuan].filter(Boolean).join(' · ');
-          const mintaKonfirmasi = konfirmasiHapusId === butir.id;
           return (
-            <View
+            <BarisLangkahV2
               key={butir.id}
-              style={StyleSheet.flatten([
-                s.pembungkusButir,
-                indeks > 0 && { borderTopWidth: garis.tipis, borderTopColor: warna.garisHalus },
-                tercentang && { backgroundColor: warna.permukaanLembut },
-              ])}
-            >
-              <View style={s.barisButir}>
-                <Sentuh
-                  peran="checkbox"
-                  label={butir.judul}
-                  dicentang={tercentang}
-                  onPress={() => onAlih(butir)}
-                  gaya={({ ditekan, hover }) => [
-                    s.sentuhCentang,
-                    (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
-                  ]}
-                >
-                  <View
-                    style={StyleSheet.flatten([
-                      s.kotakCentang,
-                      {
-                        borderColor: tercentang ? warna.aksen : warna.garisKontrol,
-                        backgroundColor: tercentang ? warna.aksen : warna.transparan,
-                      },
-                    ])}
-                  >
-                    {tercentang ? (
-                      <Ikon nama="centang" ukuran={ukuran.ikon} warna={warna.teksPadaAksen} />
-                    ) : null}
-                  </View>
-                  <View style={s.fleks}>
-                    <Teks
-                      varian="badan"
-                      warna={tercentang ? 'teksSekunder' : 'teks'}
-                    >
-                      {butir.judul}
-                    </Teks>
-                    {teksKaitan ? (
-                      <Teks varian="keterangan" warna="teksSekunder">
-                        {teksKaitan}
-                      </Teks>
-                    ) : null}
-                    {metaRingkas?.catatan ? (
-                      <Teks varian="keterangan" warna="teksSekunder">
-                        {metaRingkas.catatan}
-                      </Teks>
-                    ) : null}
-                  </View>
-                </Sentuh>
-
-                {adalahPribadi && !mintaKonfirmasi ? (
-                  <View style={s.barisAksiButirKanan}>
-                    <Sentuh
-                      peran="button"
-                      label={`${TEKS_LANGKAH_SAYA.tunda}: ${butir.judul}`}
-                      onPress={() => onTunda(butir.id, true)}
-                      gaya={({ ditekan }) => [
-                        s.tombolHapusKecil,
-                        ditekan && { backgroundColor: warna.permukaanLembut },
-                      ]}
-                    >
-                      <Teks varian="keterangan" warna="teksSekunder" garisBawah>
-                        {TEKS_LANGKAH_SAYA.tunda}
-                      </Teks>
-                    </Sentuh>
-                    <View nativeID={`tombol-hapus-${butir.id}`}>
-                      <Sentuh
-                        peran="button"
-                        label={labelHapusButirPribadi(butir.judul)}
-                        onPress={() => onMintaHapus(butir.id)}
-                        gaya={({ ditekan, hover }) => [
-                          s.tombolHapusKecil,
-                          (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
-                        ]}
-                      >
-                        <Teks varian="keterangan" warna="aksen" garisBawah>
-                          {TEKS_LANGKAH_SAYA.hapus}
-                        </Teks>
-                      </Sentuh>
-                    </View>
-                  </View>
-                ) : null}
-              </View>
-
-              {adalahPribadi && mintaKonfirmasi ? (
-                <View style={s.konfirmasiBaris}>
-                  <Teks varian="keterangan" warna="teksSekunder">
-                    {TEKS_LANGKAH_SAYA.konfirmasiHapusButir}
-                  </Teks>
-                  <View style={s.konfirmasiTombol}>
-                    <Tombol
-                      varian="destruktif"
-                      label={TEKS_LANGKAH_SAYA.yaHapus}
-                      memuat={sedangHapus}
-                      onPress={() => onKonfirmasiHapus(butir.id)}
-                    />
-                    <View nativeID={`konf-batal-${butir.id}`}>
-                      <Tombol
-                        varian="teks"
-                        label={TEKS_LANGKAH_SAYA.batal}
-                        onPress={onBatalHapus}
-                      />
-                    </View>
-                  </View>
-                </View>
-              ) : null}
-            </View>
+              butir={butir}
+              pemisah={indeks > 0}
+              tercentang={tercentang}
+              adalahPribadi={adalahPribadi}
+              disorot={butir.id === sorot && !tercentang}
+              teksKaitan={teksKaitan}
+              catatan={metaRingkas?.catatan ?? undefined}
+              mintaKonfirmasi={konfirmasiHapusId === butir.id}
+              sedangHapus={sedangHapus}
+              onAlih={onAlih}
+              onTunda={onTunda}
+              onMintaHapus={onMintaHapus}
+              onBatalHapus={onBatalHapus}
+              onKonfirmasiHapus={onKonfirmasiHapus}
+            />
           );
         })}
       </View>
+    </View>
+  );
+}
+
+/**
+ * Satu langkah (UX Refinement 01). Terbuka tanpa kotak: tanda centang hidup (`KotakCentang`) dan percikan kecil saat
+ * baru selesai (`Percik`), garis tipis sebagai pemisah. Tunda dan Hapus (hanya langkah pribadi) tidak lagi
+ * tampil di setiap baris: mereka berada di balik tombol tiga titik dan terbuka dengan gerak (`Lipat`). Konfirmasi
+ * hapus membuka bagian itu dengan sendirinya, dan fokus kembali ke tombol Hapus setelah Batal (lihat `fokusAksiRef`).
+ */
+function BarisLangkahV2({
+  butir,
+  pemisah,
+  tercentang,
+  adalahPribadi,
+  disorot,
+  teksKaitan,
+  catatan,
+  mintaKonfirmasi,
+  sedangHapus,
+  onAlih,
+  onTunda,
+  onMintaHapus,
+  onBatalHapus,
+  onKonfirmasiHapus,
+}: {
+  butir: ButirDaftarPeriksa;
+  pemisah: boolean;
+  tercentang: boolean;
+  adalahPribadi: boolean;
+  disorot: boolean;
+  teksKaitan: string;
+  catatan?: string;
+  mintaKonfirmasi: boolean;
+  sedangHapus: boolean;
+  onAlih: (b: ButirDaftarPeriksa) => void;
+  onTunda: (id: string, ditunda: boolean) => void;
+  onMintaHapus: (id: string) => void;
+  onBatalHapus: () => void;
+  onKonfirmasiHapus: (id: string) => void;
+}) {
+  const { warna } = useTemaV2();
+  const [aksiTerbuka, setAksiTerbuka] = useState(false);
+  const [pemicu, setPemicu] = useState(0);
+  const sebelum = useRef(tercentang);
+  useEffect(() => {
+    // Percikan hanya untuk penyelesaian baru, bukan saat daftar baru dibuka atau langkah dibatalkan.
+    if (tercentang && !sebelum.current) setPemicu((n) => n + 1);
+    sebelum.current = tercentang;
+  }, [tercentang]);
+  const idAksi = `aksi-langkah-${butir.id}`;
+  const aksiTampil = aksiTerbuka || mintaKonfirmasi;
+
+  return (
+    <View
+      style={StyleSheet.flatten([
+        s.pembungkusButir,
+        pemisah && { borderTopWidth: garis.tipis, borderTopColor: warna.garisHalus },
+        disorot && { borderWidth: garis.fokus, borderColor: warna.aksen, borderRadius: radius.besar },
+      ])}
+    >
+      <View style={s.barisButir}>
+        <Sentuh
+          peran="checkbox"
+          label={disorot ? `${TEKS_ARAH_SAYA.langkahJudul}: ${butir.judul}` : butir.judul}
+          dicentang={tercentang}
+          onPress={() => onAlih(butir)}
+          tekan="baris"
+          gaya={() => s.sentuhCentang}
+        >
+          <View style={s.wadahKotak}>
+            <KotakCentang dicentang={tercentang} />
+            <Percik pemicu={pemicu} />
+          </View>
+          <View style={s.fleks}>
+            {disorot ? (
+              <Teks varian="keterangan" warna="aksen" gaya={s.teksTebal}>
+                {TEKS_ARAH_SAYA.langkahJudul}
+              </Teks>
+            ) : null}
+            <Teks varian="badan" warna={tercentang ? 'teksSekunder' : 'teks'}>
+              {butir.judul}
+            </Teks>
+            {teksKaitan ? (
+              <Teks varian="keterangan" warna="teksSekunder">
+                {teksKaitan}
+              </Teks>
+            ) : null}
+            {catatan ? (
+              <Teks varian="keterangan" warna="teksSekunder">
+                {catatan}
+              </Teks>
+            ) : null}
+          </View>
+        </Sentuh>
+
+        {adalahPribadi ? (
+          <Sentuh
+            peran="button"
+            label={`${TEKS_LANGKAH_SAYA.tunda} / ${TEKS_LANGKAH_SAYA.hapus}: ${butir.judul}`}
+            terbuka={aksiTampil}
+            kontrole={idAksi}
+            onPress={() => setAksiTerbuka((v) => !v)}
+            tekan="ikon"
+            gaya={() => s.tombolOpsi}
+          >
+            <Ikon nama="lainnya" ukuran={ukuran.ikon} warna={warna.teksSekunder} />
+          </Sentuh>
+        ) : null}
+      </View>
+
+      {adalahPribadi ? (
+        <Lipat terbuka={aksiTampil} nativeID={idAksi}>
+          {mintaKonfirmasi ? (
+            <View style={s.konfirmasiBaris}>
+              <Teks varian="keterangan" warna="teksSekunder">
+                {TEKS_LANGKAH_SAYA.konfirmasiHapusButir}
+              </Teks>
+              <View style={s.konfirmasiTombol}>
+                <Tombol
+                  varian="destruktif"
+                  label={TEKS_LANGKAH_SAYA.yaHapus}
+                  memuat={sedangHapus}
+                  onPress={() => onKonfirmasiHapus(butir.id)}
+                />
+                <View nativeID={`konf-batal-${butir.id}`}>
+                  <Tombol varian="teks" label={TEKS_LANGKAH_SAYA.batal} onPress={onBatalHapus} />
+                </View>
+              </View>
+            </View>
+          ) : (
+            <View style={s.barisAksiButir}>
+              <Sentuh
+                peran="button"
+                label={`${TEKS_LANGKAH_SAYA.tunda}: ${butir.judul}`}
+                onPress={() => onTunda(butir.id, true)}
+                tekan="tombol"
+                gaya={() => s.tombolHapusKecil}
+              >
+                <Teks varian="keterangan" warna="teksSekunder" garisBawah>
+                  {TEKS_LANGKAH_SAYA.tunda}
+                </Teks>
+              </Sentuh>
+              <View nativeID={`tombol-hapus-${butir.id}`}>
+                <Sentuh
+                  peran="button"
+                  label={labelHapusButirPribadi(butir.judul)}
+                  onPress={() => onMintaHapus(butir.id)}
+                  tekan="tombol"
+                  gaya={() => s.tombolHapusKecil}
+                >
+                  <Teks varian="keterangan" warna="aksen" garisBawah>
+                    {TEKS_LANGKAH_SAYA.hapus}
+                  </Teks>
+                </Sentuh>
+              </View>
+            </View>
+          )}
+        </Lipat>
+      ) : null}
     </View>
   );
 }
@@ -988,13 +1057,9 @@ function BagianDitundaV2({
   onKonfirmasiHapus: (id: string) => void;
 }) {
   const { warna } = useTemaV2();
+  // Daftar terbuka (UX Refinement 02): baris dipisah garis tipis, tanpa kotak berbingkai di sekelilingnya.
   return (
-    <View
-      style={StyleSheet.flatten([
-        s.kartuKelompok,
-        { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-      ])}
-    >
+    <View>
       {butir.map((b, indeks) => {
         const metaRingkas = ringkasanMetaLangkahPribadiV2(b, tujuanAktif, jalurDisetujui);
         const teksKaitan = [metaRingkas.labelJalur, metaRingkas.labelTujuan].filter(Boolean).join(' · ');
@@ -1003,11 +1068,11 @@ function BagianDitundaV2({
           <View
             key={b.id}
             style={StyleSheet.flatten([
-              s.pembungkusButir,
+              s.pembungkusDitunda,
               indeks > 0 && { borderTopWidth: garis.tipis, borderTopColor: warna.garisHalus },
             ])}
           >
-            <View style={s.barisButir}>
+            <View style={s.barisDitunda}>
               <View style={s.isiDitunda}>
                 <Teks varian="badan" warna="teksSekunder">
                   {b.judul}
@@ -1038,7 +1103,7 @@ function BagianDitundaV2({
               ) : null}
             </View>
             {mintaKonfirmasi ? (
-              <View style={s.konfirmasiBaris}>
+              <View style={s.konfirmasiDitunda}>
                 <Teks varian="keterangan" warna="teksSekunder">
                   {TEKS_LANGKAH_SAYA.konfirmasiHapusButir}
                 </Teks>
@@ -1071,7 +1136,9 @@ function BagianJadwalSmpV2({
   kelas,
   form,
   setForm,
+  sorot,
 }: {
+  sorot?: string;
   smp: DataLangkahSayaV2['smp'];
   kelas: '7' | '8' | '9' | '10' | '11' | '12' | null;
   form: { event?: EventSekolah } | null;
@@ -1080,6 +1147,7 @@ function BagianJadwalSmpV2({
   const { warna } = useTemaV2();
   const [lihatLewat, setLihatLewat] = useState(false);
   const { mendatang, lewat } = pisahEvent(smp.daftarEvent);
+  const mendatangTampil = [...mendatang].sort((a, b) => Number(b.id === sorot) - Number(a.id === sorot));
   const namaMapel = (id: string | null) => (id ? smp.mapel.find((m) => m.id === id)?.nama : undefined);
   const labelLipatLewat = `${TEKS_EVENT.sudahLewat} (${lewat.length})`;
 
@@ -1104,10 +1172,11 @@ function BagianJadwalSmpV2({
       )}
 
       <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
-        {mendatang.map((e) => (
+        {mendatangTampil.map((e) => (
           <KartuJadwalSmpV2
             key={e.id}
             event={e}
+            disorot={e.id === sorot}
             namaMapel={namaMapel(e.mapel_id)}
             smp={smp}
             onUbah={() => setForm({ event: e })}
@@ -1122,13 +1191,8 @@ function BagianJadwalSmpV2({
           terbuka={lihatLewat}
           kontrole="daftar-jadwal-lewat-v2"
           onPress={() => setLihatLewat((v) => !v)}
-          gaya={({ ditekan, hover }) => [
-            s.lipatTombol,
-            {
-              backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
-              borderColor: warna.garisKontrol,
-            },
-          ]}
+          tekan="baris"
+          gaya={() => [s.lipatTombol, { borderTopColor: warna.garisHalus }]}
         >
           <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
             {labelLipatLewat}
@@ -1165,9 +1229,11 @@ function KartuJadwalSmpV2({
   event,
   namaMapel,
   lewat = false,
+  disorot = false,
   smp,
   onUbah,
 }: {
+  disorot?: boolean;
   event: EventSekolah;
   namaMapel?: string;
   lewat?: boolean;
@@ -1187,7 +1253,12 @@ function KartuJadwalSmpV2({
   const tanggalTeks = formatTanggal(event.tanggal);
 
   return (
-    <Kartu judul={judul} keterangan={`${tanggalTeks} · ${jarak}`}>
+    <Kartu judul={judul} keterangan={`${tanggalTeks} · ${jarak}`} varian={disorot ? 'lembut' : 'biasa'}>
+      {disorot ? (
+        <Teks varian="keterangan" warna="aksen" gaya={s.teksTebal}>
+          {TEKS_ARAH_SAYA.langkahJudul}
+        </Teks>
+      ) : null}
       {event.materi_teks ? (
         <Teks varian="badanKecil" warna="teks">
           {event.materi_teks}
@@ -1311,7 +1382,7 @@ function FormJadwalSmpV2({
       ])}
     >
       <View style={s.barisSaring}>
-        <Teks varian="judulKecil">{TEKS_EVENT.labelJenis}</Teks>
+        <Teks varian="label">{TEKS_EVENT.labelJenis}</Teks>
         <View style={s.daftarPil} accessibilityRole="radiogroup">
           {pilihanJenis(kelas, awal?.jenis).map((p) => {
             const aktif = jenis !== null && labelJenis(jenis) === p.label;
@@ -1358,7 +1429,7 @@ function FormJadwalSmpV2({
 
       {smp.mapel.length > 0 ? (
         <View style={s.barisSaring}>
-          <Teks varian="judulKecil">{`${TEKS_EVENT.labelMapel} (${TEKS_EVENT.opsional})`}</Teks>
+          <Teks varian="label">{`${TEKS_EVENT.labelMapel} (${TEKS_EVENT.opsional})`}</Teks>
           <View style={s.daftarPil}>
             {smp.mapel.map((m) => {
               const aktif = mapelId === m.id;
@@ -1401,7 +1472,7 @@ function FormJadwalSmpV2({
 
       {kartuPilihan.length > 0 ? (
         <View style={s.barisSaring}>
-          <Teks varian="judulKecil">{`${TEKS_EVENT.labelKartu} (${TEKS_EVENT.opsional})`}</Teks>
+          <Teks varian="label">{`${TEKS_EVENT.labelKartu} (${TEKS_EVENT.opsional})`}</Teks>
           <View style={s.daftarPil}>
             {kartuPilihan.map((k) => {
               const aktif = kartuId === k.id;
@@ -1671,12 +1742,14 @@ function ModalTambahLangkahV2({
   terbuka,
   kurangiGerak,
   data,
+  saranUtama,
   onSuksesSimpan,
   onTutup,
 }: {
   terbuka: boolean;
   kurangiGerak: boolean;
   data: DataLangkahSayaV2;
+  saranUtama?: string;
   onSuksesSimpan?: () => void;
   onTutup: () => void;
 }) {
@@ -1817,7 +1890,7 @@ function ModalTambahLangkahV2({
                       {pesanGalatRisetProdi(data.galatSimpanLangkah)}
                     </PesanStatus>
                   ) : null}
-                  {data.saranLangkah.map((item) => {
+                  {[...data.saranLangkah].sort((a, b) => Number(b.kodeTemplat === saranUtama) - Number(a.kodeTemplat === saranUtama)).map((item) => {
                     const sudahAda = data.templatTersimpanIds.has(item.kodeTemplat);
                     return (
                       <View
@@ -1937,15 +2010,6 @@ function ModalTambahLangkahV2({
 }
 
 const s = StyleSheet.create({
-  wadah: {
-    paddingHorizontal: ruang.tepi,
-    paddingVertical: ruang.r3,
-    gap: ruang.r3,
-  },
-  wadahDesktop: {
-    paddingVertical: ruang.r4,
-    gap: ruang.r3,
-  },
   seksi: {
     gap: ruang.r2,
   },
@@ -1958,7 +2022,7 @@ const s = StyleSheet.create({
   },
   kartuSaring: {
     padding: ruang.r2,
-    borderRadius: radius.sedang,
+    borderRadius: radius.besar,
     borderWidth: garis.tipis,
     gap: ruang.r2,
   },
@@ -1987,12 +2051,17 @@ const s = StyleSheet.create({
     paddingHorizontal: ruang.r2,
     paddingVertical: ruang.r1,
     borderRadius: radius.pil,
-  },
-  kartuProgres: {
-    padding: ruang.r2,
-    borderRadius: radius.sedang,
+    // Lebar bingkai tetap: memilih pil hanya mengganti warna, tidak menggeser isi di dalamnya.
     borderWidth: garis.tipis,
-    gap: ruang.r2,
+    // Pil tidak boleh lebih lebar dari kontainernya (REV05-03).
+    maxWidth: '100%',
+  },
+  teksPil: {
+    flexShrink: 1,
+  },
+  // Progres terbuka (tanpa kotak): angka, jejak setapak, kalimat.
+  progres: {
+    gap: ruang.r1,
   },
   barisJudulProgres: {
     flexDirection: 'row',
@@ -2021,31 +2090,72 @@ const s = StyleSheet.create({
     height: garis.tipis,
     overflow: 'hidden',
   },
+  // Kotak berbingkai yang masih dipakai bagian Ditunda, jadwal SMP, dan jendela riset prodi.
   kartuKelompok: {
-    borderRadius: radius.sedang,
+    borderRadius: radius.besar,
     borderWidth: garis.tipis,
   },
-  pembungkusButir: {
-    paddingHorizontal: ruang.r2,
+  kartuProgres: {
+    padding: ruang.r2,
+    borderRadius: radius.besar,
+    borderWidth: garis.tipis,
+    gap: ruang.r2,
+  },
+  // Bagian Ditunda: daftar terbuka, satu baris per langkah.
+  pembungkusDitunda: {
     paddingVertical: ruang.r1,
     gap: ruang.r1,
   },
-  barisButir: {
+  barisDitunda: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: ruang.r1,
   },
+  konfirmasiDitunda: {
+    gap: ruang.r1,
+    paddingBottom: ruang.r1,
+  },
+  // Langkah terbuka: pemisah garis tipis, tanpa bingkai dan bayangan per kelompok.
+  pembungkusButir: {
+    gap: ruang.r1,
+  },
+  barisButir: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ruang.r1,
+  },
+  // Sorotan tekan membulat sedikit melebihi teks (bantalan dan margin negatif), isi tetap sejajar tepi halaman.
   sentuhCentang: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: ukuran.kolomGandaMin * 2,
+    flex: 1,
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: ruang.r2,
     paddingVertical: ruang.r1,
-    borderRadius: radius.kecil,
+    paddingHorizontal: ruang.r1,
+    marginHorizontal: -ruang.r1,
+    borderRadius: radius.sedang,
+  },
+  wadahKotak: {
+    width: UKURAN_KOTAK_CENTANG,
+    height: UKURAN_KOTAK_CENTANG,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tombolOpsi: {
+    width: ukuran.sentuhMin,
+    height: ukuran.sentuhMin,
+    borderRadius: radius.pil,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Aksi sekunder sejajar dengan teks langkah (lebar kotak + jarak - bantalan tombol).
+  barisAksiButir: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ruang.r1,
+    marginLeft: UKURAN_KOTAK_CENTANG + ruang.r2 - ruang.r1,
   },
   isiDitunda: {
     flexGrow: 1,
@@ -2069,18 +2179,6 @@ const s = StyleSheet.create({
     paddingHorizontal: ruang.r1,
     borderRadius: radius.kecil,
   },
-  barisHeaderLangkah: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: ruang.r2,
-  },
-  judulHeaderLangkah: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: ukuran.kolomGandaMin * 2,
-    minWidth: 0,
-  },
   barisAksiButirKanan: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2090,6 +2188,7 @@ const s = StyleSheet.create({
   konfirmasiBaris: {
     gap: ruang.r1,
     paddingBottom: ruang.r1,
+    marginLeft: UKURAN_KOTAK_CENTANG + ruang.r2,
   },
   konfirmasiTombol: {
     flexDirection: 'row',
@@ -2102,27 +2201,17 @@ const s = StyleSheet.create({
     flexWrap: 'wrap',
     gap: ruang.r2,
   },
+  // Keadaan kosong terbuka (UX Refinement 02): ilustrasi, teks, dan jalan kosong langsung di halaman, tanpa kotak.
   kosongKartu: {
     alignItems: 'center',
     gap: ruang.r2,
-    padding: ruang.r3,
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
+    paddingVertical: ruang.r2,
   },
-  lingkaranMaskot: {
-    width: ukuran.lingkaranIkon,
-    height: ukuran.lingkaranIkon,
-    borderRadius: radius.pil,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  maskot: {
-    width: ukuran.ikonBesar,
-    height: ukuran.ikonBesar,
-  },
+  jejakKosong: { alignSelf: 'stretch', paddingHorizontal: ruang.r2 },
+  aksiKosong: { alignItems: 'center', maxWidth: '100%' },
   kartuFormSmp: {
     padding: ruang.r2,
-    borderRadius: radius.sedang,
+    borderRadius: radius.besar,
     borderWidth: garis.tipis,
     gap: ruang.r2,
   },
@@ -2132,14 +2221,13 @@ const s = StyleSheet.create({
     borderWidth: garis.tipis,
     gap: ruang.r1,
   },
+  // Pembuka-lipat: baris terbuka dengan satu garis tipis di atasnya, bukan kotak berbingkai.
   lipatTombol: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: ruang.r2,
-    paddingHorizontal: ruang.r2,
     paddingVertical: ruang.r1,
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
+    borderTopWidth: garis.tipis,
   },
   modalAkar: {
     flex: 1,

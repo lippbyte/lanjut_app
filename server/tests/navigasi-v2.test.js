@@ -211,7 +211,8 @@ describe('Inventaris dan keterjangkauan seluruh rute v1 di v2', () => {
   const RUTE_LUAR_SESI = ['/', '/masuk', '/masuk-google', '/daftar', '/kebijakan-privasi'];
 
   test('Semua 35 rute v1 tetap ada dengan nama aslinya (tidak ada nama rute lama diubah)', () => {
-    assert.equal(RUTE_APP_DI_DISK.length, 30);
+    // 30 rute lama + /discover-bidang dan /discover-rencana (Jelajah 02).
+    assert.equal(RUTE_APP_DI_DISK.length, 32);
     for (const r of [
       '/linimasa',
       '/jenjang-saya',
@@ -317,23 +318,18 @@ describe('Inventaris dan keterjangkauan seluruh rute v1 di v2', () => {
 
 // ---------------------------------------------------------------------------------------------
 describe('Arah Saya: pintu besar, tiga keadaan Arahku, jalur draf, langkah berikutnya', () => {
-  test('Rekam Jejak hanya tampil bila portofolio menyala (bobot utama); Jelajah & Jalur Saya ikuti saklarnya', () => {
+  test('Sprint 01B: kartu pintu hanya Rekam Jejak (bila portofolio menyala); Jelajah, Jalur Saya, Langkah Saya sudah tab', () => {
     for (const s of KOMBINASI_SAKLAR) {
       const pintu = arahSaya.daftarPintuArahSaya(s);
-      const ada = (id) => pintu.some((p) => p.id === id);
-      assert.equal(ada('rekam_jejak'), s.portofolio, JSON.stringify(s));
-      assert.equal(ada('jelajah'), s.discover, JSON.stringify(s));
-      assert.equal(ada('jalur_saya'), s.jalurTujuan, JSON.stringify(s));
-      assert.equal(ada('langkah_saya'), true, JSON.stringify(s));
-      if (s.portofolio) {
-        assert.equal(pintu[0].id, 'rekam_jejak');
-        assert.equal(pintu[0].bobot, 'utama');
-        assert.ok(pintu.slice(1).every((p) => p.bobot === 'biasa'));
-      }
+      assert.deepEqual(pintu.map((p) => p.id), s.portofolio ? ['rekam_jejak'] : [], JSON.stringify(s));
+      // Tiga pintu yang dihapus memang masih terjangkau lewat bilah tab.
+      const tab = navV2.daftarTabV2(s).map((t) => t.href);
+      assert.ok(tab.includes('/langkah-saya'), JSON.stringify(s));
+      assert.equal(tab.includes('/discover'), s.discover, JSON.stringify(s));
+      assert.equal(tab.includes('/jalur-tujuan'), s.jalurTujuan, JSON.stringify(s));
     }
-    // Layar ArahSayaV2 memberi bobot visual terbesar (varian="brand" + kartuUtamaWadah) hanya untuk bobot === 'utama'.
+    // Rute /portofolio hanya lewat data pintu, tidak ditulis keras di layar.
     const layar = baca('components/screens/v2/ArahSayaV2.tsx');
-    assert.match(layar, /p\.bobot === 'utama' \? \([\s\S]*?<Kartu\s+varian="brand"/);
     assert.doesNotMatch(layar, /href: '\/portofolio'|router\.push\('\/portofolio'/);
   });
 
@@ -424,7 +420,7 @@ describe('Arah Saya: pintu besar, tiga keadaan Arahku, jalur draf, langkah berik
       ],
       hariIniMs: hariIni,
     });
-    assert.deepEqual(dariPribadi, { judul: 'Riset kampus tujuan', href: '/langkah-saya', sumber: 'butir_pribadi' });
+    assert.deepEqual(dariPribadi, { judul: 'Riset kampus tujuan', href: '/langkah-saya', params: { sorot: 'bp2' }, sumber: 'butir_pribadi' });
 
     // 2. Butir daftar periksa umum (kelas 12) yang belum dicentang
     const dariUmum = arahSaya.pilihLangkahBerikutnya({
@@ -437,7 +433,7 @@ describe('Arah Saya: pintu besar, tiga keadaan Arahku, jalur draf, langkah berik
       kemajuan: [{ butir_id: 'b1', selesai_pada: '2026-10-01T00:00:00Z' }],
       hariIniMs: hariIni,
     });
-    assert.deepEqual(dariUmum, { judul: 'Siapkan rapor semester 1-5', href: '/langkah-saya', sumber: 'butir_daftar_periksa' });
+    assert.deepEqual(dariUmum, { judul: 'Siapkan rapor semester 1-5', href: '/langkah-saya', params: { sorot: 'b2' }, sumber: 'butir_daftar_periksa' });
 
     // 3. Tahapan linimasa yang belum terverifikasi TIDAK dipakai; yang terverifikasi dipakai
     const belumVerif = arahSaya.pilihLangkahBerikutnya({
@@ -482,9 +478,11 @@ describe('Arah Saya: pintu besar, tiga keadaan Arahku, jalur draf, langkah berik
 
     // Keadaan kosong, memuat, galat + tombol Coba lagi di layar ArahSayaV2
     const layar = baca('components/screens/v2/ArahSayaV2.tsx');
-    assert.match(layar, /<PlaceholderMemuat/);
+    const ui = baca('components/screens/v2/ArahSayaUI.tsx');
+    assert.match(ui, /<PlaceholderMemuat/);
+    assert.match(layar, /<KerangkaArahSaya/);
     assert.match(layar, /<KeadaanGalat[\s\S]*onCobaLagi=\{data\.muatUlang\}/);
-    assert.match(layar, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/);
+    assert.match(ui, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/);
     assert.equal(arahSaya.aksiKosongLangkah(true).href, '/discover');
     assert.equal(arahSaya.aksiKosongLangkah(false).href, '/langkah-saya');
   });
@@ -504,12 +502,14 @@ describe('Teks, aksesibilitas, reduce motion, dan tombol kembali', () => {
     for (const saklar of KOMBINASI_SAKLAR) {
       for (const arahku of ['ada_jalur', 'ada_jalur_draf', 'belum_tahu', 'belum_memilih']) {
         for (const langkahKosong of [false, true]) {
-          const daftar = arahSaya.teksTetapArahSaya({ saklar, arahku, langkahKosong });
-          const jumlah = arahSaya.hitungKata(daftar.join(' '));
-          assert.ok(
-            jumlah <= arahSaya.BATAS_KATA_ARAH_SAYA,
-            `${JSON.stringify({ saklar, arahku, langkahKosong })}: ${jumlah} kata > 40`
-          );
+          for (const tujuan of [false, true]) {
+            const daftar = arahSaya.teksTetapArahSaya({ saklar, arahku, langkahKosong, tujuan });
+            const jumlah = arahSaya.hitungKata(daftar.join(' '));
+            assert.ok(
+              jumlah <= arahSaya.BATAS_KATA_ARAH_SAYA,
+              `${JSON.stringify({ saklar, arahku, langkahKosong, tujuan })}: ${jumlah} kata > 40`
+            );
+          }
         }
       }
     }
@@ -526,8 +526,9 @@ describe('Teks, aksesibilitas, reduce motion, dan tombol kembali', () => {
     assert.match(tb, /<Sentuh[\s\S]*peran="link"[\s\S]*label=\{t\.label\}[\s\S]*saatIni=\{sedang\}/);
     assert.match(tb, /<IkonTab nama=\{t\.ikon\} terisi=\{sedang\} warnaIkon=\{warnaIkon\} \/>/);
     assert.match(tb, /<Teks[\s\S]*?>\s*\{t\.label\}\s*<\/Teks>/, 'tab harus menampilkan label teks, bukan hanya ikon');
-    assert.match(tb, /fontFamily: keluargaHuruf\.badanTebal/);
-    assert.match(tb, /pilAktif/);
+    assert.match(tb, /fontFamily: keluargaHuruf\.judulTebal/);
+    // UX Refinement 02: umpan tekan tab duduk di kapsul ikon, jadi PilIkon juga menerima keadaan tekan dan hover dari Sentuh.
+    assert.match(tb, /<PilIkon aktif=\{sedang\} ditekan=\{ditekan\} hover=\{hover\}>/);
     assert.doesNotMatch(tb, /\b(Pressable|TouchableOpacity|TouchableHighlight)\b/);
     assert.doesNotMatch(tb, /peran="tab"/);
     assert.equal((tb.match(/peran="link"/g) || []).length, 1);
@@ -546,7 +547,9 @@ describe('Teks, aksesibilitas, reduce motion, dan tombol kembali', () => {
     }
     const shell = baca('components/screens/v2/AppShellV2.tsx');
     assert.match(shell, /const kurangiGerak = useKurangiGerak\(\);/);
-    assert.match(shell, /if \(!gerakBoleh\(kurangiGerak\)\) \{\n\s+muncul\.setValue\(1\);/);
+    // Restore v1: animasi pindah halaman ada di useTransisiHalaman (AppBarV2) dan tunduk pada Kurangi gerakan.
+    assert.match(shell, /useTransisiHalaman\(pathname\)/);
+    assert.match(baca('components/screens/v2/AppBarV2.tsx'), /if \(!gerakBoleh\(kurangiGerak\)\) \{\n\s+nilai\.setValue\(1\);/);
     const arah = baca('components/screens/v2/ArahSayaV2.tsx');
     assert.match(arah, /animationType=\{kurangiGerak \? 'none' : 'slide'\}/);
   });

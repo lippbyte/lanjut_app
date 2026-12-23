@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternatif B: Editorial Explorer (Arah Saya)</title>
+<link rel="stylesheet" href="aset/dasar.css">
+<style>
+/* B: tujuan sebagai judul besar di atas "peta" (garis rute = motif identitas). Tidak ada kartu pembungkus;
+   hierarki dibuat dari ukuran huruf. Bilah tab melayang sesuai standar EDILAKSO untuk mobile. */
+html[data-keadaan=sudah] .k-kosong,html[data-keadaan=kosong] .k-sudah{display:none}
+.layar{background:var(--permukaan)}
+.sampul{background:var(--brand);border-radius:0 0 0 64px;position:relative;overflow:hidden;min-height:372px;padding-bottom:24px}
+.sampul .bar{position:relative;z-index:2}
+.sampul .maskot{position:absolute;right:-84px;top:48px;width:300px;height:300px;opacity:.42;pointer-events:none}
+.sampul svg.rute{position:absolute;left:0;bottom:0;width:390px;height:210px;z-index:1;pointer-events:none}
+.teks-sampul{position:relative;z-index:2;padding:4px 20px 0}
+.sapa{font-size:16px;line-height:24px;font-weight:500;color:var(--tekan)}
+.sampul h1{font-size:36px;line-height:42px;font-weight:600;letter-spacing:-.02em;margin-top:6px;max-width:300px}
+.sampul .meta{margin-top:14px;font-size:14px;line-height:22px;color:var(--tekan)}
+.sampul .meta.k-kosong{max-width:230px}
+.sampul .meta b{font-weight:600;display:block}
+.sampul .btn{margin-top:20px}
+html[data-keadaan=kosong] .sampul svg.rute{bottom:-34px}
+.rute-garis{fill:none;stroke:var(--tekan);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 11;opacity:.55}
+.bagian{padding:28px 20px 0}
+.bagian-kepala{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.bagian h2{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.bagian .sub{font-size:14px;line-height:20px;color:var(--sekunder)}
+/* peta langkah: urutan nyata, jadi bernomor */
+.peta{list-style:none;margin-top:16px;position:relative}
+.peta::before{content:"";position:absolute;left:19px;top:24px;bottom:24px;width:2px;background:var(--garis)}
+.peta li{position:relative;display:grid;grid-template-columns:40px 1fr;gap:14px;padding:6px 0}
+.nod{width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;background:var(--permukaan);position:relative;z-index:1}
+.nod.selesai{background:var(--aksen);color:#fff}
+.nod.kini{background:#fff;border:3px solid var(--aksen);color:var(--tekan)}
+.nod.nanti{background:var(--permukaan);border:2px dashed var(--sekunder);color:var(--sekunder)}
+.peta .judul{font-size:16px;line-height:24px;font-weight:500;color:var(--teks)}
+.peta .status{font-size:14px;line-height:20px;color:var(--sekunder);display:inline-flex;align-items:center;gap:4px}
+.peta .selesai-t{color:var(--sukses);font-weight:500}
+.peta .baris{display:block;width:100%;text-align:left;min-height:48px;padding:6px 0;border-radius:12px}
+.kini-isi{background:#fff;border:1px solid var(--garis);border-radius:24px;padding:18px;box-shadow:0 4px 16px rgba(12,27,51,.08)}
+.kini-isi .judul{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.01em}
+.kini-isi .btn{margin-top:16px;width:100%}
+/* jelajah: lajur horizontal yang boleh digeser, tepi kanan sengaja terpotong sebagai petunjuk */
+.lajur{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:16px 20px 8px;margin:0 -20px;scrollbar-width:none}
+.lajur::-webkit-scrollbar{display:none}
+.ubin{flex:0 0 232px;scroll-snap-align:start;min-height:292px;border-radius:28px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:transform .2s var(--ease)}
+.ubin:active{transform:scale(.97)}
+.ubin .besar-ik{width:72px;height:72px}
+.ubin h3{font-size:32px;line-height:38px;font-weight:600;letter-spacing:-.02em}
+.ubin p{font-size:14px;line-height:22px;margin-top:6px}
+.ubin .buka{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin-top:14px;min-height:48px}
+.ubin-kuliner{background:var(--tekan);color:#fff}
+.ubin-kuliner .besar-ik{color:var(--sedang)}
+.ubin-kuliner p{color:#E4F3F7}
+.ubin-semua{background:#fff;border:2px dashed var(--baja);color:var(--teks)}
+.ubin-semua .besar-ik{color:var(--tekan)}
+.ubin-semua p{color:var(--sekunder)}
+/* daftar jalur (kosong) */
+.jalur-daftar{list-style:none;margin-top:12px}
+.jalur-daftar li+li{border-top:1px solid var(--garis)}
+.jalur-daftar button{width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.01em}
+.jalur-daftar .ikon-btn{background:var(--lembut);flex:none}
+/* bilah tab melayang */
+.tabs{bottom:12px;width:calc(100% - 24px);border:1px solid var(--garis);border-radius:24px;box-shadow:0 8px 24px rgba(12,27,51,.14);padding:6px 4px;background:#fff}
+.panjang .tabs{margin:16px auto 12px}
+</style>
+</head>
+<body>
+<div class="layar">
+  <header class="sampul">
+    <img class="maskot" src="aset/mascot-blue.png" alt="">
+    <svg class="rute" viewBox="0 0 390 210" aria-hidden="true">
+      <path id="rute" class="rute-garis" d="M-10 170 C 60 110, 120 200, 190 150 S 310 70, 350 52"/>
+      <g id="titik"></g>
+    </svg>
+    <div class="bar">
+      <span class="kapsul"><img src="aset/lanjut-wordmark.png" alt="LANJUT"></span>
+      <button class="ikon-btn" data-rute="/akun (Akun &amp; Privasi)" aria-label="Akun &amp; Privasi"><svg class="ik"><use href="#i-user"/></svg></button>
+    </div>
+    <div class="teks-sampul">
+      <p class="sapa">Halo, Rani</p>
+      <h1 class="k-sudah">Kuliah di jurusan Keperawatan</h1>
+      <p class="meta k-sudah"><b>Melanjutkan Pendidikan</b>Target 30 Juni 2027</p>
+      <h1 class="k-kosong">Ke mana setelah lulus?</h1>
+      <p class="meta k-kosong">Belum ada tujuan. Masih eksplorasi, itu wajar.</p>
+      <button class="btn btn-utama k-kosong" data-rute="/jalur-tujuan-tulis">Tulis tujuan</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SUDAH PUNYA TUJUAN -->
+    <section class="bagian k-sudah" aria-labelledby="b-langkah">
+      <div class="bagian-kepala">
+        <div><h2 id="b-langkah">Langkah berikutnya</h2><p class="sub">1 dari 3 langkah selesai</p></div>
+        <button class="tautan" data-rute="/langkah-saya">Semua langkah</button>
+      </div>
+      <ol class="peta">
+        <li>
+          <span class="nod selesai"><svg class="ik ik-s"><use href="#i-centang-bold"/></svg></span>
+          <button class="baris" data-rute="/langkah-saya"><span class="judul">Baca syarat jurusan Keperawatan</span><br><span class="status selesai-t"><svg class="ik ik-s"><use href="#i-centang-bold"/></svg>Selesai</span></button>
+        </li>
+        <li>
+          <span class="nod kini" aria-hidden="true">2</span>
+          <div class="kini-isi">
+            <p class="status">Langkah 2 dari 3</p>
+            <p class="judul">Tanya kakak kelas tentang biaya kuliah</p>
+            <button class="btn btn-utama" data-rute="/langkah-saya">Buka langkah</button>
+          </div>
+        </li>
+        <li>
+          <span class="nod nanti" aria-hidden="true">3</span>
+          <button class="baris" data-rute="/langkah-saya"><span class="judul">Catat pilihan kampus</span><br><span class="status"><svg class="ik ik-s"><use href="#i-langkah"/></svg>Belum dimulai</span></button>
+        </li>
+      </ol>
+    </section>
+
+    <!-- BELUM PUNYA TUJUAN -->
+    <section class="bagian k-kosong" aria-labelledby="b-jalur">
+      <h2 id="b-jalur">Kenali 3 jalur setelah lulus</h2>
+      <p class="sub">Pilih satu untuk mulai, boleh diganti nanti.</p>
+      <ul class="jalur-daftar">
+        <li><button data-rute="/jalur-tujuan (Melanjutkan Pendidikan)">Melanjutkan Pendidikan<span class="ikon-btn"><svg class="ik"><use href="#i-caret"/></svg></span></button></li>
+        <li><button data-rute="/jalur-tujuan (Bekerja)">Bekerja<span class="ikon-btn"><svg class="ik"><use href="#i-caret"/></svg></span></button></li>
+        <li><button data-rute="/jalur-tujuan (Wirausaha)">Wirausaha<span class="ikon-btn"><svg class="ik"><use href="#i-caret"/></svg></span></button></li>
+      </ul>
+    </section>
+
+    <!-- AKSES EKSPLORASI -->
+    <section class="bagian" aria-labelledby="b-jelajah">
+      <div class="bagian-kepala">
+        <div><h2 id="b-jelajah">Jelajah</h2><p class="sub">Lihat bidang dan profesi.</p></div>
+      </div>
+      <div class="lajur" role="group" aria-label="Bidang di Jelajah" tabindex="0">
+        <button class="ubin ubin-kuliner" data-rute="/discover-bidang (Kuliner)">
+          <svg class="ik besar-ik"><use href="#i-kuliner"/></svg>
+          <span><h3>Kuliner</h3><p>Menyiapkan, menyajikan, dan menjual makanan serta minuman.</p><span class="buka">Buka bidang <svg class="ik ik-s"><use href="#i-panah"/></svg></span></span>
+        </button>
+        <button class="ubin ubin-semua" data-rute="/discover">
+          <svg class="ik besar-ik"><use href="#i-cari"/></svg>
+          <span><h3>Semua bidang</h3><p>Bidang lain dan profesinya.</p><span class="buka">Buka Jelajah <svg class="ik ik-s"><use href="#i-panah"/></svg></span></span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Navigasi utama">
+    <button class="tab" aria-current="page" data-rute="/arah-saya"><span class="pil"><svg class="ik"><use href="#i-compass-fill"/></svg></span>Arah Saya</button>
+    <button class="tab" data-rute="/discover"><span class="pil"><svg class="ik"><use href="#i-cari"/></svg></span>Jelajah</button>
+    <button class="tab" data-rute="/langkah-saya"><span class="pil"><svg class="ik"><use href="#i-langkah"/></svg></span>Langkah Saya</button>
+    <button class="tab" data-rute="/jejak-waktu"><span class="pil"><svg class="ik"><use href="#i-kalender"/></svg></span>Jejak Waktu</button>
+    <button class="tab" data-rute="/jalur-tujuan"><span class="pil"><svg class="ik"><use href="#i-jalur"/></svg></span>Jalur Saya</button>
+  </nav>
+</div>
+<script src="aset/ikon.js"></script>
+<script src="aset/dasar.js"></script>
+<script>
+// Titik pada garis rute: tiga langkah (1 selesai, 2 kini, 3 nanti) dan bendera tujuan. Tanpa tujuan: hanya penanda "?".
+(function () {
+  var p = document.getElementById('rute'), g = document.getElementById('titik'), NS = 'http://www.w3.org/2000/svg';
+  var L = p.getTotalLength(), sudah = document.documentElement.dataset.keadaan === 'sudah';
+  function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); g.appendChild(e); return e; }
+  function di(f) { return p.getPointAtLength(L * f); }
+  if (sudah) {
+    var a = di(.2); el('circle', { cx: a.x, cy: a.y, r: 13, fill: '#3B5F80' });
+    el('path', { d: 'M' + (a.x - 5) + ' ' + a.y + 'l4 4l7-8', stroke: '#fff', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    var b = di(.52); el('circle', { cx: b.x, cy: b.y, r: 15, fill: '#fff', stroke: '#3B5F80', 'stroke-width': 4 });
+    var c = di(.8); el('circle', { cx: c.x, cy: c.y, r: 12, fill: '#B4E1EB', stroke: '#2F5273', 'stroke-width': 2, 'stroke-dasharray': '3 3' });
+  }
+  var e = di(1); el('circle', { cx: e.x, cy: e.y, r: 22, fill: sudah ? '#2F5273' : '#fff', stroke: '#2F5273', 'stroke-width': 3 });
+  if (sudah) { el('path', { d: 'M' + (e.x - 6) + ' ' + (e.y + 9) + 'V' + (e.y - 9) + 'h13l-3 5l3 5h-13', fill: '#fff' }); }
+  else { var t = el('text', { x: e.x, y: e.y + 7, 'text-anchor': 'middle', 'font-family': 'Poppins', 'font-weight': 600, 'font-size': 22, fill: '#2F5273' }); t.textContent = '?'; }
+})();
+</script>
+</body>
+</html>

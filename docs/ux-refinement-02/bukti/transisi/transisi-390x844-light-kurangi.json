@@ -1,0 +1,50 @@
+{
+ "hasil": [
+  {
+   "ke": "Langkah Saya",
+   "bingkai": 81,
+   "p50": 16.7,
+   "p95": 66.7,
+   "maks": 500.1,
+   "lebih33": 7,
+   "langitMin": 1,
+   "isiMin": 1,
+   "appbarMin": 1,
+   "tabbarMin": 1,
+   "lembarMin": 1,
+   "lembarJejak": "",
+   "isiPertama": "-9.7:1 23.8:1 40.4:1 57.1:1 73.7:1 90.4:1 107.1:1 123.7:1 140.4:1 157:1 173.8:1 323.7:1 340.4:1 357.1:1"
+  },
+  {
+   "ke": "Jejak Waktu",
+   "bingkai": 35,
+   "p50": 16.7,
+   "p95": 66.6,
+   "maks": 166.7,
+   "lebih33": 2,
+   "langitMin": 1,
+   "isiMin": 1,
+   "appbarMin": 1,
+   "tabbarMin": 1,
+   "lembarMin": 1,
+   "lembarJejak": "",
+   "isiPertama": "10.7:1 27.3:1 44:1 110.6:1 127.3:1 144:1 161:1 177.3:1 344:1 360.7:1 377.4:1 394.1:1 410.8:1 427.3:1"
+  },
+  {
+   "ke": "Arah Saya",
+   "bingkai": 45,
+   "p50": 16.7,
+   "p95": 17.6,
+   "maks": 133.3,
+   "lebih33": 1,
+   "langitMin": 1,
+   "isiMin": 1,
+   "appbarMin": 1,
+   "tabbarMin": 1,
+   "lembarMin": 1,
+   "lembarJejak": "",
+   "isiPertama": "11.6:1 28.2:1 44.9:1 61.6:1 194.9:1 212.5:1 228.3:1 245:1 261.7:1 295:1 311.7:1 328.3:1 345:1 361.6:1"
+  }
+ ],
+ "pageerror": []
+}

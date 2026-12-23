@@ -90,10 +90,17 @@ export const warnaTerang = {
   peringatanLatar: '#FAF3E1',
   info: OPSI_BIRU_TUA[2].hex, // #2F5273
   infoLatar: palet.biru100,
-  // [PERLU DIKONFIRMASI]: penampung sementara wordmark putih di mode terang (#2F5273, opsi D; untuk sementara).
-  badgeLogo: palet.biruMalam,
   // Keputusan 24 Nov 2026: lingkaran latar maskot kelinci #B4E1EB di kedua mode agar garis maskot tidak redup di gelap.
   latarMaskot: palet.biruMuda,
+  // Restore v1 (PO, 15 Des 2026): app bar dan kepala bergradasi seperti v1 (gradient.kepala: blue200 ke blue300).
+  kepalaAtas: palet.biruMuda, // #B4E1EB, sama dengan app bar v1
+  kepalaBawah: palet.biruSedang, // #95BDD7 (baseline Restore v1 yang diterima PO; tidak diubah, kini tidak dipakai komponen)
+  // Redesain 01C (PO): ujung bawah kepala Arah Saya menuju langit pucat. Token BARU khusus kepala beranda; token lama
+  // di atas tidak diubah.
+  kepalaBerandaBawah: palet.biru100, // #E4F3F7
+  // Redesain 01D (PO): ujung atas langit Arah Saya, diukur dari acuan `01_arah_saya` (di luar palet biru resmi;
+  // hanya untuk kepala beranda dan app bar di atasnya setelah digulir). `kepalaAtas` halaman lain tidak diubah.
+  kepalaBerandaAtas: '#D4EEFE',
   transparan: 'transparent',
 } as const;
 
@@ -132,8 +139,13 @@ export const warnaGelap: SetWarnaV2 = {
   peringatanLatar: '#332A12',
   info: palet.biruSedang,
   infoLatar: '#1E3761',
-  badgeLogo: 'transparent', // wordmark putih tampil langsung di atas bg/surface gelap
   latarMaskot: palet.biruMuda, // keputusan 24 Nov 2026: tetap #B4E1EB di mode gelap agar garis maskot jelas
+  // Restore v1: v1 tidak punya mode gelap. Kepala gelap memakai nilai yang SUDAH ada di set ini (sama persis dengan
+  // permukaanLembut dan permukaan), bukan warna baru; diuji di restore-v1-arah-saya. Belum keputusan brand final.
+  kepalaAtas: '#1E3761', // = permukaanLembut
+  kepalaBawah: '#16294A', // = permukaan
+  kepalaBerandaBawah: '#16294A', // = permukaan; mode gelap tidak berubah dari Restore v1
+  kepalaBerandaAtas: '#1E3761', // = kepalaAtas gelap
   transparan: 'transparent',
 } as const;
 
@@ -174,6 +186,13 @@ export const PASANGAN: readonly Pasangan[] = [
   { depan: 'teks', latar: 'halaman', jenis: 'teks', dipakai: 'HeaderLayar, KeadaanKosong, KeadaanGalat' },
   { depan: 'teks', latar: 'permukaanLembut', jenis: 'teks', dipakai: 'Pilihan terpilih' },
   { depan: 'teks', latar: 'brand', jenis: 'teks', dipakai: 'Kartu varian brand (judul dan keterangan)' },
+  { depan: 'teks', latar: 'kepalaAtas', jenis: 'teks', dipakai: 'app bar dan ujung atas kepala bergradasi' },
+  { depan: 'teks', latar: 'kepalaBawah', jenis: 'teks', dipakai: 'sapaan di ujung bawah kepala bergradasi' },
+  { depan: 'aksen', latar: 'kepalaAtas', jenis: 'kontrol', dipakai: 'ikon profil dan batas fokus di app bar' },
+  { depan: 'teks', latar: 'kepalaBerandaBawah', jenis: 'teks', dipakai: 'sapaan di ujung bawah kepala beranda (langit pucat)' },
+  { depan: 'teks', latar: 'kepalaBerandaAtas', jenis: 'teks', dipakai: 'sapaan di ujung atas langit Arah Saya' },
+  { depan: 'aksen', latar: 'kepalaBerandaAtas', jenis: 'kontrol', dipakai: 'batas fokus di app bar Arah Saya' },
+  { depan: 'fokus', latar: 'kepalaBerandaBawah', jenis: 'kontrol', dipakai: 'cincin fokus maskot pendamping di kepala beranda' },
   { depan: 'teks', latar: 'suksesLatar', jenis: 'teks', dipakai: 'Pesan sukses' },
   { depan: 'teks', latar: 'galatLatar', jenis: 'teks', dipakai: 'Pesan galat' },
   { depan: 'teksSekunder', latar: 'permukaan', jenis: 'teks', dipakai: 'keterangan di Kartu, BarisDaftar, Pilihan' },
@@ -217,7 +236,6 @@ export const PASANGAN: readonly Pasangan[] = [
 export const WARNA_DEKORATIF: Readonly<Partial<Record<PeranWarna, string>>> = {
   garisHalus: 'pemisah dan tepi Kartu; Kartu dikenali dari isinya, bukan garisnya',
   kerangka: 'balok Placeholder memuat; statusnya dibacakan lewat label "Memuat"',
-  badgeLogo: '[PERLU DIKONFIRMASI] penampung sementara wordmark putih di mode terang, biru malam #2F5273 (opsi D, untuk sementara; logo dikecualikan dari ambang teks)',
   latarMaskot: 'lingkaran latar maskot kelinci (#B4E1EB di kedua mode, keputusan 24 Nov 2026)',
-  transparan: 'latar tombol sekunder, tombol teks, dan badgeLogo mode gelap',
+  transparan: 'latar tombol sekunder dan tombol teks',
 };

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANJUT: Living Companion R1, penyempurnaan UX dan penerimaan visual</title>
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(aset/font/Poppins_400Regular.ttf)}
+@font-face{font-family:Poppins;font-weight:500;src:url(aset/font/Poppins_500Medium.ttf)}
+@font-face{font-family:Poppins;font-weight:600;src:url(aset/font/Poppins_600SemiBold.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;color:#0C1B33;background:#F4F7FB;line-height:1.6;font-size:16px}
+main{max-width:1180px;margin:0 auto;padding:40px 24px 96px}
+h1{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:24px;line-height:32px;font-weight:600;margin-top:56px}
+h3{font-size:18px;line-height:26px;font-weight:600}
+p,li{font-size:16px;max-width:72ch}
+.sub{color:#5B6B82;font-size:14px}
+a{color:#2F5273}
+:focus-visible{outline:2px solid #3B5F80;outline-offset:2px}
+button{font:inherit;cursor:pointer}
+code{font-size:13px;background:#E4F3F7;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.catatan{background:#fff;border:1px solid #CBD6E6;border-radius:16px;padding:16px 20px;margin-top:20px;max-width:84ch}
+.catatan p{font-size:14px;line-height:22px}.catatan p+p{margin-top:6px}
+.kontrol{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.kontrol button{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid #3B5F80;background:#fff;color:#2F5273;font-weight:600;font-size:14px}
+.kontrol button[aria-pressed="true"]{background:#2F5273;color:#fff}
+.baris-bingkai{display:flex;gap:24px;overflow-x:auto;padding:16px 4px 20px;align-items:flex-start}
+.bingkai{flex:0 0 auto}
+.bingkai figcaption{font-size:14px;font-weight:600;margin-bottom:8px;line-height:20px}
+.bingkai figcaption span{display:block;font-weight:400;color:#5B6B82}
+.bingkai iframe{display:block;border:1px solid #CBD6E6;border-radius:28px;background:#fff}
+.video{display:block;max-width:100%;width:392px;border-radius:28px;border:1px solid #CBD6E6;background:#000;margin-top:14px}
+.gb{display:block;max-width:100%;height:auto;border:1px solid #CBD6E6;border-radius:20px;background:#fff;margin-top:14px}
+.dua{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:16px}
+.tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.kotak{background:#fff;border:1px solid #CBD6E6;border-radius:20px;padding:18px 20px}
+.kotak h3{font-size:16px;line-height:24px}
+.kotak ul{padding-left:18px;margin-top:6px}
+.kotak li{font-size:14px;line-height:22px;margin-top:4px}
+.kotak p{font-size:14px;line-height:22px;margin-top:6px}
+table{border-collapse:collapse;width:100%;margin-top:14px;background:#fff;border:1px solid #CBD6E6}
+th,td{font-size:14px;line-height:21px;text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #E6E9ED}
+th{background:#E4F3F7;font-weight:600}
+.geser{overflow-x:auto}.geser table{min-width:780px}
+.ok{color:#276749;font-weight:600}.catat{color:#A33A3A;font-weight:600}
+.rek{background:#2F5273;color:#fff;border-radius:20px;padding:20px 24px;margin-top:16px}
+.rek p,.rek li{color:#fff;font-size:15px}.rek ul{padding-left:20px;margin-top:8px}
+@media (max-width:900px){.tiga,.dua{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Living Companion R1: penyempurnaan UX dan penerimaan visual</h1>
+  <p class="sub" style="margin-top:6px">Untuk Product Owner. Prototipe terisolasi (HTML), bukan kode aplikasi. Semua teks baru berstatus DRAF.</p>
+  <div class="catatan">
+    <p><b>Keputusan PO yang dipegang.</b> Living Companion diterima sebagai kandidat arah utama: Editorial Explorer sebagai fondasi visual, Playful Companion sebagai pendekatan interaksi, identitas resmi LANJUT, EDILAKSO Design Standard sebagai acuan. Belum ada persetujuan implementasi ke aplikasi Expo, dan tidak ada yang diubah di sana.</p>
+    <p><b>Data sintetis dipisah dari perilaku.</b> Rani, tujuan Keperawatan, dan langkah contoh hanya muncul lewat tombol bertanda "contoh" di Alat uji prototipe. Tujuan dan langkah yang kamu tulis sendiri dibuat apa adanya: tidak ada langkah atau progres yang dibuat otomatis, dan tombol "Pakai contoh" di lembar tujuan sudah dihapus.</p>
+    <p><b>Dasar.</b> Prototipe sebelumnya tetap utuh di <a href="prototipe.html">prototipe.html</a> sebagai pembanding. Versi baru: <a href="prototipe-r1.html?keadaan=kosong&amp;ulang=1">prototipe-r1.html</a> (parameter <code>?keadaan=kosong|tanpa|mulai|sudah|selesai|memuat|galat</code>, <code>?tema=gelap</code>, <code>?gerak=kurang</code>, <code>?ulang=1</code>). Pratinjau web di Chromium, belum diuji di Expo Go atau HP Android.</p>
+  </div>
+</header>
+
+<section aria-labelledby="h1">
+  <h2 id="h1">1. Prototipe hidup</h2>
+  <p class="sub">Tinggi bingkai menentukan tingkat tinggi layar (panjang, sedang, pendek), jadi pilih ukuran HP di bawah.</p>
+  <div class="kontrol" role="group" aria-label="Keadaan"><button type="button" data-k="kosong" aria-pressed="true">Belum punya tujuan</button><button type="button" data-k="tanpa" aria-pressed="false">Tujuan tanpa langkah</button><button type="button" data-k="mulai" aria-pressed="false">Langkah belum selesai</button><button type="button" data-k="sudah" aria-pressed="false">Sebagian selesai</button><button type="button" data-k="selesai" aria-pressed="false">Semua selesai</button><button type="button" data-k="memuat" aria-pressed="false">Memuat</button><button type="button" data-k="galat" aria-pressed="false">Galat jaringan</button></div>
+  <div class="kontrol" role="group" aria-label="Ukuran HP"><button type="button" data-u="390x844" aria-pressed="true">390 x 844</button><button type="button" data-u="390x800" aria-pressed="false">390 x 800</button><button type="button" data-u="360x740" aria-pressed="false">360 x 740</button><button type="button" data-u="360x640" aria-pressed="false">360 x 640</button></div>
+  <div class="kontrol" role="group" aria-label="Tema dan gerak"><button type="button" data-t="terang" aria-pressed="true">Tema terang</button><button type="button" data-t="gelap" aria-pressed="false">Tema gelap</button><button type="button" id="kg" aria-pressed="false">Kurangi gerak</button></div>
+  <div class="baris-bingkai"><figure class="bingkai"><figcaption>Living Companion R1<span>Interaktif. Ketuk maskot, tulis tujuan, tambah dan tandai langkah.</span></figcaption><iframe id="lc" title="Prototipe Living Companion R1" src="prototipe-r1.html?keadaan=kosong&amp;ulang=1" width="392" height="846"></iframe></figure></div>
+</section>
+
+<section aria-labelledby="h2">
+  <h2 id="h2">2. Sebelum dan sesudah</h2>
+  <p class="sub">Layar pendek (360 x 640): sebelum, "Tandai selesai" tersembunyi di bawah navigasi. Sesudah, langkah kini dan tombolnya terlihat.</p>
+  <img class="gb" src="gambar/r1-sebelum-sesudah-pendek-360x640.png" alt="Perbandingan sebelum dan sesudah di layar 360 kali 640, keadaan sudah punya tujuan dan belum punya tujuan" width="1500">
+  <p class="sub" style="margin-top:14px">Layar normal (390 x 844):</p>
+  <img class="gb" src="gambar/r1-sebelum-sesudah-normal-390x844.png" alt="Perbandingan sebelum dan sesudah di layar 390 kali 844" width="1500">
+  <h3 style="margin-top:28px">Tinggi layar: aksi utama terlihat di layar pertama?</h3>
+  <div class="geser"><table>
+    <thead><tr><th>Tinggi (lebar 360 dan 390)</th><th>Tingkat</th><th>Tinggi sampul</th><th>Sebelum (sudah punya tujuan)</th><th>Sesudah (7 keadaan yang punya aksi)</th></tr></thead>
+    <tbody>
+      <tr><td>640</td><td>pendek</td><td>400 menjadi 308</td><td class="catat">Tidak terlihat (tombol di y 702, navigasi mulai y 548)</td><td class="ok">Terlihat di keadaan kosong, tanpa langkah, mulai, sudah, selesai, galat</td></tr>
+      <tr><td>740</td><td>sedang</td><td>400 menjadi 366</td><td class="catat">Tidak terlihat (702 lawan 648)</td><td class="ok">Terlihat di semua keadaan</td></tr>
+      <tr><td>800</td><td>panjang</td><td>400</td><td class="ok">Terlihat</td><td class="ok">Terlihat di semua keadaan</td></tr>
+      <tr><td>844</td><td>panjang</td><td>400</td><td class="ok">Terlihat</td><td class="ok">Terlihat di semua keadaan</td></tr>
+    </tbody></table></div>
+  <p class="sub" style="margin-top:8px">Hasil dari 48 kombinasi (2 lebar x 4 tinggi x 6 keadaan): semua lulus, tanpa tabrakan maskot dengan teks sampul, gelembung selalu di dalam sampul, tanpa gulir horizontal. Tidak ada tombol melayang baru.</p>
+</section>
+
+<section aria-labelledby="h3">
+  <h2 id="h3">3. Keputusan desain</h2>
+  <div class="geser"><table>
+    <thead><tr><th>Keputusan</th><th>Alasan (satu baris)</th></tr></thead>
+    <tbody>
+      <tr><td>Langkah kini di atas daftar, langkah selesai dilipat dalam "N langkah selesai"</td><td>Satu langkah dan satu tombol adalah tugas utama layar ini. Langkah selesai tetap bisa dibuka dan diurungkan.</td></tr>
+      <tr><td>Sampul punya tiga tingkat tinggi (400, 366, 308)</td><td>Dekorasi sampul tidak boleh mendorong aksi utama ke bawah navigasi. Di tingkat pendek, sapaan disembunyikan dan lintasan rute dibuat lebih datar.</td></tr>
+      <tr><td>Tujuan tanpa langkah: tujuan tampil, simpul "+" putus-putus di rute, slot "Langkah pertama" bergaris putus</td><td>Garis putus berarti belum ada. Tidak ada progres, centang, atau angka "0 dari 0" yang bisa dibaca sebagai kemajuan.</td></tr>
+      <tr><td>Tidak ada langkah otomatis setelah menyimpan tujuan</td><td>Langkah milik siswa. Aplikasi sebenarnya juga membuatnya lewat Langkah Saya.</td></tr>
+      <tr><td>Maskot: lencana lebih kecil dan tenang, satu denyut cincin sekali per sesi</td><td>Petunjuk "bisa diketuk" tanpa lencana besar dan tanpa gerak berulang. Hilang setelah bantuan dibuka, hilang total di gerak dikurangi.</td></tr>
+      <tr><td>Teks maskot netral dan informatif ("Langkah berikutnya: ...", "Langkah 2 selesai.")</td><td>Tidak menilai siswa. "Wajar", "cukup satu langkah", dan "ayo" dihapus.</td></tr>
+      <tr><td>Tombol "Matikan petunjuk" di panel bantuan</td><td>Siswa yang terganggu bisa menghentikan gelembung. Umpan balik tetap diumumkan ke pembaca layar.</td></tr>
+      <tr><td>Panel bantuan di atas maskot, tetap di dalam sampul</td><td>Isi panel butuh ruang. Aksi utama di bawah sampul tetap bisa diketuk.</td></tr>
+      <tr><td>Memuat memakai kerangka yang meniru tata letak, galat jaringan memakai ikon + judul + teks + tombol Coba lagi</td><td>Status tidak hanya warna. Tombol Coba lagi terlihat di layar pertama.</td></tr>
+      <tr><td>Tema gelap memakai set <code>warnaGelap</code> yang sudah ada, tanpa warna baru</td><td>Sampul = kepalaAtas gelap, lingkaran maskot = latarMaskot #B4E1EB dengan aset maskot-blue resmi.</td></tr>
+    </tbody></table></div>
+</section>
+
+<section aria-labelledby="h4">
+  <h2 id="h4">4. Keadaan visual</h2>
+  <p class="sub">Dari kiri: belum punya tujuan, tujuan tanpa langkah, langkah belum selesai, sebagian selesai, semua selesai, memuat, galat jaringan.</p>
+  <h3 style="margin-top:18px">Tema terang, layar normal (390 x 844)</h3>
+  <img class="gb" src="gambar/r1-keadaan-normal-terang.png" alt="Tujuh keadaan layar Arah Saya, tema terang, layar normal" width="1400">
+  <h3 style="margin-top:18px">Tema gelap, layar normal</h3>
+  <img class="gb" src="gambar/r1-keadaan-normal-gelap.png" alt="Tujuh keadaan layar Arah Saya, tema gelap, layar normal" width="1400">
+  <h3 style="margin-top:18px">Layar pendek (360 x 640), terang</h3>
+  <img class="gb" src="gambar/r1-keadaan-pendek-terang.png" alt="Tujuh keadaan di layar pendek, tema terang" width="1400">
+  <h3 style="margin-top:18px">Layar pendek, gelap</h3>
+  <img class="gb" src="gambar/r1-keadaan-pendek-gelap.png" alt="Tujuh keadaan di layar pendek, tema gelap" width="1400">
+  <h3 style="margin-top:18px">Bantuan maskot (belum punya tujuan, tanpa langkah, sebagian selesai)</h3>
+  <img class="gb" src="gambar/r1-bantuan-normal-terang.png" alt="Panel bantuan maskot di tiga keadaan, tema terang" width="1200">
+  <img class="gb" src="gambar/r1-bantuan-normal-gelap.png" alt="Panel bantuan maskot di tiga keadaan, tema gelap" width="1200">
+</section>
+
+<section aria-labelledby="h5">
+  <h2 id="h5">5. Maskot: perilaku dan teks (DRAF)</h2>
+  <div class="geser"><table>
+    <thead><tr><th>Keadaan</th><th>Gelembung</th><th>Bantuan saat diketuk</th></tr></thead>
+    <tbody>
+      <tr><td>Belum punya tujuan</td><td>"Tujuan boleh menyusul. Tulis sekarang, atau lihat bidang dulu."</td><td>"Mulai dari mana?" Tulis satu kalimat, atau lihat bidang dulu. Aksi: Tulis tujuan.</td></tr>
+      <tr><td>Tujuan tanpa langkah</td><td>"Tujuan tersimpan. Tambah satu langkah kecil."</td><td>"Langkah pertama": langkah adalah hal kecil menuju tujuan. Aksi: Tambah langkah.</td></tr>
+      <tr><td>Ada langkah berikutnya</td><td>"Langkah berikutnya: {langkah}."</td><td>"Langkah N dari M": tandai selesai setelah dikerjakan, bisa diurungkan.</td></tr>
+      <tr><td>Setelah aksi berhasil</td><td>"Tujuan tersimpan. Tambah langkah pertamamu." / "Langkah pertama ditambah." / "Langkah N selesai. Berikutnya: {langkah}." / "Semua langkah selesai. Langkah baru bisa ditambah." / "Langkah ditambah. Berikutnya: {langkah}."</td><td>Sama seperti keadaan saat itu.</td></tr>
+      <tr><td>Galat jaringan</td><td>Tidak ada gelembung (kartu galat sudah menjelaskan)</td><td>"Arahmu belum termuat": aku belum bisa menampilkan tujuan dan langkahmu, coba lagi lewat tombol di bawah.</td></tr>
+      <tr><td>Memuat</td><td>Tidak ada. Maskot dinonaktifkan.</td><td>Tidak tersedia.</td></tr>
+    </tbody></table></div>
+  <div class="dua">
+    <div class="kotak"><h3>Tidak mengklaim chatbot AI</h3><p>Penutup setiap bantuan: "Aku hanya memberi petunjuk dan belum bisa menjawab pertanyaan." Tidak ada kolom ketik, tidak ada kata AI. Diperiksa otomatis.</p></div>
+    <div class="kotak"><h3>Tidak mengganggu</h3><ul><li>Satu gelembung sekali waktu, maksimal 2 baris, ruang tetap (tanpa pergeseran tata letak).</li><li>Bisa ditutup dengan X atau Esc, tidak muncul lagi untuk pesan yang sama, bisa dimatikan.</li><li>Gerak hanya sekali per peristiwa. Gerak dikurangi menghilangkan semua gerak, teks tetap muncul.</li></ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="h6">
+  <h2 id="h6">6. Demonstrasi interaksi maskot</h2>
+  <p class="sub">Video 390 x 844 (lingkaran abu-abu = ketukan): ajakan, bantuan, matikan dan nyalakan petunjuk, tulis tujuan, langkah pertama, selesai, tambah langkah, buka daftar selesai dan urungkan, tema gelap, galat dan coba lagi.</p>
+  <video class="video" controls preload="metadata" width="392"><source src="gambar/r1-demo-maskot-390.webm" type="video/webm">Peramban ini tidak memutar video. Lihat gambar urutan di bawah.</video>
+  <img class="gb" src="gambar/r1-demo-urutan.png" alt="Delapan cuplikan interaksi maskot dari ajakan sampai tema gelap" width="1073">
+</section>
+
+<section aria-labelledby="h7">
+  <h2 id="h7">7. Visual QA dibanding B+C sebelumnya</h2>
+  <div class="dua">
+    <div class="kotak"><h3>Keseimbangan dan ruang</h3><ul><li>Judul tujuan tetap titik fokus sampul. Maskot sekunder (64 px, sudut kecil, satu lingkaran gelap).</li><li>Isi di bawah sampul lebih lapang di layar normal: satu kartu langkah kini, bukan daftar bernomor yang memanjang.</li><li>Sampul tingkat pendek terasa lebih padat: sapaan hilang, jarak judul ke rute rapat. Masih terbaca.</li></ul></div>
+    <div class="kotak"><h3>Tipografi dan dominasi maskot</h3><ul><li>Judul 34 / 30 / 26 px mengikuti tinggi layar, dipotong 2 baris untuk tujuan panjang (80 huruf diuji).</li><li>Tema terang: lingkaran navy, tenang. Tema gelap: lingkaran #B4E1EB menjadi elemen paling terang di sampul, lebih dominan dari tema terang.</li><li>Keadaan semua selesai: maskot menempel pada simpul bendera, sengaja sebagai tanda tiba.</li></ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="h8">
+  <h2 id="h8">8. Bukti uji</h2>
+  <p class="sub">Playwright (Chromium), dua konfigurasi: 390 x 844 dan 360 x 640. Pratinjau web, bukan perangkat.</p>
+  <div class="geser"><table>
+    <thead><tr><th>Pemeriksaan</th><th>Hasil</th></tr></thead>
+    <tbody>
+      <tr><td>Skrip uji interaksi (76 pemeriksaan per konfigurasi: ajakan, bantuan, lembar, tujuan tanpa langkah, langkah pertama, selesai, urungkan, daftar selesai, memuat, galat dan coba lagi, mode senyap, tema, Tab, teks, gerak dikurangi)</td><td class="ok">152 lulus, 0 gagal</td></tr>
+      <tr><td>Setiap kontrol berpindah rute (44 klik di 5 keadaan) menampilkan toast "Di luar prototipe"</td><td class="ok">44 dari 44, 0 galat konsol</td></tr>
+      <tr><td>Tidak ada progres palsu di tujuan tanpa langkah (garis progres 0, tanpa simpul selesai, tanpa teks "x dari y")</td><td class="ok">Lulus</td></tr>
+      <tr><td>Target sentuh minimal 48 x 48, tanpa luapan, di 7 keadaan x 2 tema</td><td class="ok">Lulus</td></tr>
+      <tr><td>Kontras semua teks terlihat (AA 4,5:1, 3:1 untuk teks besar), 7 keadaan x 2 tema</td><td class="ok">Lulus, rasio terendah 5,05:1</td></tr>
+      <tr><td>Fokus keyboard: urutan Akun, Maskot, lalu isi. Outline 2 px. Lembar menjebak fokus dan Esc mengembalikannya</td><td class="ok">Lulus</td></tr>
+      <tr><td>Tanpa pergeseran tata letak saat bantuan dan gelembung buka atau tutup, saat langkah selesai</td><td class="ok">Lulus</td></tr>
+      <tr><td>Gelembung maksimal 2 baris untuk semua pesan di 360 dan 390</td><td class="ok">Lulus (satu pesan sempat 3 baris di 360, sudah dipersingkat)</td></tr>
+      <tr><td>Gerak dikurangi: tanpa transisi, animasi, denyut, kerangka statis, teks umpan balik tetap muncul</td><td class="ok">Lulus</td></tr>
+      <tr><td>Teks: tanpa em dash, tanpa kata menggurui, tanpa klaim AI</td><td class="ok">Lulus</td></tr>
+    </tbody></table></div>
+  <h3 style="margin-top:24px">Kontras bukan teks (komponen UI, minimal 3:1)</h3>
+  <div class="geser"><table>
+    <thead><tr><th>Pasangan</th><th>Rasio</th></tr></thead>
+    <tbody>
+      <tr><td>Terang: lingkaran maskot #2F5273 / sampul #B4E1EB</td><td>5,79</td></tr>
+      <tr><td>Terang: garis kontrol input dan slot #5B6B82 / putih</td><td>5,43</td></tr>
+      <tr><td>Terang: fokus sampul #0C1B33 / #B4E1EB</td><td>12,22</td></tr>
+      <tr><td>Gelap: lingkaran maskot #B4E1EB / sampul #1E3761</td><td>8,40</td></tr>
+      <tr><td>Gelap: tombol utama #95BDD7 / latar #0C1B33</td><td>8,64</td></tr>
+      <tr><td>Gelap: garis kontrol #9CA9BE / kartu #16294A</td><td>6,09</td></tr>
+      <tr><td>Gelap: fokus sampul #EEF1F6 / #1E3761</td><td>10,45</td></tr>
+      <tr><td>Gelap: ikon galat #F28B82 / #1E3761</td><td>4,95</td></tr>
+    </tbody></table></div>
+</section>
+
+<section aria-labelledby="h9">
+  <h2 id="h9">9. Kelayakan di React Native dan Expo</h2>
+  <div class="geser"><table>
+    <thead><tr><th>Bagian</th><th>Padanan</th><th>Catatan</th></tr></thead>
+    <tbody>
+      <tr><td>Tingkat tinggi layar</td><td><code>useWindowDimensions().height</code> memilih tiga set ukuran</td><td>Pakai tinggi jendela, bukan tinggi perangkat. Papan ketik dan mode multi-jendela bisa mengubahnya; perlu aturan agar tingkat tidak berganti saat papan ketik terbuka.</td></tr>
+      <tr><td>Rute SVG, simpul, titik maskot</td><td>react-native-svg, titik Bezier dihitung di JS</td><td>Geometri berbeda per tingkat, tiga lintasan.</td></tr>
+      <tr><td>Gerak maskot, loncat, miring, denyut</td><td><code>Animated</code> bawaan dengan useNativeDriver, loop 2 kali</td><td>Sudah ada <code>gerakBoleh(kurangiGerak)</code>.</td></tr>
+      <tr><td>Kerangka memuat</td><td>View dengan <code>Animated</code> opacity</td><td>Statis bila gerak dikurangi.</td></tr>
+      <tr><td>Tema gelap</td><td><code>useTemaV2()</code> dengan <code>warnaGelap</code>; aset maskot dipilih per mode</td><td>Tanpa token warna baru. <code>kepalaAtas</code> gelap sudah dicatat "belum keputusan brand final".</td></tr>
+      <tr><td>Panel bantuan non-modal</td><td>View di dalam sampul, BackHandler, setAccessibilityFocus</td><td>Belum dibuktikan di perangkat.</td></tr>
+      <tr><td>Gelembung</td><td>View absolut, accessibilityLiveRegion polite, announceForAccessibility</td><td>Ekor gelembung miring perlu dicoba di Android.</td></tr>
+      <tr><td>Penyimpanan penutupan dan mode senyap</td><td>AsyncStorage</td><td>Prototipe memakai sessionStorage; aturan lintas hari belum ditetapkan.</td></tr>
+      <tr><td>Komponen baru</td><td>Pendamping, GarisRute, KartuLangkahKini, SlotLangkahPertama, KerangkaArahSaya, KartuGalatJaringan</td><td>Radius sampul 48 belum ada di token.</td></tr>
+    </tbody></table></div>
+</section>
+
+<section aria-labelledby="h10">
+  <h2 id="h10">10. Risiko yang tersisa</h2>
+  <div class="geser"><table>
+    <thead><tr><th>Risiko</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td>Layar sangat pendek atau papan ketik terbuka</td><td>Hanya 640 sampai 844 yang diuji. Di bawah 640 aksi utama bisa turun lagi.</td></tr>
+      <tr><td>Penemuan maskot</td><td>Denyut sekali per sesi mungkin terlewat dan lencana kecil mungkin tidak dianggap tombol. Belum diuji ke siswa.</td></tr>
+      <tr><td>Maskot paling terang di tema gelap</td><td>Lingkaran #B4E1EB menarik mata lebih kuat daripada di tema terang. Perlu penilaian PO.</td></tr>
+      <tr><td>Panel bantuan menutupi maskot dan rute</td><td>Di tingkat pendek panel menutupi hampir seluruh sampul. Tertutup lewat X, Esc, atau ketuk di luar.</td></tr>
+      <tr><td>Daftar selesai dilipat</td><td>Siswa yang salah mengetuk Tandai selesai harus membuka daftar untuk mengurungkan. Tidak ada tombol urungkan di gelembung.</td></tr>
+      <tr><td>Tujuan panjang dipotong 2 baris</td><td>Teks lengkap tidak terlihat di sampul. Perlu tempat membaca penuh.</td></tr>
+      <tr><td>Galat jaringan hanya satu varian</td><td>Coba lagi di prototipe selalu berhasil. Galat server, sesi habis, dan gagal berulang belum dirancang.</td></tr>
+      <tr><td>Teks DRAF</td><td>Semua teks maskot, galat, dan slot belum masuk persetujuan teks rilis.</td></tr>
+      <tr><td>Belum diuji di perangkat</td><td>TalkBack, VoiceOver, bayangan Android, dan back button belum dicoba.</td></tr>
+    </tbody></table></div>
+  <div class="rek"><p><b>Di luar lingkup:</b> aplikasi Expo, API, database, fitur AI, dan karakter maskot tidak disentuh. Tidak ada commit, push, merge, atau deploy. Layar lain hanya menampilkan toast rute.</p></div>
+</section>
+</main>
+<script>
+(function(){
+  var lc=document.getElementById('lc'), st={k:'kosong',u:'390x844',t:'terang',kg:false};
+  function muat(){ lc.src='prototipe-r1.html?keadaan='+st.k+'&ulang=1&tema='+st.t+(st.kg?'&gerak=kurang':''); }
+  function tandai(sel,attr,val){ document.querySelectorAll(sel).forEach(function(b){ b.setAttribute('aria-pressed',b.getAttribute(attr)===val?'true':'false'); }); }
+  document.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click',function(){ st.k=b.getAttribute('data-k'); tandai('[data-k]','data-k',st.k); muat(); }); });
+  document.querySelectorAll('[data-t]').forEach(function(b){ b.addEventListener('click',function(){ st.t=b.getAttribute('data-t'); tandai('[data-t]','data-t',st.t); muat(); }); });
+  document.querySelectorAll('[data-u]').forEach(function(b){ b.addEventListener('click',function(){ st.u=b.getAttribute('data-u'); tandai('[data-u]','data-u',st.u); var d=st.u.split('x'); lc.width=+d[0]+2; lc.height=+d[1]+2; muat(); }); });
+  document.getElementById('kg').addEventListener('click',function(e){ st.kg=!st.kg; e.currentTarget.setAttribute('aria-pressed',st.kg?'true':'false'); muat(); });
+})();
+</script>
+</body>
+</html>

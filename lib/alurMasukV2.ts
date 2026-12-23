@@ -28,7 +28,7 @@ export const BELUM_PRODI = 'belum';
 
 export const TEKS_PENGANTAR = {
   kartu: [
-    { judul: 'Selamat datang di LANJUT', isi: 'Teman menyusun langkah sesudah lulus, sedikit demi sedikit, sesuai keadaanmu.' },
+    { judul: 'Selamat datang di LANJUT', isi: 'Kenali pilihan setelah lulus dan temukan langkah pertamamu.' },
     { judul: 'Tiga jalur', isi: 'Melanjutkan Pendidikan, Bekerja, atau Wirausaha. Boleh lebih dari satu. Belum tahu juga tidak apa-apa.' },
     { judul: 'Pilihanmu', isi: 'Email boleh kosong. Kebijakan privasi bisa dibaca lengkap. Tetap masuk di perangkat ini, kamu yang memilih.' },
   ],
@@ -44,7 +44,7 @@ export const TEKS_PENGANTAR = {
 
 export const TEKS_MASUK = {
   judul: 'Masuk',
-  ringkasanSandi: 'Lanjutkan dengan akun yang sudah kamu buat.',
+  ringkasanSandi: 'Gunakan akun LANJUT-mu.',
   ringkasanKode: 'Kami kirim kode masuk ke email akunmu.',
   namaPengguna: 'Nama pengguna',
   kataSandi: 'Kata sandi',
@@ -136,8 +136,8 @@ export const TEKS_ARAH = {
   belumTahu: 'Belum tahu — ingin eksplorasi dulu',
   simpan: 'Simpan dan lanjut',
   galatSimpan: 'Pilihanmu belum tersimpan. Coba lagi.',
-  kosongJudul: 'Pilihan jalur sedang disiapkan',
-  kosongTeks: 'Kamu bisa lanjut dulu.',
+  kosongJudul: 'Pilihan jalur belum tersedia',
+  kosongTeks: 'Kamu bisa lanjut tanpa memilih sekarang.',
   lanjut: 'Lanjut',
   galatJudul: 'Pilihan jalur belum bisa dimuat',
   galatTeks: 'Kamu bisa lanjut dulu. Pertanyaan ini muncul lagi nanti.',
@@ -186,6 +186,19 @@ export function langkahDaftar(kelas: Kelas | null, usia?: StatusUsia | null): La
     ...(tanyaJenisSekolah(kelas) ? (['jenis'] as const) : []),
     'siap',
   ];
+}
+
+const LANGKAH_UTAMA: readonly LangkahDaftar[] = ['usia', 'akun', 'email', 'persetujuan', 'jenjang', 'kelas', 'siap'];
+
+/**
+ * Nomor yang tampil di "Langkah X dari N". Layar yang hanya ada untuk sebagian siswa tidak menambah
+ * hitungan: konfirmasi orang tua/wali ikut nomor gerbang usia, jenis sekolah ikut nomor kelas.
+ * Dengan begitu N selalu 7 dan tidak berubah di tengah jalan saat siswa menjawab "Belum" atau
+ * memilih kelas 10–12 (sebelumnya 7 → 8 → 9). Gerbang usia dan persetujuan tetap berjalan utuh.
+ */
+export function nomorLangkahDaftar(langkah: LangkahDaftar): { ke: number; total: number } {
+  const dasar: LangkahDaftar = langkah === 'orang_tua' ? 'usia' : langkah === 'jenis' || langkah === 'prodi' ? 'kelas' : langkah;
+  return { ke: LANGKAH_UTAMA.indexOf(dasar) + 1, total: LANGKAH_UTAMA.length };
 }
 
 /** Galat medan dari server atau validasi lokal → langkah tempat medan itu diisi. */
@@ -285,7 +298,7 @@ const statusPilihan = (mode: 'satu' | 'banyak') => `${mode === 'satu' ? LABEL_PI
  * Semua teks yang tampil per layar alur v2, untuk batas 60 kata per layar (LANJUT_030 §4.B) dan
  * docs/draf-teks-alur-masuk-v2.md. TIDAK termasuk teks kebijakan privasi dari JSON (ringkasan dan
  * isi lengkap, tidak boleh diubah) dan data dari server (nama prodi, nama dan keterangan jalur).
- * Total langkah daftar terpanjang = 8 (kelas 10–12).
+ * Nomor langkah selalu "dari 7" (lihat `nomorLangkahDaftar`); alur terpanjang punya 9 layar (Belum + kelas 10–12).
  */
 export function teksPerLayar(kelolaData: boolean): Record<string, string[]> {
   const p = TEKS_PENGANTAR;

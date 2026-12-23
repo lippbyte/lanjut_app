@@ -2,15 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { A, Main } from '@expo/html-elements';
 import { useFonts } from '@expo-google-fonts/poppins';
 import Constants from 'expo-constants';
-import { usePathname, useRouter } from 'expo-router';
-import { Animated, BackHandler, Easing, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
+import { Animated, BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
 import { useResponsifV2 } from '../../../hooks/useResponsifV2';
 import { TEKS_ARAH_SAYA } from '../../../lib/arahSaya';
 import { alatBelajarAktif, discoverAktif, jalurTujuanAktif, kelolaDataAkunAktif, portofolioAktif } from '../../../lib/fiturApp';
-import { gerakBoleh } from '../../../lib/kurangiGerak';
 import {
   PINTU_TAB_V2,
   TEKS_NAVIGASI_V2,
@@ -31,10 +30,11 @@ import {
   jenisWadahUntukRute,
 } from '../../../lib/responsifV2';
 import { useSesi } from '../../../providers/AuthProvider';
-import { garis, gerak, radius, ruang, tataLetak, ukuran, warnaTerang } from '../../../theme/v2';
-import { useTemaV2 } from '../../../theme/v2/konteks';
-import { Ikon, Kartu, Sentuh, Teks } from '../../v2';
-import { PilihModeTampilanV2 } from './PilihModeTampilanV2';
+import { garis, radius, ruang, tataLetak, ukuran, warnaTerang } from '../../../theme/v2';
+import { GayaHurufV1, useTemaV2 } from '../../../theme/v2/konteks';
+import { Ikon, Sentuh, Teks } from '../../v2';
+import { AppBarV2, tinggiAppBar, useTransisiHalaman } from './AppBarV2';
+import { MasukHalamanKonteks, gayaMasuk } from './MasukHalaman';
 import { SidebarV2 } from './SidebarV2';
 import { TabBarV2 } from './TabBarV2';
 
@@ -48,8 +48,8 @@ const SAKLAR = {
 };
 
 const TANPA_GULIR_HALAMAN = new Set(['/ngobrol']);
-const NATIVE = Platform.OS !== 'web';
-const [x1, y1, x2, y2] = gerak.kurva.standar;
+/** Redesain 01D dan 02: halaman berkepala langit; app bar mobile melayang transparan di atasnya. */
+const RUTE_LANGIT = new Set(['/arah-saya', '/langkah-saya', '/jejak-waktu', '/jalur-tujuan', '/jalur-tujuan-tulis', '/discover']);
 
 /**
  * Shell navigasi v2 (LANJUT_031, dua mode + Phosphor LANJUT_031b, saklar EXPO_PUBLIC_NAVIGASI_V2).
@@ -57,9 +57,7 @@ const [x1, y1, x2, y2] = gerak.kurva.standar;
  * - Memuat Source Sans 3 lokal untuk tipografi badan v2 bila belum dimuat oleh alur masuk v2.
  * - Transisi singkat antarlayar dan tab yang tunduk pada "Kurangi gerakan".
  * - Menangani tombol kembali Android tanpa perulangan antar-tab.
- * - Menyediakan pintu ke Langkah Saya di Jejak Waktu (/linimasa), pintu ke Akun & Privasi di
- *   Profil Saya (/discover-profil), dan pilihan mode tampilan di Akun & Privasi (/akun, hanya saat
- *   EXPO_PUBLIC_MODE_GELAP=1) tanpa menyentuh berkas layar v1.
+ * - Menyediakan pintu ke Akun & Privasi di Profil Saya. Pilihan tema berada di dalam halaman akun.
  */
 export function AppShellV2({ children }: { children: React.ReactNode }) {
   useFonts({
@@ -67,12 +65,22 @@ export function AppShellV2({ children }: { children: React.ReactNode }) {
     SourceSans3_600SemiBold: require('../../../assets/fonts/SourceSans3_600SemiBold.ttf'),
   });
 
-  const { mode, warna, saklarAktif: modeGelap } = useTemaV2();
+  const { mode, warna } = useTemaV2();
   const { mode: modeLayar, pakaiSidebar, paddingH, lebarKonten } = useResponsifV2();
   const pathname = usePathname();
+  // Dua tahap Jelajah memakai path yang sama. Mulai dari atas saat berganti
+  // tahap, tetapi jangan memindahkan fokus saat membandingkan tab jalur.
+  const { jalur, tujuan } = useGlobalSearchParams();
+  const tahapLanjutan = (pathname === '/discover-bidang' && !!jalur) ||
+    (pathname === '/discover-rencana' && !!tujuan);
   const router = useRouter();
   const { pengguna } = useSesi();
   const { top } = useSafeAreaInsets();
+  // Web: saat papan ketik memindahkan fokus ke kontrol di tepi layar, peramban menggulir secukupnya sampai kontrol
+  // menempel di tepi, dan cincin fokusnya terpotong tepi itu (atau tertutup app bar). `scroll-padding` memberi ruang napas.
+  const napasGulir = (Platform.OS === 'web'
+    ? { scrollPaddingTop: (pakaiSidebar ? 0 : tinggiAppBar(top)) + ruang.r1, scrollPaddingBottom: ruang.r2 }
+    : null) as unknown as ViewStyle | null;
   const kurangiGerak = useKurangiGerak();
   const tabs = useMemo(() => daftarTabV2(SAKLAR), []);
   const sidebarItems = useMemo(() => daftarSidebarV2(SAKLAR), []);
@@ -82,11 +90,15 @@ export function AppShellV2({ children }: { children: React.ReactNode }) {
   const adalahUtamaSidebar = adalahRuteUtamaSidebar(pathname, sidebarItems);
   const judulAnak = judulHalamanAnakV2(pathname, pengguna?.kelas, tabs);
   const pintuTab = PINTU_TAB_V2.find((p) => p.diRute === pathname) ?? null;
-  const tampilPilihMode = modeGelap && pathname === '/akun';
+  const ringkas = (pathname === '/akun' && !SAKLAR.kelolaDataAkun) ||
+    pathname === '/discover-profil' || pathname === '/terima-kebijakan';
   const maksLebarKonten = lebarKonten(jenisWadahUntukRute(pathname));
   const [sidebarRingkas, setSidebarRingkas] = useState(modeLayar === 'tablet');
   const [skipFokus, setSkipFokus] = useState(false);
   const [pengumumanRute, setPengumumanRute] = useState('');
+  // Redesain 01D: app bar Arah Saya transparan sampai halaman digulir. Nilai sama tidak memicu render ulang.
+  const [tergulir, setTergulir] = useState(false);
+  useEffect(() => setTergulir(false), [pathname]);
   const gulirUtamaRef = useRef<ScrollView>(null);
   const pathnameAwalRef = useRef(true);
 
@@ -132,26 +144,12 @@ export function AppShellV2({ children }: { children: React.ReactNode }) {
       });
       return () => cancelAnimationFrame(idRaf);
     }
-  }, [pathname, judulAnak]);
+  }, [pathname, judulAnak, tahapLanjutan]);
 
-  const muncul = useRef(new Animated.Value(1)).current;
-  useEffect(() => {
-    if (!gerakBoleh(kurangiGerak)) {
-      muncul.setValue(1);
-      return;
-    }
-    muncul.setValue(0);
-    const anim = Animated.timing(muncul, {
-      toValue: 1,
-      duration: gerak.durasi.cepat,
-      easing: Easing.bezier(x1, y1, x2, y2),
-      useNativeDriver: NATIVE,
-    });
-    anim.start();
-    return () => anim.stop();
-    // Hanya saat layar/tab berganti.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  // Halaman berlangit menerima nilai masuk di lembarnya (langit, app bar, dan tab bar tetap diam). Halaman lain
+  // dipudarkan seluruhnya di sini; app bar dan tab bar memang berada di luar pembungkus ini.
+  const muncul = useTransisiHalaman(pathname);
+  const masukDiLembar = RUTE_LANGIT.has(pathname);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -192,8 +190,6 @@ export function AppShellV2({ children }: { children: React.ReactNode }) {
     }
   }, [tujuanAlih, router]);
 
-  // Di mode gelap wordmark tampil langsung di atas `bg` (warna.halaman); di mode terang di dalam badge biru LANJUT.
-  const latarAppbar = mode === 'gelap' ? warna.halaman : warna.permukaan;
   // LANJUT_039: rute anak v1 di dalam shell gelap dibungkus permukaan terang (`warnaTerang.halaman`)
   // agar teks v1 tidak kehilangan kontras, sementara bilah atas dan tab bawah tetap serasi v2.
   const ruteV1Terang = mode === 'gelap' && butuhWadahTerangV1(pathname, SAKLAR);
@@ -260,148 +256,103 @@ export function AppShellV2({ children }: { children: React.ReactNode }) {
           ) : null}
 
           {!pakaiSidebar ? (
-            <View
-              role={Platform.OS === 'web' ? ('banner' as any) : undefined}
-              style={StyleSheet.flatten([
-                s.appbar,
-                { backgroundColor: latarAppbar, borderBottomColor: warna.garisHalus, paddingTop: top + ruang.r1 },
-              ])}
-            >
-              {judulAnak ? (
-                <View style={s.barisAnak}>
-                  <Sentuh
-                    peran="button"
-                    label={TEKS_ARAH_SAYA.kembali}
-                    onPress={kembaliAtas}
-                    gaya={({ ditekan, hover }) => [
-                      s.tombolKembali,
-                      (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
-                    ]}
-                  >
-                    <Ikon nama="kembali" ukuran={ukuran.ikon} warna={warna.teks} />
-                  </Sentuh>
-                  <Teks varian="label" baris={1} gaya={s.judulAnak}>
-                    {judulAnak}
-                  </Teks>
-                </View>
-              ) : (
-                <View style={s.barisMerek}>
-                  {/* [PERLU DIKONFIRMASI]: penampung sementara wordmark putih di mode terang (#2F5273, opsi D, token badgeLogo). */}
-                  <View
-                    style={StyleSheet.flatten([
-                      s.wordmarkBadge,
-                      mode === 'terang' ? { backgroundColor: warna.badgeLogo } : null,
-                    ])}
-                  >
-                    <Image
-                      source={require('../../../assets/lanjut-wordmark.png')}
-                      style={s.wordmark}
-                      resizeMode="contain"
-                      accessibilityLabel="LANJUT"
-                    />
-                  </View>
-                  <Sentuh
-                    peran="link"
-                    label={TEKS_NAVIGASI_V2.tombolAkunLabel}
-                    saatIni={diAreaAkun}
-                    onPress={() => {
-                      if (pathname !== '/akun') router.push('/akun' as any);
-                    }}
-                      gaya={({ ditekan, hover }) => [
-                        s.tombolAkunMobile,
-                        {
-                          borderColor: diAreaAkun ? warna.aksen : warna.garisKontrol,
-                          backgroundColor:
-                            diAreaAkun || ditekan || hover ? warna.permukaanLembut : warna.halaman,
-                        },
-                      ]}
-                    >
-                      <Ikon
-                        nama="akun"
-                        ukuran={ukuran.ikon}
-                        warna={diAreaAkun ? warna.aksen : warna.teksSekunder}
-                        bobot={diAreaAkun ? 'fill' : 'regular'}
-                      />
-                      <Teks varian="badanKecil" warna={diAreaAkun ? 'aksen' : 'teks'}>
-                        {TEKS_NAVIGASI_V2.tombolAkunSingkat}
-                      </Teks>
-                    </Sentuh>
-                  </View>
-                )}
-              </View>
-            ) : null}
+            <AppBarV2
+              top={top}
+              judulAnak={judulAnak}
+              menyatu={RUTE_LANGIT.has(pathname)}
+              ringkas={ringkas}
+              tergulir={tergulir}
+              diAreaAkun={diAreaAkun}
+              labelAkun={TEKS_NAVIGASI_V2.tombolAkunLabel}
+              onAkun={() => {
+                if (pathname !== '/akun') router.push('/akun' as any);
+              }}
+              onKembali={kembaliAtas}
+            />
+          ) : null}
 
           <Main
             id="konten-utama"
             tabIndex={-1}
             style={StyleSheet.flatten([s.main, { backgroundColor: latarIsi }])}
           >
-            <Animated.View style={StyleSheet.flatten([s.isiAnimasi, pakaiSidebar && s.mainDesktop, { opacity: muncul }])}>
-              {TANPA_GULIR_HALAMAN.has(pathname) ? (
-                <View
-                  style={StyleSheet.flatten([
-                    s.kolomPenuh,
-                    pakaiSidebar && { maxWidth: maksLebarKonten, paddingHorizontal: paddingH },
-                    { backgroundColor: latarPenuh },
-                  ])}
-                >
-                  {children}
-                </View>
-              ) : (
-                <ScrollView
-                  ref={gulirUtamaRef}
-                  style={StyleSheet.flatten([s.gulirWadah, { backgroundColor: latarIsi }])}
-                  contentContainerStyle={StyleSheet.flatten([s.gulir, { backgroundColor: latarIsi }])}
-                  keyboardShouldPersistTaps="handled"
-                >
+            <MasukHalamanKonteks.Provider value={masukDiLembar ? muncul : null}>
+              <Animated.View style={StyleSheet.flatten([s.isiAnimasi, pakaiSidebar && s.mainDesktop, !masukDiLembar && gayaMasuk(muncul)])}>
+                {TANPA_GULIR_HALAMAN.has(pathname) ? (
                   <View
                     style={StyleSheet.flatten([
-                      s.kolom,
+                      s.kolomPenuh,
                       pakaiSidebar && { maxWidth: maksLebarKonten, paddingHorizontal: paddingH },
+                      { backgroundColor: latarPenuh },
                     ])}
                   >
-                    {pakaiSidebar && !adalahUtamaSidebar && judulAnak ? (
-                      <View
-                        style={StyleSheet.flatten([
-                          s.kepalaAnakDesktop,
-                          { borderBottomColor: warna.garisHalus },
-                        ])}
-                      >
-                        <Sentuh
-                          peran="button"
-                          label={TEKS_ARAH_SAYA.kembali}
-                          onPress={kembaliAtas}
-                          gaya={({ ditekan, hover }) => [
-                            s.tombolKembali,
-                            (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
-                          ]}
-                        >
-                          <Ikon nama="kembali" ukuran={ukuran.ikon} warna={warna.teks} />
-                        </Sentuh>
-                        <Teks varian="label" baris={1} gaya={s.judulAnak}>
-                          {judulAnak}
-                        </Teks>
-                      </View>
-                    ) : null}
-                    {!pakaiSidebar && pintuTab ? (
-                      <View style={s.pintuTabWadah}>
-                        <Kartu
-                          varian="lembut"
-                          judul={pintuTab.label}
-                          onPress={() => router.push(pintuTab.keHref as any)}
-                        />
-                      </View>
-                    ) : null}
-                    {tampilPilihMode && !SAKLAR.kelolaDataAkun ? (
-                      <View style={pakaiSidebar ? s.pintuTabDesktop : s.pintuTabWadah}>
-                        <PilihModeTampilanV2 />
-                      </View>
-                    ) : null}
                     {children}
                   </View>
-                </ScrollView>
-              )}
-            </Animated.View>
+                ) : (
+                  <ScrollView
+                    ref={gulirUtamaRef}
+                    style={StyleSheet.flatten([s.gulirWadah, { backgroundColor: latarIsi }, napasGulir])}
+                    contentContainerStyle={StyleSheet.flatten([s.gulir, { backgroundColor: latarIsi }])}
+                    keyboardShouldPersistTaps="handled"
+                    onScroll={(e) => setTergulir(e.nativeEvent.contentOffset.y > ruang.r1)}
+                    scrollEventThrottle={32}
+                  >
+                    <View
+                      style={StyleSheet.flatten([
+                        s.kolom,
+                        pakaiSidebar && { maxWidth: maksLebarKonten, paddingHorizontal: paddingH },
+                      ])}
+                    >
+                      {pakaiSidebar && judulAnak && RUTE_LANGIT.has(pathname) ? (
+                        <GayaHurufV1>
+                          <Sentuh peran="button" label={TEKS_ARAH_SAYA.kembali} onPress={kembaliAtas}
+                            gaya={() => s.kembaliLangit}>
+                            <Ikon nama="kembali" warna={warna.aksen} />
+                            <Teks varian="badanTebal" warna="aksen">{TEKS_ARAH_SAYA.kembali}</Teks>
+                          </Sentuh>
+                        </GayaHurufV1>
+                      ) : pakaiSidebar && !adalahUtamaSidebar && judulAnak && !ringkas ? (
+                        <View
+                          style={StyleSheet.flatten([
+                            s.kepalaAnakDesktop,
+                            { borderBottomColor: warna.garisHalus },
+                          ])}
+                        >
+                          <Sentuh
+                            peran="button"
+                            label={TEKS_ARAH_SAYA.kembali}
+                            onPress={kembaliAtas}
+                            tekan="ikon"
+                            gaya={() => s.tombolKembali}
+                          >
+                            <Ikon nama="kembali" ukuran={ukuran.ikon} warna={warna.teks} />
+                          </Sentuh>
+                          <Teks varian="label" baris={1} gaya={s.judulAnak}>
+                            {judulAnak}
+                          </Teks>
+                        </View>
+                      ) : null}
+                      {children}
+                      {!pakaiSidebar && pintuTab ? (
+                        <GayaHurufV1>
+                          <Sentuh
+                            peran="link"
+                            label={pintuTab.label}
+                            onPress={() => router.push(pintuTab.keHref as any)}
+                            tekan="baris"
+                            gaya={() => [s.pintuTabWadah, { borderTopColor: warna.garisHalus }]}
+                          >
+                            <Ikon nama="akun" />
+                            <Teks varian="badanTebal" gaya={s.judulAnak}>{pintuTab.label}</Teks>
+                            <Ikon nama="panah" />
+                          </Sentuh>
+                        </GayaHurufV1>
+                      ) : null}
+                    </View>
+                  </ScrollView>
+                )}
+              </Animated.View>
+            </MasukHalamanKonteks.Provider>
           </Main>
 
           {!pakaiSidebar ? <TabBarV2 tabs={tabs} aktif={aktif} onPilih={pilihTab} /> : null}
@@ -458,14 +409,6 @@ const s = StyleSheet.create({
     borderRadius: radius.pil,
     borderWidth: garis.tipis,
   },
-  wordmarkBadge: {
-    paddingHorizontal: ruang.r2,
-    paddingVertical: ruang.r1,
-    borderRadius: radius.kecil,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  wordmark: { height: ukuran.ikonBesar, width: ukuran.lingkaranIkon + ukuran.ikonBesar },
   barisAnak: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -473,6 +416,10 @@ const s = StyleSheet.create({
     width: '100%',
     maxWidth: tataLetak.lebarMaks,
     alignSelf: 'center',
+  },
+  kembaliLangit: {
+    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: ruang.r1,
+    paddingRight: ruang.r2, marginTop: ruang.r2, borderRadius: radius.pil,
   },
   kepalaAnakDesktop: {
     flexDirection: 'row',
@@ -502,6 +449,8 @@ const s = StyleSheet.create({
   gulir: { flexGrow: 1 },
   kolom: { width: '100%', maxWidth: tataLetak.lebarMaks, alignSelf: 'center', flexGrow: 1 },
   kolomPenuh: { flex: 1, width: '100%', maxWidth: tataLetak.lebarMaks, alignSelf: 'center' },
-  pintuTabWadah: { paddingHorizontal: ruang.tepi, paddingTop: ruang.r2 },
-  pintuTabDesktop: { paddingTop: ruang.r3 },
+  pintuTabWadah: {
+    marginHorizontal: ruang.tepi, marginBottom: ruang.r3, paddingVertical: ruang.r2,
+    borderTopWidth: garis.tipis, flexDirection: 'row', alignItems: 'center', gap: ruang.r2,
+  },
 });

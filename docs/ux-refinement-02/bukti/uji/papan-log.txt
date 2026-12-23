@@ -1,0 +1,87 @@
+{
+ "setelahKlik": {
+  "label": "Tunda / Hapus: Latih satu resep sampai hasilnya ko",
+  "role": "button",
+  "outline": "none",
+  "expanded": "true"
+ },
+ "urutanTab": [
+  {
+   "label": "Tunda: Latih satu resep sampai hasilnya konsisten,",
+   "role": "button",
+   "outline": "solid 2px off 2px",
+   "expanded": null
+  },
+  {
+   "label": "Hapus langkah: Latih satu resep sampai hasilnya ko",
+   "role": "button",
+   "outline": "solid 2px off 2px",
+   "expanded": null
+  },
+  {
+   "label": "Pelajari cara menjaga kebersihan saat mengolah mak",
+   "role": "checkbox",
+   "outline": "solid 2px off 2px",
+   "expanded": null
+  },
+  {
+   "label": "Tunda / Hapus: Pelajari cara menjaga kebersihan sa",
+   "role": "button",
+   "outline": "solid 2px off 2px",
+   "expanded": "false"
+  },
+  {
+   "label": "Persiapan seleksi PTN (opsional)",
+   "role": "button",
+   "outline": "solid 2px off 2px",
+   "expanded": "false"
+  },
+  {
+   "label": "Arah Saya",
+   "role": "link",
+   "outline": "solid 2px off 2px",
+   "expanded": null
+  },
+  {
+   "label": "Jelajah",
+   "role": "link",
+   "outline": "solid 2px off 2px",
+   "expanded": null
+  },
+  {
+   "label": "Langkah Saya",
+   "role": "link",
+   "outline": "solid 2px off 2px",
+   "expanded": null
+  },
+  {
+   "label": "Jejak Waktu",
+   "role": "link",
+   "outline": "solid 2px off 2px",
+   "expanded": null
+  },
+  {
+   "label": "Jalur Saya",
+   "role": "link",
+   "outline": "solid 2px off 2px",
+   "expanded": null
+  },
+  null,
+  {
+   "label": "Lewati ke konten utama",
+   "role": "link",
+   "outline": "auto 1px off 1px",
+   "expanded": null
+  }
+ ],
+ "lipatPapan": {
+  "sebelum": "true",
+  "sesudahEnter": "false",
+  "sesudahSpasi": "true"
+ },
+ "isiLipat": {
+  "saatTerbuka": 1,
+  "saatTertutup": 0
+ },
+ "pageerror": 0
+}

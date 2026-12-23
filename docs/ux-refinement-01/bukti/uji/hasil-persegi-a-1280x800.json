@@ -1,0 +1,192 @@
+{
+ "viewport": "1280x800",
+ "akun": "a",
+ "kontrol": [
+  {
+   "rute": "/akun",
+   "label": "Profil Saya",
+   "peran": "link",
+   "w": 456,
+   "h": 48,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 1,
+   "latarBerganti": false
+  },
+  {
+   "rute": "/akun",
+   "label": "Nama pengguna dan email",
+   "peran": "button",
+   "w": 456,
+   "h": 48,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 1,
+   "latarBerganti": false
+  },
+  {
+   "rute": "/akun",
+   "label": "Buka Daftar Periksa",
+   "peran": "link",
+   "w": 456,
+   "h": 48,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 1,
+   "latarBerganti": false
+  },
+  {
+   "rute": "/akun",
+   "label": "Baca kebijakan privasi",
+   "peran": "link",
+   "w": 456,
+   "h": 48,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 1,
+   "latarBerganti": false
+  },
+  {
+   "rute": "/akun",
+   "label": "Keluar",
+   "peran": "button",
+   "w": 456,
+   "h": 48,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 1,
+   "latarBerganti": false
+  }
+ ],
+ "galatHalaman": []
+}

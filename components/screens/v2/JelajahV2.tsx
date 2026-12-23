@@ -1,11 +1,15 @@
 import React, { useMemo, useState } from 'react';
+import Constants from 'expo-constants';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Ketertarikan, RefleksiDiscover } from '../../../api/types';
 import { useDataJelajahV2, useHapusRefleksiV2, useSimpanRefleksiV2 } from '../../../hooks/useJelajahV2';
+import { useDaftarJalurV2 } from '../../../hooks/useJalurSayaV2';
 import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
 import { useResponsifV2 } from '../../../hooks/useResponsifV2';
+import { jalurTujuanAktif } from '../../../lib/fiturApp';
+import { TEKS_BIDANG, daftarBidangTampil } from '../../../lib/jelajahBidang';
 import {
   BATAS_DISCOVER,
   LABEL_JENIS_KARTU,
@@ -27,8 +31,9 @@ import {
   type StatusKartuJelajahV2,
 } from '../../../lib/jelajahV2';
 import { formatTanggal } from '../../../lib/linimasa';
-import { elevasi, garis, keluargaHuruf, radius, ruang, tataLetak, ukuran } from '../../../theme/v2';
-import { useTemaV2 } from '../../../theme/v2/konteks';
+import { useSesi } from '../../../providers/AuthProvider';
+import { elevasi, garis, keluargaHuruf, radius, ruang, tataLetak, tipografi, tipografiPoppins, ukuran } from '../../../theme/v2';
+import { useHurufV1, useTemaV2 } from '../../../theme/v2/konteks';
 import {
   Ikon,
   Isian,
@@ -42,8 +47,19 @@ import {
 } from '../../v2';
 import { DialogV2 } from './DialogV2';
 import { GridResponsifV2 } from './GridResponsifV2';
+import { HalamanLangit } from './HalamanLangit';
+import { KartuBidangJelajah } from './JelajahUI';
 
 const PERILAKU_PAPAN_KETIK = Platform.OS === 'ios' ? 'padding' : undefined;
+
+// Rincian kartu adalah entri riwayat sendiri, jadi daftar dipasang ulang saat dibuka dan ditutup.
+// Penanda "sudah dibaca" dan saringan disimpan di sini, per akun, selama aplikasi terbuka.
+const INGATAN = new Map<string, { dibaca: Set<string>; saring: string | null }>();
+function ingatan(idPengguna: string) {
+  let isi = INGATAN.get(idPengguna);
+  if (!isi) INGATAN.set(idPengguna, (isi = { dibaca: new Set(), saring: null }));
+  return isi;
+}
 
 /**
  * Layar Jelajah v2 (`/discover`, LANJUT_034, di balik EXPO_PUBLIC_DISCOVER & EXPO_PUBLIC_NAVIGASI_V2).
@@ -51,17 +67,20 @@ const PERILAKU_PAPAN_KETIK = Platform.OS === 'ios' ? 'padding' : undefined;
  * - Penanda tertulis ("Sudah ditulis" / "Sudah dibaca") bersama ikon centang, bukan hanya warna.
  * - Rincian kartu menampilkan isi persis dari server, sumber & tanggal periksa hanya bila ada di data,
  *   bagian "Cara belajar" hanya bila data mendukung, dan satu tombol "Tulis refleksi" / "Ubah refleksi".
+ * - Bidang yang lolos pemeriksaan sumber (lib/jelajahBidang.ts) tampil paling atas.
+ * - Rincian kartu terbuka lewat `?kartu=<id>` supaya tombol Kembali (juga milik browser) menutupnya.
  * - Keadaan kosong memakai maskot kelinci di dalam lingkaran `warna.latarMaskot` di kedua mode.
  */
 export function JelajahV2() {
   const { warna } = useTemaV2();
-  const { pakaiSidebar } = useResponsifV2();
+  const { adalahDesktop } = useResponsifV2();
   const router = useRouter();
   const kurangiGerak = useKurangiGerak();
   const { kartu, refleksi, keadaan, muatUlang } = useDataJelajahV2();
-  const [kartuAktifId, setKartuAktifId] = useState<string | null>(null);
-  const [dibacaIds, setDibacaIds] = useState<string[]>([]);
-  const [saringJalurId, setSaringJalurId] = useState<string | null>(null);
+  const { kartu: kartuAktifId } = useLocalSearchParams<{ kartu?: string }>();
+  const { pengguna } = useSesi();
+  const ingat = ingatan(String(pengguna?.id));
+  const [saringJalurId, setSaringJalurId] = useState<string | null>(ingat.saring);
 
   const daftarKartuSah = useMemo(() => kartuDisetujuiSaja(kartu.data), [kartu.data]);
   const petaRefleksi = useMemo(() => {
@@ -70,11 +89,20 @@ export function JelajahV2() {
     return peta;
   }, [refleksi.data]);
   const idRefleksi = useMemo(() => new Set(petaRefleksi.keys()), [petaRefleksi]);
-  const idDibaca = useMemo(() => new Set(dibacaIds), [dibacaIds]);
-  const chipJalur = useMemo(() => jalurPenyaringKartu(daftarKartuSah), [daftarKartuSah]);
+  // Daftar jalur resmi (`/jalur-minat`, hanya bila saklar jalur menyala) menentukan nama dan ketersediaan chip.
+  const jalurResmi = useDaftarJalurV2();
+  const daftarJalurResmi = jalurResmi.isSuccess ? jalurResmi.data : undefined;
+  const chipJalur = useMemo(
+    () => jalurPenyaringKartu(daftarKartuSah, daftarJalurResmi),
+    [daftarKartuSah, daftarJalurResmi]
+  );
 
   if (keadaan !== 'siap') {
-    return <KeadaanNonSiapJelajahV2 keadaan={keadaan} labelMemuat={T.memuatJelajah} onCobaLagi={muatUlang} />;
+    return (
+      <HalamanLangit judul={T.judul} ringkasan={T.ringkasan} pose="eksplorasi">
+        <KeadaanNonSiapJelajahV2 keadaan={keadaan} labelMemuat={T.memuatJelajah} onCobaLagi={muatUlang} dalamLembar />
+      </HalamanLangit>
+    );
   }
 
   const kartuTampil = saringJalurId
@@ -82,25 +110,43 @@ export function JelajahV2() {
     : daftarKartuSah;
   const kartuAktif = kartuAktifId ? daftarKartuSah.find((k) => k.id === kartuAktifId) ?? null : null;
   const refleksiAktif = kartuAktif ? petaRefleksi.get(kartuAktif.id) : undefined;
+  const daftarBidang = daftarBidangTampil();
+  const adaMateri = daftarBidang.length > 0 || daftarKartuSah.length > 0;
+  const adaIsiProfil = daftarKartuSah.length > 0 || idRefleksi.size > 0;
 
   const bukaRincian = (id: string) => {
-    setDibacaIds((lama) => (lama.includes(id) ? lama : [...lama, id]));
-    setKartuAktifId(id);
+    ingat.dibaca.add(id);
+    router.push({ pathname: '/discover' as any, params: { kartu: id } });
   };
 
+  const tutupRincian = () => (router.canGoBack() ? router.back() : router.replace('/discover' as any));
+
   const keRefleksi = (id: string) => {
-    setKartuAktifId(null);
-    router.push({ pathname: '/discover-refleksi' as any, params: { kartu: id } });
+    router.replace({ pathname: '/discover-refleksi' as any, params: { kartu: id } });
   };
 
   return (
-    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
-      <View style={s.kepala}>
-        <Teks varian="h1">{T.judul}</Teks>
-        <Teks varian="badan" warna="teksSekunder">
-          {T.ringkasan}
-        </Teks>
-      </View>
+    <HalamanLangit
+      judul={T.judul}
+      ringkasan={adaMateri ? T.ringkasan : undefined}
+      pose={adaMateri ? 'eksplorasi' : undefined}
+    >
+      {daftarBidang.length > 0 ? (
+        <View style={s.daftarBidang}>
+          {daftarBidang.map(({ bidang }) => (
+            <KartuBidangJelajah
+              key={bidang.id}
+              id={bidang.id}
+              judul={bidang.judul}
+              ringkas={bidang.ringkas}
+              jalur={bidang.jalur}
+              labelAksi={TEKS_BIDANG.lihatBidang}
+              adalahDesktop={adalahDesktop}
+              onPress={() => router.push({ pathname: '/discover-bidang' as any, params: { bidang: bidang.id } })}
+            />
+          ))}
+        </View>
+      ) : null}
 
       {chipJalur.length > 0 ? (
         <View style={s.daftarPil} accessibilityRole="radiogroup">
@@ -113,7 +159,12 @@ export function JelajahV2() {
                 label={c.label}
                 terpilih={aktif}
                 dicentang={aktif}
-                onPress={() => setSaringJalurId((v) => (v === c.id ? null : c.id))}
+                nonaktif={!c.tersedia && !aktif}
+                onPress={() => {
+                  if (!c.tersedia && !aktif) return; // saringan lama tetap bisa dilepas
+                  ingat.saring = aktif ? null : c.id;
+                  setSaringJalurId(ingat.saring);
+                }}
                 gaya={({ ditekan, hover }) => [
                   s.pil,
                   {
@@ -134,19 +185,21 @@ export function JelajahV2() {
       ) : null}
 
       {kartuTampil.length === 0 ? (
-        <KartuMaskotKosongJelajahV2
-          judul={T.kosongJudul}
-          teks={T.kosongTeks}
-          labelAksi={T.bukaProfil}
-          onAksi={() => router.push('/discover-profil' as any)}
-        />
+        daftarBidang.length === 0 ? (
+          <KartuMaskotKosongJelajahV2
+            judul={T.kosongJudul}
+            teks={T.kosongTeks}
+            labelAksi={jalurTujuanAktif(Constants.expoConfig?.extra) ? T.bukaPanduan : undefined}
+            onAksi={() => router.push('/jalur-tujuan' as any)}
+          />
+        ) : null
       ) : (
-        <GridResponsifV2 maksKolom={3} jarak={ruang.r2}>
+        <GridResponsifV2 maksKolom={3} jarak={ruang.r2} rataTinggi>
           {kartuTampil.map((k) => {
             const status = statusKartuJelajahV2({
               kartuId: k.id,
               idRefleksi,
-              idDibaca,
+              idDibaca: ingat.dibaca,
             });
             return (
               <KartuJelajahBesarV2
@@ -160,22 +213,26 @@ export function JelajahV2() {
         </GridResponsifV2>
       )}
 
+      {adaIsiProfil ? (
+        <Tombol varian="teks" label={T.bukaProfil} onPress={() => router.push('/discover-profil' as any)} />
+      ) : null}
+
       <DialogV2
         terbuka={kartuAktif !== null}
         label={kartuAktif?.judul ?? T.judul}
         animationType={kurangiGerak ? 'none' : 'slide'}
-        onTutup={() => setKartuAktifId(null)}
+        onTutup={tutupRincian}
       >
         {kartuAktif ? (
           <RincianKartuModalV2
             kartu={kartuAktif}
             refleksi={refleksiAktif}
-            onTutup={() => setKartuAktifId(null)}
+            onTutup={tutupRincian}
             onTulisRefleksi={() => keRefleksi(kartuAktif.id)}
           />
         ) : null}
       </DialogV2>
-    </View>
+    </HalamanLangit>
   );
 }
 
@@ -220,26 +277,50 @@ export function RefleksiJelajahV2() {
 export function KeadaanNonSiapJelajahV2({
   keadaan,
   labelMemuat,
+  dalamLembar = false,
+  judulKepala,
+  ringkasanKepala,
   onCobaLagi,
 }: {
   keadaan: KeadaanData;
   labelMemuat: string;
+  dalamLembar?: boolean;
+  judulKepala?: string;
+  ringkasanKepala?: string;
   onCobaLagi: () => void;
 }) {
   const router = useRouter();
+  const { warna } = useTemaV2();
   const { pakaiSidebar } = useResponsifV2();
-  const gayaWadah = pakaiSidebar ? s.wadahDesktop : s.wadah;
+  const gayaWadah = dalamLembar ? s.daftarBidang : pakaiSidebar ? s.wadahDesktop : s.wadah;
+  const kepala = judulKepala ? (
+    <View style={s.kepala}>
+      <Teks varian="h1">{judulKepala}</Teks>
+      {ringkasanKepala ? (
+        <Teks varian="badan" warna="teksSekunder">
+          {ringkasanKepala}
+        </Teks>
+      ) : null}
+    </View>
+  ) : null;
+
   if (keadaan === 'memuat') {
     return (
       <View style={gayaWadah}>
-        <PlaceholderMemuat baris={2} label={labelMemuat} />
-        <PlaceholderMemuat baris={3} label={labelMemuat} />
+        {kepala}
+        <View style={StyleSheet.flatten([s.kartuKerangka, { backgroundColor: warna.permukaan, borderColor: warna.garisHalus }])}>
+          <PlaceholderMemuat baris={2} label={labelMemuat} />
+        </View>
+        <View style={StyleSheet.flatten([s.kartuKerangka, { backgroundColor: warna.permukaan, borderColor: warna.garisHalus }])}>
+          <PlaceholderMemuat baris={3} label={labelMemuat} />
+        </View>
       </View>
     );
   }
   if (keadaan === 'fitur_mati') {
     return (
       <View style={gayaWadah}>
+        {kepala}
         <KeadaanKosong judul={T.fiturMatiJudul} teks={T.fiturMatiTeks} />
       </View>
     );
@@ -247,6 +328,7 @@ export function KeadaanNonSiapJelajahV2({
   if (keadaan === 'perlu_kebijakan') {
     return (
       <View style={gayaWadah}>
+        {kepala}
         <KeadaanKosong
           judul={T.perluKebijakanJudul}
           teks={T.perluKebijakanTeks}
@@ -257,7 +339,10 @@ export function KeadaanNonSiapJelajahV2({
   }
   return (
     <View style={gayaWadah}>
-      <KeadaanGalat judul={T.galatJudul} pesan={T.galatPesan} onCobaLagi={onCobaLagi} />
+      {kepala}
+      <View style={pakaiSidebar ? s.batasKartuStatus : undefined}>
+        <KeadaanGalat judul={T.galatJudul} pesan={T.galatPesan} onCobaLagi={onCobaLagi} />
+      </View>
     </View>
   );
 }
@@ -513,6 +598,7 @@ function RincianKartuModalV2({
 
 function FormRefleksiV2({ kartu, awal }: { kartu: KartuDiscoverKandidat; awal?: RefleksiDiscover }) {
   const { warna } = useTemaV2();
+  const hurufV1 = useHurufV1();
   const simpan = useSimpanRefleksiV2();
   const hapus = useHapusRefleksiV2();
   const [ketertarikan, setKetertarikan] = useState<Ketertarikan | null>(awal?.ketertarikan ?? null);
@@ -565,7 +651,11 @@ function FormRefleksiV2({ kartu, awal }: { kartu: KartuDiscoverKandidat; awal?: 
           { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
         ])}
       >
-        <Teks varian="judulKecil">{kartu.judul}</Teks>
+        {/* Judul kartu = topik halaman: satu-satunya h1 (REV05-04). Tampilan tetap ukuran judulKecil,
+            tidak ada heading visual tambahan; baris "Tulis Refleksi" milik app bar bukan heading. */}
+        <Teks varian="h1" gaya={hurufV1 ? tipografiPoppins.judulKecil : tipografi.judulKecil}>
+          {kartu.judul}
+        </Teks>
         <Teks varian="badanKecil" warna="teksSekunder">
           {kartu.ringkasan}
         </Teks>
@@ -694,6 +784,19 @@ const s = StyleSheet.create({
   },
   kepala: {
     gap: ruang.r1,
+    maxWidth: 680,
+  },
+  daftarBidang: {
+    gap: ruang.r2,
+  },
+  kartuKerangka: {
+    padding: ruang.r3,
+    borderRadius: radius.sedang,
+    borderWidth: garis.tipis,
+    maxWidth: 720,
+  },
+  batasKartuStatus: {
+    maxWidth: 560,
   },
   fleks: {
     flex: 1,
@@ -736,9 +839,11 @@ const s = StyleSheet.create({
   kosongKartu: {
     alignItems: 'center',
     gap: ruang.r2,
-    padding: ruang.r3,
-    borderRadius: radius.sedang,
+    padding: ruang.r4,
+    borderRadius: radius.besar,
     borderWidth: garis.tipis,
+    maxWidth: 520,
+    width: '100%',
   },
   lingkaranMaskot: {
     width: ukuran.lingkaranIkon,

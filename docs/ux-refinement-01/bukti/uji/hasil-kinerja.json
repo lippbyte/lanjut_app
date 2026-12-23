@@ -1,0 +1,34 @@
+{
+ "tekanBerulang6x": {
+  "bingkai": 163,
+  "p50": 16.7,
+  "p95": 17.2,
+  "maks": 17.7,
+  "lebih33": 0,
+  "lebih50": 0
+ },
+ "pindahTab5x": {
+  "bingkai": 179,
+  "p50": 16.7,
+  "p95": 33.4,
+  "maks": 133.4,
+  "lebih33": 8,
+  "lebih50": 5
+ },
+ "lipat4x": {
+  "bingkai": 106,
+  "p50": 16.7,
+  "p95": 17.1,
+  "maks": 17.4,
+  "lebih33": 0,
+  "lebih50": 0
+ },
+ "centang2x": {
+  "bingkai": 89,
+  "p50": 16.7,
+  "p95": 16.9,
+  "maks": 17.4,
+  "lebih33": 0,
+  "lebih50": 0
+ }
+}

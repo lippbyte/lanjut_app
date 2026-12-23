@@ -28,6 +28,7 @@ export function useProfilLokal() {
     queryKey: ['profil_lokal', id],
     queryFn: () => bacaProfilLokal(id!),
     enabled: !!id,
+    networkMode: 'always', // penyimpanan perangkat: tetap terbaca saat offline
   });
 }
 

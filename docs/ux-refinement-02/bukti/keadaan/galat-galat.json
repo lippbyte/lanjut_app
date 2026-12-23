@@ -1,0 +1,111 @@
+{
+ "fase": "galat",
+ "habiskan": {
+  "permintaan": 131,
+  "status": 429,
+  "sisa": "0",
+  "reset": 472
+ },
+ "kasus": [
+  {
+   "k": "arah-saya",
+   "tema": "light",
+   "galatTampil": true,
+   "tombolCobaLagi": 1,
+   "roleAlert": 1,
+   "api429": 9,
+   "apiTotal": 9,
+   "sw": 390,
+   "cw": 390,
+   "pageerror": 0,
+   "teks": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji UX Belum bisa memuat Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah Langkah Saya Jejak Waktu Jalur Saya",
+   "pulih": true,
+   "pageerrorAkhir": 0,
+   "teksPulih": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji UX Satu langkah kecil dulu. Tujuan Bekerja di dapur Bekerja 1/2 langkah Jalur Bekerja belum kamu pilih"
+  },
+  {
+   "k": "langkah-saya",
+   "tema": "light",
+   "galatTampil": true,
+   "tombolCobaLagi": 1,
+   "roleAlert": 1,
+   "api429": 9,
+   "apiTotal": 9,
+   "sw": 390,
+   "cw": 390,
+   "pageerror": 0,
+   "teks": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Kelas Kelas 10 Kelas 11 Kelas 12 Jalur TKA SNBP SNBT Belum bisa memuat langkah Periksa sambunganmu, lalu coba l",
+   "pulih": true,
+   "pageerrorAkhir": 0,
+   "teksPulih": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Tambah langkah Semua Bekerja di dapur 1 dari 2 selesai Pelan-pelan, lan"
+  },
+  {
+   "k": "jalur-saya",
+   "tema": "light",
+   "galatTampil": true,
+   "tombolCobaLagi": 1,
+   "roleAlert": 1,
+   "api429": 6,
+   "apiTotal": 6,
+   "sw": 402,
+   "cw": 390,
+   "pageerror": 0,
+   "teks": "Jalur Saya — LANJUT Lewati ke konten utama Jalur Saya Boleh lebih dari satu. Belum bisa memuat data Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah Langkah Saya Jejak Waktu Jalur Saya",
+   "pulih": true,
+   "pageerrorAkhir": 0,
+   "teksPulih": "Jalur Saya — LANJUT Lewati ke konten utama Jalur Saya Boleh lebih dari satu. Melanjutkan Pendidikan Panduan Bekerja Panduan Wirausaha Panduan Tujuanmu Tambah tu"
+  },
+  {
+   "k": "jejak-waktu",
+   "tema": "light",
+   "galatTampil": true,
+   "tombolCobaLagi": 1,
+   "roleAlert": 1,
+   "api429": 8,
+   "apiTotal": 8,
+   "sw": 390,
+   "cw": 390,
+   "pageerror": 0,
+   "teks": "Jejak Waktu — LANJUT Lewati ke konten utama Jejak Waktu Jadwal pentingmu, tenang tanpa buru-buru. Belum bisa memuat jadwal Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah Langkah Saya",
+   "pulih": true,
+   "pageerrorAkhir": 0,
+   "teksPulih": "Jejak Waktu — LANJUT Lewati ke konten utama Jejak Waktu Jadwal pentingmu, tenang tanpa buru-buru. Belum ada target waktu Tambahkan target tanggal di tujuanmu at"
+  },
+  {
+   "k": "arah-saya",
+   "tema": "dark",
+   "galatTampil": true,
+   "tombolCobaLagi": 1,
+   "roleAlert": 1,
+   "api429": 9,
+   "apiTotal": 9,
+   "sw": 390,
+   "cw": 390,
+   "pageerror": 0,
+   "teks": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji UX Belum bisa memuat Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah Langkah Saya Jejak Waktu Jalur Saya",
+   "pulih": true,
+   "pageerrorAkhir": 0,
+   "teksPulih": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji UX Satu langkah kecil dulu. Tujuan Bekerja di dapur Bekerja 1/2 langkah Jalur Bekerja belum kamu pilih"
+  },
+  {
+   "k": "langkah-saya",
+   "tema": "dark",
+   "galatTampil": true,
+   "tombolCobaLagi": 1,
+   "roleAlert": 1,
+   "api429": 9,
+   "apiTotal": 9,
+   "sw": 390,
+   "cw": 390,
+   "pageerror": 0,
+   "teks": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Kelas Kelas 10 Kelas 11 Kelas 12 Jalur TKA SNBP SNBT Belum bisa memuat langkah Periksa sambunganmu, lalu coba l",
+   "pulih": true,
+   "pageerrorAkhir": 0,
+   "teksPulih": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Tambah langkah Semua Bekerja di dapur 1 dari 2 selesai Pelan-pelan, lan"
+  }
+ ],
+ "sesudahTunggu": {
+  "status": 401,
+  "sisa": "299"
+ }
+}

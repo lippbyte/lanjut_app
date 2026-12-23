@@ -1,0 +1,118 @@
+{
+ "zona": "Asia/Jakarta",
+ "matriks": [
+  {
+   "no": 1,
+   "nama": "Masuk (UI) dan onboarding",
+   "hasil": "LULUS"
+  },
+  {
+   "no": 2,
+   "nama": "Jelajah -> Kuliner -> Bekerja",
+   "hasil": "LULUS"
+  },
+  {
+   "no": 3,
+   "nama": "Jadikan tujuan: radio Bekerja terisi otomatis (REAL05-01)",
+   "hasil": "LULUS",
+   "awal": {
+    "bekerja": "true",
+    "tanpaJalur": "false",
+    "melanjutkan": "false",
+    "wirausaha": "false"
+   },
+   "sesudahReload": "true",
+   "bisaDikosongkan": "true",
+   "bisaDiganti": "true"
+  },
+  {
+   "no": 4,
+   "nama": "Simpan tujuan",
+   "hasil": "LULUS",
+   "payloadJalur": "bekerja",
+   "payloadJudul": "Bekerja di dapur"
+  },
+  {
+   "no": 5,
+   "nama": "Tambahkan dua langkah",
+   "hasil": "LULUS",
+   "pesan": "2 langkah ditambahkan"
+  },
+  {
+   "no": 6,
+   "nama": "Selesaikan satu langkah (Langkah Saya)",
+   "hasil": "LULUS",
+   "arahMenampilkanBekerja": true,
+   "sebelum": "false",
+   "sesudah": "true"
+  },
+  {
+   "no": 7,
+   "nama": "Buka Jejak Waktu lewat navigasi (tanpa reload): penyelesaian muncul (REAL05-02)",
+   "hasil": "LULUS",
+   "kalimat": true,
+   "jumlah": 1,
+   "tujuanDitulis": true
+  },
+  {
+   "no": 8,
+   "nama": "Tanggal lokal benar (Asia/Jakarta, REAL05-03)",
+   "hasil": "LULUS",
+   "labelDiharapkan": "18 Desember 2026",
+   "ditemukan": true,
+   "jumlahLabel": 2
+  },
+  {
+   "no": 9,
+   "nama": "Reload: persistensi penyelesaian",
+   "hasil": "LULUS",
+   "jumlah": 1,
+   "url": "/jejak-waktu"
+  },
+  {
+   "no": 10,
+   "nama": "Batalkan penyelesaian: event hilang, event tujuan tetap",
+   "hasil": "LULUS",
+   "checkbox": "false",
+   "jumlahPenyelesaian": 0,
+   "tujuanTetap": true
+  },
+  {
+   "no": 11,
+   "nama": "Selesaikan ulang: tepat satu entri, tanpa duplikasi",
+   "hasil": "LULUS",
+   "jumlahPenyelesaian": 1
+  }
+ ],
+ "pageerror": [],
+ "api": [
+  "POST /auth/masuk 200",
+  "GET /kemajuan 200",
+  "GET /konten/linimasa 200",
+  "GET /butir-pribadi 200",
+  "GET /jalur-minat 200",
+  "GET /jalur-minat/saya 200",
+  "GET /tujuan 200",
+  "GET /konten/checklist 200",
+  "GET /persetujuan/saya 200",
+  "GET /auth/saya 200",
+  "GET /discover/refleksi 200",
+  "GET /discover/kartu 200",
+  "POST /tujuan 201",
+  "POST /butir-pribadi 201",
+  "GET /konten/prodi 200",
+  "GET /konten/mapel 200",
+  "PUT /butir-pribadi/ded91b82-f564-4d4a-9b0c-82519c96d505/selesai 200",
+  "GET /tujuan/perjalanan 200",
+  "DELETE /butir-pribadi/ded91b82-f564-4d4a-9b0c-82519c96d505/selesai 200"
+ ],
+ "mutasi": [
+  "POST /auth/masuk",
+  "POST /tujuan",
+  "POST /butir-pribadi",
+  "POST /butir-pribadi",
+  "PUT /butir-pribadi/ded91b82-f564-4d4a-9b0c-82519c96d505/selesai",
+  "DELETE /butir-pribadi/ded91b82-f564-4d4a-9b0c-82519c96d505/selesai",
+  "PUT /butir-pribadi/ded91b82-f564-4d4a-9b0c-82519c96d505/selesai"
+ ]
+}

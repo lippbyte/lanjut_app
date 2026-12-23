@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { apiFetch } from '../api/client';
+import type { ApiError } from '../api/client';
 import type { DaftarPeriksaResponse } from '../api/types';
+import { daftarPeriksaSah, PESAN_RESPONS_TIDAK_SAH_CHECKLIST } from '../lib/responsSah';
+import { ambilResponsSah } from './ambilResponsSah';
 
 type Filter = {
   kelas?: string;
@@ -20,12 +22,18 @@ type Filter = {
  * terpisah per kombinasi filter, bukan menimpa hasil filter sebelumnya.
  */
 export function useButirDaftarPeriksa(filter: Filter = {}, enabled = true) {
-  return useQuery({
+  return useQuery<DaftarPeriksaResponse, ApiError>({
     queryKey: ['butir_daftar_periksa', filter.kelas, filter.jalur_seleksi, filter.rumpun],
+    // Respons yang bentuknya tidak bisa dibaca (mis. `[]` atau `{}`) ditolak sebagai galat
+    // RESPONS_TIDAK_SAH (Task 05C.1, REV05C-01), bukan diteruskan ke konsumen sebagai daftar kosong.
     queryFn: () =>
-      apiFetch<DaftarPeriksaResponse>('/konten/checklist', {
-        query: { kelas: filter.kelas, jalur_seleksi: filter.jalur_seleksi, rumpun: filter.rumpun },
-      }),
+      ambilResponsSah<DaftarPeriksaResponse>(
+        '/konten/checklist',
+        undefined,
+        daftarPeriksaSah,
+        PESAN_RESPONS_TIDAK_SAH_CHECKLIST,
+        { kelas: filter.kelas, jalur_seleksi: filter.jalur_seleksi, rumpun: filter.rumpun }
+      ),
     enabled,
     staleTime: 5 * 60 * 1000,
   });

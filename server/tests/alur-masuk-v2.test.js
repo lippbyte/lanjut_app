@@ -87,7 +87,9 @@ describe('Saklar mati: alur v1 tidak berubah', () => {
     assert.equal(arah.keadaanTanyaArah({ aktif: false, tanda: undefined, daftar: undefined, pilihan: undefined }), 'tidak');
     const hook = baca('hooks/useArahV2.ts');
     assert.match(hook, /const aktif =\s+ALUR_V2 && !!pengguna/);
-    assert.match(hook, /if \(!aktif \|\| !id\) return;/);
+    // Tanda dibaca dari penyimpanan hanya saat saklar menyala (UI Sprint 01A: dibagi lewat React Query).
+    assert.match(hook, /enabled: aktif && !!id,/);
+    assert.match(hook, /useTandaArah\(id, aktif\)/);
     assert.match(hook, /const perluData = aktif && /);
     assert.equal((hook.match(/enabled: perluData,/g) || []).length, 2);
     const app = baca('app/(app)/_layout.tsx');
@@ -360,8 +362,13 @@ describe('Persetujuan tidak bergeser dan tidak bisa dilewati', () => {
     const d = baca('components/screens/v2/DaftarV2.tsx');
     assert.match(d, /import \{ RINGKASAN_KEBIJAKAN, VERSI_KEBIJAKAN \} from '\.\.\/\.\.\/\.\.\/lib\/kebijakanPrivasi';/);
     assert.match(d, /\{RINGKASAN_KEBIJAKAN\.map\(\(butir\) => \(/);
-    assert.match(d, /import \{ IsiKebijakan \} from '\.\.\/KebijakanPrivasiScreen';/);
-    assert.match(d, /<IsiKebijakan \/>/, 'teks lengkap = IsiKebijakan v1 dari lib/kebijakan-privasi.json');
+    assert.match(d, /import \{ IsiKebijakanV2 \} from '\.\/KebijakanV2';/);
+    assert.match(d, /<IsiKebijakanV2 \/>/);
+    const isi = baca('components/screens/v2/KebijakanV2.tsx');
+    assert.match(isi, /import \{\s*ISI_KEBIJAKAN,[\s\S]*?\} from '\.\.\/\.\.\/\.\.\/lib\/kebijakanPrivasi';/);
+    assert.match(isi, /\{ISI_KEBIJAKAN\.map\(\(b\) => \(/);
+    assert.match(isi, /\(b\.paragraf \?\? \[\]\)\.map/);
+    assert.match(isi, /\(b\.butir \?\? \[\]\)\.map/);
     assert.match(d, /<Centang label=\{TEKS_V1\.sudahBaca\} dicentang=\{isian\.sudahBaca\}/, 'persetujuan tetap centang eksplisit');
     const json = JSON.parse(baca('lib/kebijakan-privasi.json'));
     assert.equal(json.versi, 1, 'versi kebijakan tetap 1');

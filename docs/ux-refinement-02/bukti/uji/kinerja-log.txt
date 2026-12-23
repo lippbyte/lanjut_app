@@ -1,0 +1,58 @@
+{
+ "tekanBerulang6x": {
+  "bingkai": 162,
+  "p50": 16.7,
+  "p95": 16.8,
+  "maks": 17.4,
+  "lebih33": 0,
+  "lebih50": 0
+ },
+ "pindahTab5x": {
+  "bingkai": 179,
+  "p50": 16.7,
+  "p95": 17.2,
+  "maks": 100.1,
+  "lebih33": 5,
+  "lebih50": 3
+ },
+ "pindahTab5xHangat": {
+  "bingkai": 178,
+  "p50": 16.7,
+  "p95": 17.4,
+  "maks": 100,
+  "lebih33": 6,
+  "lebih50": 4
+ },
+ "lipat4x": {
+  "bingkai": 105,
+  "p50": 16.7,
+  "p95": 16.8,
+  "maks": 17.1,
+  "lebih33": 0,
+  "lebih50": 0
+ },
+ "centang2x": {
+  "bingkai": 92,
+  "p50": 16.7,
+  "p95": 16.8,
+  "maks": 16.8,
+  "lebih33": 0,
+  "lebih50": 0
+ },
+ "lipatPerjalananJalurSaya4x": {
+  "bingkai": 109,
+  "p50": 16.7,
+  "p95": 16.8,
+  "maks": 17,
+  "lebih33": 0,
+  "lebih50": 0
+ },
+ "lipatPerkembanganJejakWaktu4x": {
+  "bingkai": 106,
+  "p50": 16.7,
+  "p95": 16.8,
+  "maks": 17.3,
+  "lebih33": 0,
+  "lebih50": 0
+ }
+}

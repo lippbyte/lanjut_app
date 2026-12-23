@@ -15,7 +15,7 @@ const fitur = muatModulApp('lib/fiturApp');
 const beranda = muatModulApp('lib/beranda');
 const dc = muatModulApp('lib/discover');
 
-const RUTE = ['discover.tsx', 'discover-refleksi.tsx', 'discover-profil.tsx'];
+const RUTE = ['discover.tsx', 'discover-refleksi.tsx', 'discover-profil.tsx', 'discover-bidang.tsx', 'discover-rencana.tsx'];
 
 function aturanBlokir(nilai) {
   const env = { ...process.env };

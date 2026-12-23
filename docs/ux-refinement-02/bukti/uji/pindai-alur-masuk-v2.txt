@@ -1,0 +1,20 @@
+
+== tes3: 1 pelanggar
+  components/screens/v2/TampilanAkunV2.tsx (1)
+     ortu
+
+== tes4: 27 pelanggar
+  components/screens/v2/ProfilEksplorasiV2.tsx (2)
+  components/screens/v2/TampilanAkunV2.tsx (25)
+
+== tes5: 9 pelanggar
+  components/screens/v2/LatarLangit.tsx (2)
+     width: 420 | width: 520
+  components/screens/v2/PilihModeTampilanV2.tsx (2)
+     width: 1 | height: 1
+  components/screens/v2/ProfilEksplorasiV2.tsx (2)
+     width: 120 | height: 105
+  components/screens/v2/TampilanAkunV2.tsx (3)
+     minHeight: 96 | width: 112 | height: 96
+
+berkas v2 dipindai: 35

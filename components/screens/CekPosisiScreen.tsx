@@ -70,9 +70,24 @@ function Pertanyaan({ onJawab }: { onJawab: (k: Kebingungan | null) => void }) {
 
 function Hasil({ kebingungan, onUlang }: { kebingungan: Kebingungan | null; onUlang: () => void }) {
   const router = useRouter();
-  const { isPending, posisi, ujian } = usePosisi(kebingungan);
+  const { isPending, galat, muatUlang, posisi, ujian } = usePosisi(kebingungan);
 
   if (isPending) return <Memuat />;
+
+  // Galat sumber data: jangan tampilkan tahap seolah-olah datanya lengkap.
+  if (galat) {
+    return (
+      <View style={gaya.layarIsiRapat}>
+        <SeksiJudul>Posisi Kamu</SeksiJudul>
+        <Kartu>
+          <Text style={s.ringkas}>
+            Posisimu belum bisa dihitung sekarang karena data Daftar Periksa atau kemajuanmu belum bisa dibaca.
+          </Text>
+          <Tombol label="Coba lagi" besar penuh onPress={muatUlang} />
+        </Kartu>
+      </View>
+    );
+  }
 
   const ke = URUTAN.indexOf(posisi.tahap);
 

@@ -111,6 +111,7 @@ export function DialogV2({
   tinggiOtomatis = false,
   tutupSaatKlikLatar = true,
   amanTutup = true,
+  cegahGulirAwal = false,
   children,
 }: {
   terbuka: boolean;
@@ -120,6 +121,8 @@ export function DialogV2({
   tinggiOtomatis?: boolean;
   tutupSaatKlikLatar?: boolean;
   amanTutup?: boolean;
+  /** Untuk bacaan panjang, tombol pertama bisa jauh di bawah judul. */
+  cegahGulirAwal?: boolean;
   children: React.ReactNode;
 }) {
   const { mode, warna } = useTemaV2();
@@ -171,7 +174,7 @@ export function DialogV2({
           const targets = ambilTargetFokus(kontainerTarget);
           const pertama = targets[0];
           if (pertama && typeof pertama.focus === 'function') {
-            pertama.focus();
+            pertama.focus({ preventScroll: cegahGulirAwal });
           } else {
             const cadanganFokus =
               dialogEl instanceof HTMLElement
@@ -194,6 +197,7 @@ export function DialogV2({
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();
+          if (e.repeat) return;
           if (amanTutupRef.current) {
             onTutupRef.current();
           }
@@ -226,7 +230,7 @@ export function DialogV2({
           const pertama = targets[0];
           const terakhir = targets[targets.length - 1];
           const aktifEl = document.activeElement as HTMLElement | null;
-          if (!aktifEl || !kontainerTarget.contains(aktifEl)) {
+          if (!aktifEl || aktifEl === kontainerTarget || !kontainerTarget.contains(aktifEl)) {
             e.preventDefault();
             (e.shiftKey ? terakhir : pertama).focus();
             return;
@@ -269,7 +273,7 @@ export function DialogV2({
         }
       });
     }
-  }, [terbuka]);
+  }, [terbuka, cegahGulirAwal]);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined' || !terbuka || !label) return;
@@ -288,6 +292,9 @@ export function DialogV2({
       onTutupRef.current();
     }
   };
+  // Di Web Escape sudah ditangani saat keydown. React Native Web juga memanggil
+  // onRequestClose saat keyup, yang bisa menutup dua tahap dalam satu tekanan.
+  const mintaTutupNative = Platform.OS === 'web' ? undefined : tanganiTutupModal;
 
   if (!pakaiSidebar) {
     return (
@@ -295,7 +302,7 @@ export function DialogV2({
         visible={terbuka}
         accessibilityLabel={label}
         animationType={animasiWebAman}
-        onRequestClose={tanganiTutupModal}
+        onRequestClose={mintaTutupNative}
       >
         <View
           ref={kontainerRef}
@@ -325,7 +332,7 @@ export function DialogV2({
       transparent
       accessibilityLabel={label}
       animationType={Platform.OS === 'web' || kurangiGerak ? 'none' : 'fade'}
-      onRequestClose={tanganiTutupModal}
+      onRequestClose={mintaTutupNative}
     >
       <View style={s.lapisDesktop}>
         <View

@@ -27,6 +27,7 @@ export function Kartu({
   memuat = false,
   nonaktif = false,
   galat,
+  sorot = false,
   children,
 }: {
   judul?: string;
@@ -39,6 +40,8 @@ export function Kartu({
   memuat?: boolean;
   nonaktif?: boolean;
   galat?: string;
+  /** Garis aksen tebal untuk satu aksi utama di layar; berlaku di terang dan gelap (varian brand gelap hampir sama dengan permukaan). */
+  sorot?: boolean;
   children?: React.ReactNode;
 }) {
   const { mode, warna } = useTemaV2();
@@ -88,13 +91,15 @@ export function Kartu({
       tidakSah={!!galat}
       onPress={onPress}
       nonaktif={nonaktif}
-      gaya={({ ditekan, hover }) => [
+      tekan="kartu"
+      gaya={({ hover }) => [
         s.kartu,
         s.baris,
         bayangan,
+        sorot && !nonaktif ? { borderWidth: garis.fokus } : null,
         {
-          borderColor: hover && !nonaktif ? warna.aksen : warna.garisHalus,
-          backgroundColor: (ditekan || hover) && !nonaktif ? (varian === 'lembut' ? warna.permukaan : warna.permukaanLembut) : latar,
+          borderColor: (hover || sorot) && !nonaktif ? warna.aksen : warna.garisHalus,
+          backgroundColor: hover && !nonaktif ? (varian === 'lembut' ? warna.permukaan : warna.permukaanLembut) : latar,
         },
       ]}
     >

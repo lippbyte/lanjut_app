@@ -1,0 +1,48 @@
+{
+ "rute": "/arah-saya",
+ "viewport": "1280x800",
+ "tema": "light",
+ "ukur": [
+  {
+   "waktu": "t+1,5 dtk",
+   "jumlah": 0,
+   "contoh": [],
+   "scrollW": 1280,
+   "vw": 1280,
+   "elemenBerskalaBesar": 0
+  },
+  {
+   "waktu": "t+3,5 dtk",
+   "jumlah": 0,
+   "contoh": [],
+   "scrollW": 1280,
+   "vw": 1280,
+   "elemenBerskalaBesar": 0
+  },
+  {
+   "waktu": "t+6 dtk",
+   "jumlah": 0,
+   "contoh": [],
+   "scrollW": 1280,
+   "vw": 1280,
+   "elemenBerskalaBesar": 0
+  },
+  {
+   "waktu": "t+9 dtk",
+   "jumlah": 0,
+   "contoh": [],
+   "scrollW": 1280,
+   "vw": 1280,
+   "elemenBerskalaBesar": 0
+  },
+  {
+   "waktu": "t+14 dtk",
+   "jumlah": 0,
+   "contoh": [],
+   "scrollW": 1280,
+   "vw": 1280,
+   "elemenBerskalaBesar": 0
+  }
+ ],
+ "pageerror": []
+}

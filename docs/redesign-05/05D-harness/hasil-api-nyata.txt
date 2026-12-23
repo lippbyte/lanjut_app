@@ -1,0 +1,19 @@
+GET /health -> 200 ok=true data=null | health di luar /api/v1
+POST /auth/daftar -> 409 ok=false data=undefined | "NAMA_PENGGUNA_DIPAKAI"
+POST /auth/masuk -> 200 ok=true data={token,kedaluwarsa_pada,pengguna} | kunci data: token,kedaluwarsa_pada,pengguna
+POST /auth/masuk (sandi salah) -> 401 ok=false data=undefined | kode=KREDENSIAL_SALAH
+GET /jalur-minat (sebelum terima kebijakan) -> 403 ok=false data=undefined | kode=AI_BELUM_DIIZINKAN
+POST /persetujuan (kebijakan_privasi v1) -> 201 ok=true data={kebijakan_privasi,ortu_wali,versi_kebijakan_berlaku,kebijakan_terkini,ortu_wali_aktif,boleh_pakai_ai}
+GET /auth/saya (tanpa token) -> 401 ok=false data=undefined
+GET /auth/saya -> 200 ok=true data={id,nama_pengguna,nama_tampilan,email,email_terverifikasi,perlu_sandi_baru,peran,status,kelas,jenis_sekolah,prodi_impian,gaya_belajar,minat_rumpun,mapel_pilihan,kesiapan_ujian,dibuat_pada,terakhir_masuk_pada}
+GET /jalur-minat -> 200 ok=true data=array[3] item:{id,nama,deskripsi_singkat,status_teks,urutan} | melanjutkan:disetujui bekerja:disetujui wirausaha:disetujui
+GET /jalur-minat/saya -> 200 ok=true data=array[0]
+GET /tujuan -> 200 ok=true data={tujuan,prodi_impian}
+GET /tujuan/perjalanan -> 200 ok=true data=array[0]
+GET /konten/checklist?kelas=12&jalur_seleksi=SNBP -> 200 ok=true data={kategori,total_butir} | kategori=3 butir=9 total_butir=9
+GET /kemajuan -> 200 ok=true data=array[0]
+GET /butir-pribadi -> 200 ok=true data=array[0]
+GET /konten/prodi -> 200 ok=true data=array[19] item:{id,nama,rumpun,sumber,pemilik,status_verifikasi,asal,url_sumber,diperiksa_pada}
+GET /discover/kartu -> 200 ok=true data=array[0] | kartu draf tidak terkirim: 0
+GET /discover/profil -> 200 ok=true data={profil,jumlah_versi}
+GET /persetujuan/saya -> 200 ok=true data={kebijakan_privasi,ortu_wali,versi_kebijakan_berlaku,kebijakan_terkini,ortu_wali_aktif,boleh_pakai_ai}

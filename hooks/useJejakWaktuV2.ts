@@ -2,15 +2,17 @@ import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { useCallback, useMemo } from 'react';
 
-import { apiFetch, type ApiError } from '../api/client';
+import type { ApiError } from '../api/client';
 import type { DaftarTujuan, JalurMinat, PeristiwaPerjalanan, PilihanJalur } from '../api/types';
 import { untukPersiapanEvent } from '../lib/eventSekolah';
 import { jalurTujuanAktif, navigasiV2Aktif } from '../lib/fiturApp';
 import { teksPeristiwaAmanV2 } from '../lib/jalurSayaV2';
 import { susunJejakWaktu, type HasilJejakWaktu } from '../lib/jejakWaktuV2';
 import { untukKelas12, type Kelas } from '../lib/jenjang';
-import { formatTanggal } from '../lib/linimasa';
+import { formatTanggalInstan } from '../lib/linimasa';
+import { PESAN_RESPONS_TIDAK_SAH_TUJUAN } from '../lib/responsSah';
 import { useSesi } from '../providers/AuthProvider';
+import { ambilJalurTujuanSah } from './ambilResponsSah';
 import { useEventSekolah } from './useEventSekolah';
 import { useMapel } from './useMapel';
 import { useTahapanLinimasa } from './useTahapanLinimasa';
@@ -26,6 +28,9 @@ export type PerkembanganTerbaru = {
   id: string;
   teks: string;
   tanggal: string;
+  /** Jenis peristiwa server, hanya untuk memilih ikon simpul garis waktu (UX Refinement 02). Kalimatnya tidak berubah. */
+  jenis: string;
+  jalurId: string | null;
 };
 
 export type DataJejakWaktuV2 = {
@@ -58,25 +63,25 @@ export function useJejakWaktuV2(): DataJejakWaktuV2 {
 
   const jalurQuery = useQuery<JalurMinat[], ApiError>({
     queryKey: ['jalur_tujuan', 'jalur'],
-    queryFn: () => apiFetch<JalurMinat[]>('/jalur-minat', { token: token! }),
+    queryFn: () => ambilJalurTujuanSah<JalurMinat[]>('jalur', '/jalur-minat', token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN),
     enabled: aktif && JALUR_TUJUAN_AKTIF,
     retry: false,
   });
   const pilihanQuery = useQuery<PilihanJalur[], ApiError>({
     queryKey: ['jalur_tujuan', 'pilihan'],
-    queryFn: () => apiFetch<PilihanJalur[]>('/jalur-minat/saya', { token: token! }),
+    queryFn: () => ambilJalurTujuanSah<PilihanJalur[]>('pilihan', '/jalur-minat/saya', token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN),
     enabled: aktif && JALUR_TUJUAN_AKTIF,
     retry: false,
   });
   const tujuanQuery = useQuery<DaftarTujuan, ApiError>({
     queryKey: ['jalur_tujuan', 'tujuan'],
-    queryFn: () => apiFetch<DaftarTujuan>('/tujuan', { token: token! }),
+    queryFn: () => ambilJalurTujuanSah<DaftarTujuan>('tujuan', '/tujuan', token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN),
     enabled: aktif && JALUR_TUJUAN_AKTIF,
     retry: false,
   });
   const perjalananQuery = useQuery<PeristiwaPerjalanan[], ApiError>({
     queryKey: ['jalur_tujuan', 'perjalanan'],
-    queryFn: () => apiFetch<PeristiwaPerjalanan[]>('/tujuan/perjalanan', { token: token! }),
+    queryFn: () => ambilJalurTujuanSah<PeristiwaPerjalanan[]>('perjalanan', '/tujuan/perjalanan', token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN),
     enabled: aktif && JALUR_TUJUAN_AKTIF,
     retry: false,
   });
@@ -161,7 +166,9 @@ export function useJejakWaktuV2(): DataJejakWaktuV2 {
       .map((p, idx) => ({
         id: `${p.jenis}-${p.pada}-${idx}`,
         teks: teksPeristiwaAmanV2(p, daftarJalur),
-        tanggal: formatTanggal(p.pada.slice(0, 10)),
+        tanggal: formatTanggalInstan(p.pada),
+        jenis: p.jenis,
+        jalurId: p.jalur_minat_id,
       }))
       .filter((x) => Boolean(x.teks));
   }, [perjalananQuery.isError, perjalananQuery.data, jalurQuery.isError, jalurQuery.data]);

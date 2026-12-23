@@ -3,7 +3,9 @@
 //   dan tetap tersimpan; langkah pribadi aktif ikut tersambung ke versi terbaru.
 // - Duplikasi identik tujuan aktif ditolak (`409 TUJUAN_SUDAH_ADA`).
 // - `pengguna.prodi_tujuan` (medan API `prodi_impian`) tetap opsional di Data Akun / Akun & Privasi.
-// - Perjalanan: babak jalur dan versi tujuan disusun menurut waktu.
+// - Perjalanan: babak jalur, versi tujuan, dan penyelesaian langkah pribadi disusun menurut waktu.
+//   Peristiwa `langkah_selesai` dihitung dari `butir_pribadi.selesai_pada` SAAT INI (bukan log permanen):
+//   batal centang atau hapus langkah menghilangkan peristiwanya, selesai ulang memberi satu entri baru.
 
 const { GalatApi } = require('../../util/respons');
 const { buatUuid } = require('../../util/id');
@@ -11,6 +13,7 @@ const { sekarangUntukDb, keIso } = require('../../util/waktu');
 const tujuanRepo = require('./tujuan.repo');
 const pilihanRepo = require('../jalur-minat/pengguna-jalur-minat.repo');
 const butirRepo = require('../butir-bukti/butir-bukti.repo');
+const butirPribadiRepo = require('../butir-pribadi/butir-pribadi.repo');
 const penggunaRepo = require('../pengguna/pengguna.repo');
 const kontenRepo = require('../konten/konten.repo');
 const { pastikanJalurTersedia, idJalurTersedia, samarkanJalur } = require('../jalur-minat/jalur-minat.layanan');
@@ -71,9 +74,16 @@ async function daftar(penggunaId) {
     idJalurTersedia(),
     prodiImpian(penggunaId),
   ]);
-  const tujuan = semua
+  // Urutan mengikuti kapan tujuan PERTAMA dibuat, bukan versi terkini: mengubah tujuan membuat baris baru,
+  // dan tanpa ini tujuan yang baru diedit pindah ke urutan terakhir (tujuan fokus berganti sendiri).
+  const dengan = semua
     .filter((t) => t.status !== 'diubah')
-    .map((t) => ({ ...bentukTujuan(t, tersedia), jumlah_versi: rantaiVersi(semua, t.id).length }));
+    .map((t) => {
+      const rantai = rantaiVersi(semua, t.id);
+      return { t, rantai, awal: new Date(rantai[0].dibuat_pada).getTime(), idAwal: rantai[0].id };
+    })
+    .sort((a, b) => a.awal - b.awal || a.idAwal.localeCompare(b.idAwal));
+  const tujuan = dengan.map(({ t, rantai }) => ({ ...bentukTujuan(t, tersedia), jumlah_versi: rantai.length }));
   return { tujuan, prodi_impian: prodi };
 }
 
@@ -173,11 +183,12 @@ async function tautkanBukti(penggunaId, butirId, data) {
   return { id: b.id, ...samarkanJalur(b.jalur_minat_id, tersedia), tujuan_id: b.tujuan_id };
 }
 
-/** Peristiwa jalur dan tujuan, lama ke baru. */
+/** Peristiwa jalur, tujuan, dan penyelesaian langkah, lama ke baru. */
 async function perjalanan(penggunaId) {
-  const [pilihan, semuaTujuan, tersedia] = await Promise.all([
+  const [pilihan, semuaTujuan, langkahSelesai, tersedia] = await Promise.all([
     pilihanRepo.daftarMilikSendiri(penggunaId),
     tujuanRepo.daftarMilikSendiri(penggunaId),
+    butirPribadiRepo.selesaiMilikSendiri(penggunaId),
     idJalurTersedia(),
   ]);
   const peristiwa = [];
@@ -196,6 +207,18 @@ async function perjalanan(penggunaId) {
     if (t.status === 'tercapai' || t.status === 'ditinggalkan') {
       peristiwa.push({ jenis: `tujuan_${t.status}`, pada: keIso(t.diubah_pada), ...dasar });
     }
+  }
+  const judulTujuan = new Map(semuaTujuan.map((t) => [t.id, t.judul]));
+  for (const b of langkahSelesai) {
+    // Tambahan aditif: `judul` = nama langkah; `tujuan_id`/`tujuan_judul` hanya bila langkah tertaut ke tujuan milik akun ini.
+    peristiwa.push({
+      jenis: 'langkah_selesai',
+      pada: keIso(b.selesai_pada),
+      ...samarkanJalur(b.jalur_minat_id, tersedia),
+      butir_id: b.id,
+      ...(b.tujuan_id && judulTujuan.has(b.tujuan_id) ? { tujuan_id: b.tujuan_id, tujuan_judul: judulTujuan.get(b.tujuan_id) } : {}),
+      judul: b.judul,
+    });
   }
   return peristiwa.map((p, i) => [p, i]).sort((a, b) => a[0].pada.localeCompare(b[0].pada) || a[1] - b[1]).map(([p]) => p);
 }

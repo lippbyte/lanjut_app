@@ -37,17 +37,39 @@ import { AjakanVerifikasiEmail } from './VerifikasiEmail';
 // AuthProvider — hasil GET /auth/saya milik akun yang sedang masuk.
 const KELOLA_DATA_AKUN = kelolaDataAkunAktif(Constants.expoConfig?.extra);
 
-export function AkunScreen() {
+export type IsiAkun = {
+  pengguna: Pengguna;
+  proses: boolean;
+  onKeluar: () => Promise<void>;
+  penjelasPersetujuan: string;
+};
+
+export function AkunScreen({ tampilan: Tampilan }: { tampilan?: React.ComponentType<IsiAkun> }) {
   const { pengguna, keluar } = useSesi();
   const router = useRouter();
   const [proses, setProses] = useState(false);
 
   const onKeluar = async () => {
     setProses(true);
-    await keluar();
+    try {
+      await keluar();
+    } finally {
+      setProses(false);
+    }
   };
 
   if (!pengguna) return null;
+  if (Tampilan) {
+    return (
+      <Tampilan
+        key={pengguna.id}
+        pengguna={pengguna}
+        proses={proses}
+        onKeluar={onKeluar}
+        penjelasPersetujuan={PENJELAS_PERSETUJUAN}
+      />
+    );
+  }
 
   return (
     <View style={gaya.layarIsiRapat}>
@@ -124,7 +146,7 @@ function KartuJalur({ pengguna }: { pengguna: Pengguna }) {
 
 // Menyimpan ke PATCH /pengguna/saya. Validasi di sini hanya yang paling
 // jelas (nama kosong/terlalu panjang); server tetap sumber kebenaran.
-function FormJalur({ pengguna, onSelesai }: { pengguna: Pengguna; onSelesai: () => void }) {
+export function useFormJalur(pengguna: Pengguna, onSelesai: (diubah: boolean) => void) {
   const simpan = useUbahProfil();
   const { pilih: setSaringan } = useSaringDaftarPeriksa();
   const [nama, setNama] = useState(pengguna.nama_tampilan);
@@ -155,19 +177,30 @@ function FormJalur({ pengguna, onSelesai }: { pengguna: Pengguna; onSelesai: () 
     if (tanyaJenis && jenis !== (pengguna.jenis_sekolah ?? null)) data.jenis_sekolah = jenis;
     if (prodiBaru !== pengguna.prodi_impian) data.prodi_impian = prodiBaru;
     if (gayaBelajar !== (pengguna.gaya_belajar ?? null)) data.gaya_belajar = gayaBelajar;
-    if (!Object.keys(data).length) return onSelesai();
+    if (!Object.keys(data).length) return onSelesai(false);
 
     simpan.mutate(data, {
       onSuccess: () => {
         // Kelas di perangkat mengalahkan kelas akun di Daftar Periksa, jadi
         // ikut diganti supaya saringannya mengikuti kelas yang baru disimpan.
         if (data.kelas) setSaringan({ kelas: data.kelas });
-        onSelesai();
+        onSelesai(true);
       },
     });
   };
 
   const medan = simpan.error instanceof ApiError ? simpan.error.medan : undefined;
+  return {
+    nama, setNama, kelas, setKelas, jenis, setJenis, tanyaJenis, prodi, setProdi, gayaBelajar, setGayaBelajar,
+    galatNama, setGalatNama, galatJenis, setGalatJenis, medan, simpan, kirim,
+  };
+}
+
+function FormJalur({ pengguna, onSelesai }: { pengguna: Pengguna; onSelesai: () => void }) {
+  const {
+    nama, setNama, kelas, setKelas, jenis, setJenis, tanyaJenis, prodi, setProdi, gayaBelajar, setGayaBelajar,
+    galatNama, setGalatNama, galatJenis, setGalatJenis, medan, simpan, kirim,
+  } = useFormJalur(pengguna, onSelesai);
 
   return (
     <Kartu style={s.form}>
@@ -258,7 +291,12 @@ function RingkasanKemajuanKelas12() {
   } else if (!hasil.siap) {
     isi = <Text style={gaya.teksKecil}>Pilih kelas dan jalurmu di Daftar Periksa untuk melihat kemajuanmu.</Text>;
   } else if (hasil.isError || !hasil.data) {
-    isi = <Text style={gaya.teksKecil}>Kemajuan belum bisa dimuat. Coba lagi sebentar lagi.</Text>;
+    isi = (
+      <>
+        <Text style={gaya.teksKecil}>Kemajuan belum bisa dimuat. Coba lagi sebentar lagi.</Text>
+        <Tombol label="Coba lagi" varian="garis" kecil onPress={hasil.muatUlang} />
+      </>
+    );
   } else {
     const { selesai, total } = hasil.data.progres;
     isi = (

@@ -31,7 +31,7 @@ Kata di layar: **25** dari batas 60.
 |---|---|
 | Lewati | DRAF |
 | Selamat datang di LANJUT | DRAF |
-| Teman menyusun langkah sesudah lulus, sedikit demi sedikit, sesuai keadaanmu. | DRAF |
+| Kenali pilihan setelah lulus dan temukan langkah pertamamu. | DRAF |
 | Kartu 1 dari 3 | DRAF |
 | Berikutnya | DRAF |
 | Mulai | DRAF |
@@ -73,7 +73,7 @@ Kata di layar: **32** dari batas 60.
 | Teks | Sumber |
 |---|---|
 | Masuk | DRAF |
-| Lanjutkan dengan akun yang sudah kamu buat. | DRAF |
+| Gunakan akun LANJUT-mu. | DRAF |
 | Nama pengguna | DRAF |
 | Kata sandi | DRAF |
 | Tetap masuk di perangkat ini | DRAF |
@@ -296,8 +296,8 @@ Kata di layar: **9** dari batas 60.
 
 | Teks | Sumber |
 |---|---|
-| Pilihan jalur sedang disiapkan | DRAF |
-| Kamu bisa lanjut dulu. | DRAF |
+| Pilihan jalur belum tersedia | DRAF |
+| Kamu bisa lanjut tanpa memilih sekarang. | DRAF |
 | Lanjut | DRAF |
 
 ### Kecenderungan arah: gagal dimuat
@@ -344,6 +344,6 @@ Kata di layar: **18** dari batas 60.
 ## Yang perlu kamu periksa
 
 1. **Ringkasan kebijakan 137 kata** di layar Privasi (lihat bagian atas). Teksnya belum diubah.
-2. **"Teman menyusun langkah sesudah lulus"** (kartu 1): apakah cocok dengan posisi LANJUT, dan tidak terlalu menjanjikan.
+2. Apakah **"Kenali pilihan setelah lulus dan temukan langkah pertamamu."** pada kartu pertama sesuai dengan posisi LANJUT?
 3. **Tiga jalur di kartu 2** disebut namanya, padahal di aplikasi ketiganya masih draf (K37) dan belum bisa dipilih. Kartu ini hanya memperkenalkan; layar kecenderungan menampilkan "sedang disiapkan" sampai jalurnya disetujui.
 4. **"Belum tahu" tidak dikirim ke server.** Di HP baru atau sesudah aplikasi dihapus, pertanyaan kecenderungan bisa muncul sekali lagi.

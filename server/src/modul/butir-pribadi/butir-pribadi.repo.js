@@ -17,6 +17,22 @@ async function daftarMilikSendiri(penggunaId) {
   return baris;
 }
 
+/**
+ * Langkah milik akun yang SEDANG berstatus selesai (`selesai_pada` terisi, belum dihapus lunak).
+ * Sumber peristiwa `langkah_selesai` pada `GET /tujuan/perjalanan`. `mapel_tka` dikecualikan: butir itu
+ * ditandai selesai otomatis saat dibuat, jadi bukan pencapaian siswa. Selalu memfilter pengguna_id (§8.4).
+ */
+async function selesaiMilikSendiri(penggunaId) {
+  const [baris] = await pool.execute(
+    `SELECT id, jalur_minat_id, tujuan_id, judul, selesai_pada
+       FROM butir_pribadi
+      WHERE pengguna_id = ? AND dihapus_pada IS NULL AND selesai_pada IS NOT NULL AND jenis <> 'mapel_tka'
+      ORDER BY selesai_pada, id`,
+    [penggunaId]
+  );
+  return baris;
+}
+
 async function ambilMilikSendiri(penggunaId, butirId) {
   const [baris] = await pool.execute(
     `SELECT id, jenis, prodi_id, jalur_minat_id, tujuan_id, kode_templat, judul, catatan, ditunda_pada, selesai_pada, dibuat_pada, diubah_pada
@@ -296,6 +312,7 @@ async function hapusLunakMilikSendiri(penggunaId, butirId, waktu) {
 
 module.exports = {
   daftarMilikSendiri,
+  selesaiMilikSendiri,
   ambilMilikSendiri,
   ambilMenurutKunci,
   ambilMenurutTemplat,

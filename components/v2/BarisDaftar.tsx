@@ -62,7 +62,8 @@ export function BarisDaftar({
         tidakSah={!!galat}
         onPress={onPress}
         nonaktif={nonaktif}
-        gaya={({ ditekan, hover }) => [s.baris, (ditekan || hover) && { backgroundColor: warna.permukaanLembut }]}
+        tekan="baris"
+        gaya={() => s.baris}
       >
         <View style={s.isi}>
           <Teks varian="badan" warna={warnaUtama}>
@@ -93,7 +94,15 @@ export function BarisDaftar({
 }
 
 const s = StyleSheet.create({
-  baris: { flexDirection: 'row', alignItems: 'center', gap: ruang.r2, paddingVertical: ruang.r1, paddingHorizontal: ruang.tepi },
+  // UX Refinement 02: baris tidak punya permukaan, jadi umpannya meredupkan isi (Sentuh `baris`), bukan kapsul
+  // berwarna yang menjorok dari tepi. Isi sejajar tepi 16 pt.
+  baris: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ruang.r2,
+    paddingVertical: ruang.r1,
+    paddingHorizontal: ruang.tepi,
+  },
   isi: { flex: 1, minWidth: 0 },
   nilai: { flexShrink: 1 },
   galat: { paddingHorizontal: ruang.tepi, paddingBottom: ruang.r1 },

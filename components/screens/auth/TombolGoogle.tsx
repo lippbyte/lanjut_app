@@ -6,6 +6,7 @@ import { Linking, Platform, View } from 'react-native';
 import * as authApi from '../../../api/auth';
 import { type ExtraGoogle, KUNCI_NONCE_GOOGLE, bangunUrlGoogle, konfigurasiGoogle } from '../../../lib/googleMasuk';
 import { Tombol } from '../../ui';
+import { Tombol as TombolV2 } from '../../v2';
 import { PesanGalat } from './AuthUI';
 
 function asalWeb(): string | null {
@@ -17,7 +18,7 @@ function asalWeb(): string | null {
  * (EXPO_PUBLIC_GOOGLE_CLIENT_ID) kosong, atau di Android/iOS bila alamat halaman
  * penerus belum diisi (lib/googleMasuk.ts → konfigurasiGoogle).
  */
-export function TombolGoogle() {
+export function TombolGoogle({ v2 = false }: { v2?: boolean }) {
   const konfig = useMemo(
     () => konfigurasiGoogle(Constants.expoConfig?.extra as ExtraGoogle, Platform.OS, asalWeb()),
     []
@@ -41,6 +42,10 @@ export function TombolGoogle() {
       setProses(false);
     }
   };
+
+  if (v2) {
+    return <TombolV2 label="Masuk dengan Google" varian="sekunder" penuh memuat={proses} onPress={mulai} galat={galat ?? undefined} />;
+  }
 
   return (
     <View>

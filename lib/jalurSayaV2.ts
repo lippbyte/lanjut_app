@@ -44,7 +44,7 @@ import { TEKS_PANDUAN_JALUR_V2 } from './panduanJalurV2';
 export const BATAS_KATA_JALUR_SAYA = 40;
 
 /** Satu-satunya label netral untuk jalur yang belum disetujui / kembali draf / nonaktif. */
-export const LABEL_JALUR_NETRAL = 'Jalur belum tersedia';
+export const LABEL_JALUR_NETRAL = 'Belum bisa dipilih';
 
 // TEKS DRAF — LANJUT_034 perbaikan kecil 033: khusus v2 status tujuan aktif berlabel "Aktif" (v1 tetap "Sedang dikejar").
 export const LABEL_STATUS_TUJUAN_V2: Readonly<Record<StatusTujuan, string>> = {
@@ -67,8 +67,8 @@ export const TEKS_JALUR_SAYA_V2 = {
   jeda: 'Jeda',
   labelAksiJedaDraf: 'Jeda jalur yang belum tersedia',
 
-  kosongJalurJudul: 'Pilihan jalur sedang disiapkan',
-  kosongJalurTeks: 'Kamu tetap bisa menulis tujuanmu di bawah.',
+  kosongJalurJudul: 'Pilihan jalur belum tersedia',
+  kosongJalurTeks: 'Kamu bisa lanjut tanpa memilih sekarang. Kamu tetap bisa menulis tujuanmu di bawah.',
 
   tujuanJudul: 'Tujuanmu',
   kosongTujuanTeks: 'Belum ada tujuan tertulis.',
@@ -79,6 +79,9 @@ export const TEKS_JALUR_SAYA_V2 = {
   aksiFokus: 'Fokus',
   lepasFokus: 'Lepas fokus',
   lencanaFokus: 'Fokus',
+  // Core Journey 01: tujuan bertanda jalur yang belum dipilih; memilih jalur tetap ketukan siswa.
+  jalurBelumDipilih: 'belum dipilih',
+  pilihJalurIni: 'Pilih jalur ini',
   tandaiTercapai: 'Selesai',
   hentikanTujuan: 'Hentikan',
   konfirmasiSelesai: 'Tandai tujuan ini selesai?',
@@ -105,7 +108,7 @@ export const TEKS_JALUR_SAYA_V2 = {
   tanpaJalur: 'Belum terkait jalur',
   labelUraian: 'Cerita singkat (opsional)',
   labelTarget: 'Target waktu (opsional)',
-  petunjukTarget: 'Format Tahun-Bulan-Tanggal, mis. 2027-06-30',
+  petunjukTarget: 'Ketuk untuk memilih tanggal.',
   bersihkanTarget: 'Kosongkan',
   labelPrioritas: 'Jadikan fokus utama',
   simpan: 'Simpan',
@@ -168,7 +171,7 @@ export type MasukanLabelJalur =
  * - Mengembalikan `null` hanya bila memang tidak dikaitkan ke jalur (`null`/`undefined`/`''`, atau
  *   objek dengan `jalur_minat_id: null` dan `jalur_belum_tersedia` tidak bernilai true).
  * - Untuk jalur draf, nonaktif, `jalur_belum_tersedia: true`, atau id yang tidak dikenal di daftar disetujui,
- *   SELALU mengembalikan `LABEL_JALUR_NETRAL` (`'Jalur belum tersedia'`) — TIDAK PERNAH id mentah.
+ *   SELALU mengembalikan `LABEL_JALUR_NETRAL` (`'Belum bisa dipilih'`) — TIDAK PERNAH id mentah.
  */
 export function labelJalur(
   masukan: MasukanLabelJalur,
@@ -224,6 +227,15 @@ export function nilaiJalurAwalFormV2(
     return awal.jalur_minat_id ?? NILAI_JALUR_DRAF_TETAP;
   }
   return awal.jalur_minat_id;
+}
+
+/**
+ * Nilai awal radio jalur untuk TUJUAN BARU (mis. dari Jelajah). Hanya id yang ada di `daftarJalur`
+ * (sudah disaring ke jalur disetujui) yang dipakai; selain itu `null` ("Belum terkait jalur"), sehingga
+ * jalur draf atau tidak dikenal tidak bisa dipaksakan ke payload. Pengguna tetap bebas mengubahnya.
+ */
+export function jalurAwalSah(jalurAwal: string | null | undefined, daftarJalur: readonly JalurMinat[]): string | null {
+  return jalurAwal && daftarJalur.some((j) => j.id === jalurAwal) ? jalurAwal : null;
 }
 
 /**
@@ -329,6 +341,23 @@ export function kelompokTujuanV2(daftar: readonly (Tujuan & { jumlah_versi?: num
     .sort((a, b) => Number(Boolean(b.prioritas)) - Number(Boolean(a.prioritas)));
   const arsip = semua.filter((t) => t.status === 'tercapai' || t.status === 'ditinggalkan');
   return { aktif, arsip };
+}
+
+/**
+ * Tujuan aktif yang ditandai jalur disetujui, padahal jalur itu belum dipilih siswa (tidak ada babak
+ * aktif). Menandai jalur pada tujuan TIDAK memilih jalur: pilihan jalur milik siswa dan hanya berubah
+ * lewat ketukannya sendiri. `null` bila pilihan jalur belum terbaca, jangan menuduh tanpa data.
+ */
+export function jalurTujuanBelumDipilih(
+  tujuan: Pick<Tujuan, 'jalur_minat_id' | 'jalur_belum_tersedia' | 'status'> | null | undefined,
+  pilihan: readonly PilihanJalur[] | null | undefined,
+  daftarJalur: readonly JalurMinat[] | null | undefined
+): { id: string; label: string } | null {
+  if (!tujuan || tujuan.status !== 'aktif' || tujuan.jalur_belum_tersedia || !tujuan.jalur_minat_id || !pilihan) return null;
+  const jalur = jalurDisetujuiSaja(daftarJalur).find((j) => j.id === tujuan.jalur_minat_id);
+  if (!jalur) return null;
+  const dipilih = pilihan.some((p) => p.status === 'aktif' && !p.jalur_belum_tersedia && p.jalur_minat_id === jalur.id);
+  return dipilih ? null : { id: jalur.id, label: jalur.nama.trim() };
 }
 
 /** Prodi impian opsional hanya tampil bila sudah diisi siswa atau jalur Melanjutkan Pendidikan aktif. */

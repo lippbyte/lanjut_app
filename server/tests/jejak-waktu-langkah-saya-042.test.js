@@ -142,7 +142,7 @@ describe('LANJUT_042 — Jejak Waktu jujur per jenjang & fakta 2027 di sumber da
     assert.match(layar, /keadaanKosongJejakWaktu\(\s*data\.kelas/);
 
     // Keadaan kosong kelas 12 membaca tanggal dari argumen data (bukti dinamis, bukan hardcoded)
-    const kosong12 = jejak.keadaanKosongJejakWaktu('12');
+    const kosong12 = jejak.keadaanKosongJejakWaktu('12', undefined, undefined, undefined, Date.UTC(2026, 11, 7));
     assert.match(kosong12.judul, /2027.*belum diumumkan/i);
     assert.match(kosong12.teks, /SNPMB.*belum.*2027/i);
     assert.match(kosong12.teks, /tidak.*tampilkan/i);

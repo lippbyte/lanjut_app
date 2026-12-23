@@ -174,8 +174,10 @@ describe('LANJUT_049 — Semantik WCAG Web, Focus Trap DialogV2 & Responsif', ()
   test('Perbaikan visual & responsif: HeaderLayar tanpaTepi transparan, JalurSaya/LangkahSaya ada H1 desktop, KerangkaV2 VK & scroll vertikal', () => {
     const header = baca('components/v2/HeaderLayar.tsx');
     assert.match(header, /backgroundColor:\s*tanpaTepi \? warna\.transparan : warna\.halaman/);
-    assert.match(baca('components/screens/v2/JalurSayaV2.tsx'), /<HeaderLayar tanpaTepi judul=\{T\.judul\} ringkasan=\{T\.ringkasan\} \/>/);
-    assert.match(baca('components/screens/v2/LangkahSayaV2.tsx'), /<HeaderLayar tanpaTepi judul=\{TEKS_LANGKAH_SAYA\.judul\} ringkasan=\{TEKS_LANGKAH_SAYA\.ringkasan\} \/>/);
+    // Redesain 02: judul H1 kini dari kerangka HalamanLangit (kepala langit) di mobile maupun desktop.
+    assert.match(baca('components/screens/v2/JalurSayaV2.tsx'), /<HalamanLangit judul=\{T\.judul\} ringkasan=\{T\.ringkasan\}/);
+    assert.match(baca('components/screens/v2/LangkahSayaV2.tsx'), /judul=\{TEKS_LANGKAH_SAYA\.judul\}\s+ringkasan=\{TEKS_LANGKAH_SAYA\.ringkasan\}/);
+    assert.match(baca('components/screens/v2/HalamanLangit.tsx'), /<Teks varian="h1">\{judul\}<\/Teks>/);
     assert.match(baca('components/screens/v2/SidebarV2.tsx'), /useSafeAreaInsets/);
     assert.match(baca('components/screens/v2/KerangkaV2.tsx'), /layarPendek = !kartuDesktop && tinggi > 0 && tinggi < 580/);
     assert.match(baca('components/screens/v2/PengantarV2.tsx'), /<ScrollView/);
@@ -201,7 +203,7 @@ describe('LANJUT_049 — Perjalanan Tanpa Jalan Buntu, Gating Hook & Kebersihan 
     const jalur = baca('components/screens/v2/JalurSayaV2.tsx');
     assert.match(jalur, /<Sentuh[\s\S]*router\.push\('\/akun'/);
     assert.equal(jalurV2.TEKS_JALUR_SAYA_V2.prodiKeterangan, 'Prodi opsional · Ubah di Akun & Privasi');
-    assert.equal(jalurV2.TEKS_JALUR_SAYA_V2.petunjukTarget, 'Format Tahun-Bulan-Tanggal, mis. 2027-06-30');
+    assert.equal(jalurV2.TEKS_JALUR_SAYA_V2.petunjukTarget, 'Ketuk untuk memilih tanggal.');
   });
 
   test('Bahasa jujur (perangkat ini, tanpa pengulangan) & batas 40 kata serta 0 HEX di semua berkas 049', () => {

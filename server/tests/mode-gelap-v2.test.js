@@ -168,7 +168,9 @@ describe('Saklar EXPO_PUBLIC_MODE_GELAP: mati bawaan, hidup sesuai pilihan lokal
       }
     }
     assert.match(baca('components/screens/v2/PilihModeTampilanV2.tsx'), /if \(!saklarAktif\) return null;/);
-    assert.match(baca('components/screens/v2/AppShellV2.tsx'), /const tampilPilihMode = modeGelap && pathname === '\/akun';/);
+    assert.match(baca('app/(app)/akun.tsx'), /if \(navigasiV2Aktif\(extra\)\) return <AkunScreen tampilan=\{TampilanAkunV2\} \/>;/);
+    assert.match(baca('components/screens/v2/TampilanAkunV2.tsx'), /<PilihModeTampilanV2 \/>/);
+    assert.doesNotMatch(baca('components/screens/v2/AppShellV2.tsx'), /<PilihModeTampilanV2/);
     const penyedia = baca('components/screens/v2/TemaV2Provider.tsx');
     assert.match(penyedia, /const SAKLAR_MODE_GELAP = modeGelapAktif\(Constants\.expoConfig\?\.extra\);/);
     assert.match(penyedia, /if \(!SAKLAR_MODE_GELAP\) return;/);
@@ -348,8 +350,12 @@ describe('Aksesibilitas, tautan bergaris bawah, status non-warna, Phosphor Icons
       assert.doesNotMatch(baca(rel), /from '\.\.\/ui\/Ikon'|from '\.\.\/\.\.\/ui\/Ikon'/, `${rel} masih memakai Ikon v1`);
     }
     assert.match(baca('components/screens/v2/TabBarV2.tsx'), /bobot=\{terisi \? 'fill' : 'regular'\}/);
-    assert.match(baca('theme/v2/warna.ts'), /\[PERLU DIKONFIRMASI\][\s\S]*badgeLogo:\s*palet\.biruMalam/);
-    assert.match(baca('components/screens/v2/AppShellV2.tsx'), /\[PERLU DIKONFIRMASI\][\s\S]*mode === 'terang' \? \{ backgroundColor: warna\.badgeLogo \} : null/);
+    // UX Refinement 02 (23 Des 2026) menggantikan kapsul navy `badgeLogo` (restore v1 / opsi D): wordmark transparan per mode.
+    // Token `badgeLogo` dihapus; varian terang diberi tanda [USULAN VARIAN] sampai brand/PO menyetujuinya.
+    assert.doesNotMatch(baca('theme/v2/warna.ts'), /badgeLogo/);
+    assert.match(baca('components/v2/aset.ts'), /\[USULAN VARIAN, perlu persetujuan brand dan Product Owner\]/);
+    assert.match(baca('components/screens/v2/SidebarV2.tsx'), /source=\{wordmarkUntukMode\(mode\)\}/);
+    assert.match(baca('components/screens/v2/AppBarV2.tsx'), /source=\{wordmarkUntukMode\(mode\)\}/);
     // Layar v1 tidak di-reskin
     for (const rel of ['components/screens/AkunScreen.tsx', 'components/screens/LinimasaScreen.tsx', 'components/layout/AppShell.tsx']) {
       assert.doesNotMatch(baca(rel), /useTemaV2|TemaV2Provider|modeGelapAktif/, `${rel} (v1) tidak boleh disentuh`);

@@ -133,8 +133,10 @@ describe('Saklar mati vs menyala: isolasi v1 dan sambungan navigasi v2', () => {
 
     assert.equal(navV2.PINTU_TAB_V2.find((p) => p.diRute === '/jejak-waktu'), undefined);
 
-    const pintuArah = arahSaya.daftarPintuArahSaya({ discover: false, jalurTujuan: false, portofolio: false });
-    assert.equal(pintuArah.find((p) => p.id === 'langkah_saya').href, '/langkah-saya');
+    // Sprint 01B: Arah Saya tidak lagi mengulang tab sebagai kartu; Langkah Saya dijangkau lewat
+    // tab dan lewat tombol "Semua langkah" di bawah kartu Langkah berikutnya.
+    assert.deepEqual(arahSaya.daftarPintuArahSaya({ discover: false, jalurTujuan: false, portofolio: false }), []);
+    assert.match(baca('components/screens/v2/ArahSayaV2.tsx'), /onSemuaLangkah=\{[\s\S]*?router\.push\('\/langkah-saya'/);
 
     // Peta navigasi dan RUTE_V1_DIGANTIKAN_V2 mencatat penggantian beserta alasan
     const peta = baca('docs/peta-navigasi-v2.md');
@@ -378,7 +380,7 @@ describe('Langkah Saya v2: kontrak API kemajuan, progres 0/sebagian/semua, dan b
 
 // ---------------------------------------------------------------------------------------------
 describe('Keadaan kosong (maskot #B4E1EB dua mode), memuat, galat, aksesibilitas, 40 kata, dan token', () => {
-  test('Keputusan 24 Nov: token latarMaskot #B4E1EB di mode terang & gelap, dipakai di ArahSayaV2, JejakWaktuV2, dan LangkahSayaV2', () => {
+  test('Token latarMaskot di Arah Saya tetap utuh, Langkah dan Jejak memakai satu kelinci di kepala dan objek pada kartu kosong', () => {
     assert.equal(tema.warnaTerang.latarMaskot.toUpperCase(), '#B4E1EB');
     assert.equal(tema.warnaGelap.latarMaskot.toUpperCase(), '#B4E1EB');
     assert.ok('latarMaskot' in tema.WARNA_DEKORATIF);
@@ -388,9 +390,17 @@ describe('Keadaan kosong (maskot #B4E1EB dua mode), memuat, galat, aksesibilitas
       'components/screens/v2/JejakWaktuV2.tsx',
       'components/screens/v2/LangkahSayaV2.tsx',
     ]) {
-      const s = baca(rel);
-      assert.match(s, /backgroundColor:\s*warna\.latarMaskot/, `${rel} wajib memakai warna.latarMaskot pada lingkaran maskot`);
-      assert.match(s, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/, `${rel} wajib memakai aset maskot asli`);
+      // Restore v1: keadaan kosong, kerangka memuat, dan bilah progres Arah Saya pindah ke ArahSayaUI.
+      const s = baca(rel) + (rel.endsWith('ArahSayaV2.tsx') ? baca('components/screens/v2/ArahSayaUI.tsx') : '');
+      if (rel.endsWith('ArahSayaV2.tsx')) {
+        assert.match(s, /backgroundColor:\s*warna\.latarMaskot/);
+        assert.match(s, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/);
+      } else {
+        assert.doesNotMatch(s, /warna\.latarMaskot|mascot-blue\.png/);
+        assert.match(s, rel.includes('Jejak') ? /<IlustrasiKosong objek="kalenderChecklist"/ : /<IlustrasiKosong objek="tabletPena"/);
+        assert.match(s, /<View style=\{s\.aksiKosong\}>\s*<Tombol/);
+        assert.match(s, /aksiKosong: \{ alignItems: 'center'/);
+      }
       assert.match(s, /<PlaceholderMemuat/, `${rel} wajib punya kerangka memuat`);
       assert.match(s, /<KeadaanGalat[\s\S]*onCobaLagi=\{data\.muatUlang\}/, `${rel} wajib punya KeadaanGalat + Coba lagi`);
     }

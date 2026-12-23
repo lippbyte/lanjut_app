@@ -1,0 +1,72 @@
+{
+  "S1-belum-tahu": {
+    "tampil": "Halo, s_s1_p5luqex | Arahku | Masih eksplorasi, itu wajar. | Eksplorasi jalur | Ubah | Langkah berikutnya | Kenali 3 jalur setelah lulus | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu.",
+    "tanpaAjakanPilih": true,
+    "eksplorasi": true,
+    "kartuJelajah": true,
+    "kartuRekamJejak": true,
+    "kartuMengulangTab": false,
+    "melebar": false,
+    "ketukJelajah": "/discover",
+    "ketukRekamJejak": "/portofolio",
+    "galat": []
+  },
+  "S2-jalur-tanpa-tujuan": {
+    "tampil": "Halo, s_s2_p5luqex | Arahku | Bekerja | Belum ada tujuan. | Tulis tujuan | Langkah berikutnya | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Tambah langkah | Semua langkah | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu.",
+    "jalurTampil": true,
+    "belumAdaTujuan": true,
+    "aksiTulisTujuan": true,
+    "tanpaProgresPalsu": true,
+    "kartuJelajah": true,
+    "melebar": false,
+    "ketukTulisTujuan": "/jalur-tujuan-tulis",
+    "galat": []
+  },
+  "S3-tujuan-dan-langkah": {
+    "tampil": "Halo, s_s3_p5luqex | Arahku | Tujuan | Magang di bengkel motor | Target 5 Mei 2027 | 1/3 langkah | Bekerja | Langkah berikutnya | Siapkan CV satu halaman | Semua langkah | Rekam Jejak | Catat karya dan prosesmu.",
+    "tujuanFokus": true,
+    "labelTujuan": true,
+    "judulSekali": true,
+    "bukanTujuanLain": true,
+    "target": true,
+    "progresBenar": true,
+    "jalur": true,
+    "tanpaBelumAdaTujuan": true,
+    "tanpaKartuJelajah": true,
+    "adaSemuaLangkah": true,
+    "melebar": false,
+    "ketukSemuaLangkah": "/langkah-saya",
+    "ketukLangkah": [
+      "Siapkan CV satu halaman",
+      "/langkah-saya?sorot=cfa2a2f3-f55c-404d-abbd-90f2d72c41ce"
+    ],
+    "ketukTujuan": "/jalur-tujuan",
+    "galat": []
+  },
+  "S4-semua-selesai": {
+    "tampil": "Halo, s_s4_p5luqex | Arahku | Tujuan | Magang di bengkel motor | 2/2 langkah | Bekerja | Langkah berikutnya | Semua langkah selesai | Tambah lagi bila siap. | Tambah langkah | Rekam Jejak | Catat karya dan prosesmu.",
+    "tujuanFokus": true,
+    "labelTujuan": true,
+    "progresPenuh": true,
+    "semuaSelesai": true,
+    "melebar": false,
+    "galat": []
+  },
+  "S5-tujuan-tanpa-langkah": {
+    "tampil": "Halo, s_s5_p5luqex | Arahku | Tujuan | Kuliah di jurusan desain | Bekerja | Langkah berikutnya | Tambah langkah | Semua langkah | Rekam Jejak | Catat karya dan prosesmu.",
+    "tujuanFokus": true,
+    "labelTujuan": true,
+    "judulSekali": true,
+    "tanpaProgresPalsu": true,
+    "langkahMengajakTambah": true,
+    "melebar": false,
+    "galat": []
+  },
+  "S6-gagal-dimuat": {
+    "tampil": "Halo, s_s5_p5luqex | Belum bisa memuat | Periksa sambunganmu, lalu coba lagi. | Coba lagi",
+    "galat": true,
+    "cobaLagi": true,
+    "tanpaTujuanPalsu": true,
+    "melebar": false
+  }
+}

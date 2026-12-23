@@ -1,0 +1,40 @@
+{
+ "pengguna": {
+  "kelas": "12",
+  "jenis": "SMA"
+ },
+ "tujuan": [
+  {
+   "id": "da41775f-a379-44b2-85c2-41a997375550",
+   "judul": "Bekerja di dapur",
+   "jalur_minat_id": "bekerja",
+   "status": "aktif",
+   "prioritas": 0,
+   "target_pada": null,
+   "dibuat_pada": "2026-12-22T17:01:48.000Z"
+  }
+ ],
+ "butir": [
+  {
+   "id": "4c167e7b-1fab-4449-af1b-9736e13972a6",
+   "judul": "Latih satu resep sampai hasilnya konsisten, lalu catat takarannya",
+   "tujuan_id": "da41775f-a379-44b2-85c2-41a997375550",
+   "selesai_pada": "2026-12-22T17:02:27.000Z",
+   "ditunda_pada": null
+  },
+  {
+   "id": "b9a9508b-ad20-4b91-a439-9ac1d80297ef",
+   "judul": "Pelajari cara menjaga kebersihan saat mengolah makanan",
+   "tujuan_id": "da41775f-a379-44b2-85c2-41a997375550",
+   "selesai_pada": "2026-12-22T17:03:20.000Z",
+   "ditunda_pada": null
+  },
+  {
+   "id": "ea18d076-68b6-4377-aa44-b84bfc4d9055",
+   "judul": "Menyusun daftar belanja bahan, menghitung modal awal, dan menanyakan jadwal pelatihan ke dinas tenaga kerja setempat bulan depan",
+   "tujuan_id": "da41775f-a379-44b2-85c2-41a997375550",
+   "selesai_pada": "2026-12-22T17:03:31.000Z",
+   "ditunda_pada": null
+  }
+ ]
+}

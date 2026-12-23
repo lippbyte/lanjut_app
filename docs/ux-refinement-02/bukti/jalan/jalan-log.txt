@@ -1,0 +1,15 @@
+L1 LULUS Masuk (UI) dan onboarding {"url":"/arah-saya","langkahBerikutnya":true} | POST /auth/masuk 200
+L2 LULUS Jelajah: kartu bidang (sampul) -> Detail Bidang: tiga jalur setara {"tigaJalurTampil":true} | 
+L3 LULUS Pilih jalur Bekerja -> "Jadikan tujuan" -> radio Bekerja terisi otomatis {"awal":{"bekerja":"true","tanpaJalur":"false"}} | 
+L4 LULUS Simpan tujuan (payload jalur = bekerja) {"payloadJalur":"bekerja","payloadJudul":"Bekerja di dapur"} | POST /tujuan 201
+L5 LULUS Tambahkan dua langkah {"pesan":"2 langkah ditambahkan"} | POST /butir-pribadi 201, POST /butir-pribadi 201
+L6 LULUS Arah Saya: tujuan dan langkah berikutnya dalam satu panel {"tujuanDanLangkahBerikutnya":true,"jumlahLangkah":"0/2 langkah"} | 
+L7 LULUS Langkah Saya: opsi lipat, lalu selesaikan satu langkah (umpan penyelesaian) {"aksiTampilSaatDibuka":true,"sebelum":"false","sesudah":"true","progres":"1 dari 2 selesai"} | PUT /butir-pribadi/4c167e7b-1fab-4449-af1b-9736e13972a6/selesai 200
+L8 LULUS Jejak Waktu: penyelesaian tampil dengan tanggal lokal yang benar {"kalimat":true,"labelTanggalLokal":"23 Desember 2026","jumlah":1,"tujuanDitulis":true} | 
+L9 LULUS Muat ulang: penyelesaian dan Jejak Waktu tetap {"jumlah":1} | 
+L10 LULUS Batalkan penyelesaian: peristiwa hilang; selesaikan ulang: tepat satu entri {"setelahBatal":{"checkbox":"false","penyelesaian":0},"setelahUlang":{"penyelesaian":1}} | DELETE /butir-pribadi/4c167e7b-1fab-4449-af1b-9736e13972a6/selesai 200, PUT /butir-pribadi/4c167e7b-1fab-4449-af1b-9736e13972a6/selesai 200
+L11 LULUS Jalur Saya: tujuan bertanda Bekerja tetap "belum dipilih" (memilih jalur = ketukan siswa), lalu "Pilih jalur ini" menandai Bekerja; tanpa luapan {"sebelumDipilih":{"melanjutkan":"false","bekerja":"false","wirausaha":"false"},"setelahDipilih":{"melanjutkan":"false","bekerja":"true","wirausaha":"false"},"tujuanBertandaBelumDipilihLaluTidak":true,"luapan":{"sebelum":{"sw":390,"cw":390},"sesudah":{"sw":390,"cw":390}}} | POST /jalur-minat/saya 201
+L12 LULUS Jejak Waktu: garis waktu berikon, simpul tidak dibacakan, penyelesaian satu entri {"butir":3,"penyelesaianAda":true,"simpulBerikon":true,"simpulDisembunyikan":true,"teks":"23 Desember 2026 Menyelesaikan langkah \"Latih satu resep sampai hasilnya konsisten, lalu catat takarannya\" untuk tujuan \"Bekerja di dapur\""} | 
+L13 LULUS Masuk lagi di konteks peramban baru: tujuan, jalur, langkah, dan penyelesaian tetap {"jalurBekerja":"true","langkah":[["Latih satu resep sampai ","true"],["Pelajari cara menjaga ke","false"]],"penyelesaianDiJejakWaktu":true,"pageerror":0} | 
+L14 LULUS Konten panjang: langkah buatan sendiri berjudul panjang tidak meluap di Langkah Saya, Arah Saya, dan Jejak Waktu {"judulPanjangKarakter":128,"luapan":{"langkahSaya":{"sw":390,"cw":390},"arahSaya":{"sw":390,"cw":390},"jejakWaktu":{"sw":390,"cw":390}},"tampilDiArahSaya":true,"tampilDiJejakWaktu":true} | POST /butir-pribadi 201, PUT /butir-pribadi/b9a9508b-ad20-4b91-a439-9ac1d80297ef/selesai 200, PUT /butir-pribadi/ea18d076-68b6-4377-aa44-b84bfc4d9055/selesai 200
+pageerror: 0 []

@@ -55,7 +55,8 @@ export const TEKS_JELAJAH_V2 = {
   penandaSudahDibaca: 'Sudah dibaca',
   lihatDetail: 'Lihat detail',
   kosongJudul: 'Kartu sedang disiapkan',
-  kosongTeks: 'Sementara itu, buka Profil Saya.',
+  kosongTeks: 'Sementara itu, lihat panduan tiga jalur.',
+  bukaPanduan: 'Lihat panduan jalur',
   bukaProfil: 'Buka Profil Saya',
 
   rincianJudul: 'Rincian',
@@ -169,12 +170,20 @@ export function caraBelajarKartu(kartu: KartuDiscoverKandidat | null | undefined
 export type ChipPenyaringJalur = {
   id: string;
   label: string;
+  /**
+   * true hanya bila jalur ada di daftar resmi (`/jalur-minat`, disetujui). Chip jalur yang belum
+   * terverifikasi atau tidak tersedia tetap tampil netral tetapi tidak dapat dipilih (REV05-02).
+   */
+  tersedia: boolean;
 };
 
 /**
  * Menyusun chip penyaring menurut jalur HANYA bila data kartu membawa penanda `jalur_minat_id`.
- * Label chip selalu lewat `labelJalur` (LANJUT_033). Bila kartu tidak punya penanda jalur (kondisi
- * skema saat ini), mengembalikan larik kosong — tidak menyaring dan tidak memetakan sendiri.
+ * Label chip selalu lewat `labelJalur` (LANJUT_033) dan `daftarJalur` resmi dari `/jalur-minat`.
+ * Tanpa daftar resmi (belum dimuat, gagal, atau saklar jalur mati) jalur tidak bisa diverifikasi:
+ * chip netral dan tidak dapat dipilih — tidak ada bypass ketersediaan.
+ * Bila kartu tidak punya penanda jalur (kondisi skema saat ini), mengembalikan larik kosong —
+ * tidak menyaring dan tidak memetakan sendiri.
  */
 export function jalurPenyaringKartu(
   daftarKartu: readonly KartuDiscoverKandidat[] | null | undefined,
@@ -187,7 +196,7 @@ export function jalurPenyaringKartu(
     if (!id || terlihat.has(id)) continue;
     terlihat.add(id);
     const label = labelJalur(id, daftarJalur) ?? LABEL_JALUR_NETRAL;
-    hasil.push({ id, label });
+    hasil.push({ id, label, tersedia: label !== LABEL_JALUR_NETRAL });
   }
   return hasil;
 }
@@ -223,12 +232,16 @@ export function labelJalurProfilV2(
       daftarJalur
     );
   }
-  if (daftarJalur && daftarJalur.length > 0) {
+  // Daftar resmi sudah dimuat (walau kosong): ia satu-satunya penentu jalur tersedia atau tidak.
+  if (Array.isArray(daftarJalur)) {
     return labelJalur(masukan.id, daftarJalur);
   }
+  // Tanpa daftar resmi: server `/discover/profil` hanya mengirim nama jalur yang disetujui (K37).
+  // Id mentah yang bocor berbentuk persis sama dengan nama; "Bekerja" untuk id `bekerja` adalah nama
+  // tampilan yang sah (REV05-02), jadi perbandingannya peka huruf besar-kecil.
   const namaBersih = typeof masukan.nama === 'string' ? masukan.nama.trim() : '';
   const idBersih = typeof masukan.id === 'string' ? masukan.id.trim() : '';
-  if (!namaBersih || namaBersih.toLowerCase() === idBersih.toLowerCase()) {
+  if (!namaBersih || namaBersih === idBersih) {
     return labelJalur({ jalur_minat_id: null, jalur_belum_tersedia: true });
   }
   return labelJalur({
@@ -327,7 +340,7 @@ export function teksTetapJelajahV2(
       TEKS_JELAJAH_V2.ringkasan,
       TEKS_JELAJAH_V2.kosongJudul,
       TEKS_JELAJAH_V2.kosongTeks,
-      TEKS_JELAJAH_V2.bukaProfil,
+      TEKS_JELAJAH_V2.bukaPanduan,
     ];
   }
   if (keadaan === 'jelajah_rincian') {

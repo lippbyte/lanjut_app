@@ -60,8 +60,14 @@ export function useProgresDaftarPeriksa({ kelas, jalur_seleksi, rumpun, isPendin
 
   const isPending = siap && (butirQuery.isPending || kemajuanQuery.isPending || pribadiQuery.isPending);
   const isError = siap && (butirQuery.isError || kemajuanQuery.isError || pribadiQuery.isError);
+  // Pemulihan untuk layar: ulangi ketiga sumber. Tidak menghapus cache yang masih valid.
+  const muatUlang = () => {
+    void butirQuery.refetch();
+    void kemajuanQuery.refetch();
+    void pribadiQuery.refetch();
+  };
   if (!siap || !butirQuery.data || !kemajuanQuery.data || !pribadiQuery.data) {
-    return { siap, isPending, isError, data: null };
+    return { siap, isPending, isError, muatUlang, data: null };
   }
 
   const pribadi = pribadiQuery.data;
@@ -77,6 +83,7 @@ export function useProgresDaftarPeriksa({ kelas, jalur_seleksi, rumpun, isPendin
     siap,
     isPending,
     isError,
+    muatUlang,
     data: { kategori, selesai, pribadiIds, progres: hitungProgres(kategori, selesai) },
   };
 }

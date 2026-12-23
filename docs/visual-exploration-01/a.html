@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternatif A: Refined v1 (Arah Saya)</title>
+<link rel="stylesheet" href="aset/dasar.css">
+<style>
+/* A: komposisi v1 (kepala bergradasi + lembar putih) dengan hierarki yang jelas:
+   tujuan = teks terbuka tanpa kartu, satu hero navy, dua pintu berbobot beda. */
+html[data-keadaan=sudah] .k-kosong,html[data-keadaan=kosong] .k-sudah{display:none}
+.kepala{background:linear-gradient(180deg,var(--brand) 0%,var(--sedang) 100%);padding-bottom:56px}
+.kepala h1{padding:8px 20px 0;font-size:30px;line-height:38px;font-weight:600;letter-spacing:-.01em}
+.sapa{padding:2px 20px 0;font-size:14px;line-height:22px;max-width:350px}
+.lembar{background:#fff;border-radius:28px 28px 0 0;margin-top:-28px;padding:28px 20px 0;position:relative;display:flex;flex-direction:column;gap:28px}
+.label-kecil{font-size:14px;line-height:20px;color:var(--sekunder);font-weight:500}
+.tujuan h2{font-size:24px;line-height:32px;font-weight:600;margin-top:2px;letter-spacing:-.005em}
+.tujuan .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:14px;line-height:22px;color:var(--sekunder)}
+.tujuan .meta b{color:var(--tekan);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.segmen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px}
+.segmen i{height:8px;border-radius:999px;background:var(--garis)}
+.segmen i.on{background:var(--aksen)}
+.tujuan .bawah{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.tujuan .bawah p{font-size:14px;line-height:20px;color:var(--sekunder)}
+.hero{background:var(--aksen);color:#fff;border-radius:28px;padding:24px 22px 22px;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(12,27,51,.16)}
+.hero .kecil{font-size:14px;line-height:20px;font-weight:500;color:#E4F3F7}
+.hero .langkah{font-size:24px;line-height:32px;font-weight:600;margin-top:6px;max-width:230px;letter-spacing:-.005em;position:relative}
+.hero .no{font-size:14px;line-height:20px;color:#E4F3F7;margin-top:8px;position:relative}
+.hero .aksi{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:18px;position:relative}
+.hero .tautan{color:#fff}
+.hero img{position:absolute;right:-36px;bottom:-44px;width:170px;height:170px;opacity:.14;pointer-events:none}
+.hero-kosong h2.t{font-size:24px;line-height:32px;font-weight:600;margin-top:6px;max-width:250px;position:relative}
+.pintu{display:grid;grid-template-columns:1.45fr 1fr;gap:12px}
+.pt{border-radius:24px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;justify-content:space-between;transition:transform .2s var(--ease)}
+.pt:active{transform:scale(.97)}
+.pt .tile{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.pt h3{font-size:18px;line-height:24px;font-weight:600}
+.pt p{font-size:14px;line-height:20px;color:var(--sekunder)}
+.pt-besar{background:var(--lembut);border:1px solid #CFE6EE}
+.pt-besar .tile{background:#fff;color:var(--tekan)}
+.pt-kecil{background:#fff;border:1px solid var(--garis)}
+.pt-kecil .tile{background:var(--permukaan);color:var(--tekan)}
+.arah h2{font-size:18px;line-height:24px;font-weight:600}
+.arah .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="layar">
+  <header class="kepala">
+    <div class="bar">
+      <img class="maskot-kecil" src="aset/mascot-blue.png" alt="">
+      <span class="kapsul"><img src="aset/lanjut-wordmark.png" alt="LANJUT"></span>
+      <button class="ikon-btn" data-rute="/akun (Akun &amp; Privasi)" aria-label="Akun &amp; Privasi"><svg class="ik"><use href="#i-user"/></svg></button>
+    </div>
+    <h1>Halo, Rani</h1>
+    <p class="sapa k-sudah">Satu langkah kecil cukup untuk hari ini.</p>
+    <p class="sapa k-kosong">Mulai dari mana saja, pelan-pelan.</p>
+  </header>
+
+  <main class="lembar">
+    <!-- SUDAH PUNYA TUJUAN -->
+    <section class="tujuan k-sudah" aria-labelledby="a-tujuan">
+      <p class="label-kecil">Tujuanmu</p>
+      <h2 id="a-tujuan">Kuliah di jurusan Keperawatan</h2>
+      <div class="meta"><b><svg class="ik ik-s"><use href="#i-topi"/></svg>Melanjutkan Pendidikan</b><span>Target 30 Juni 2027</span></div>
+      <div class="segmen" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1" aria-label="1 dari 3 langkah selesai"><i class="on"></i><i></i><i></i></div>
+      <div class="bawah"><p>1 dari 3 langkah selesai</p><button class="tautan" data-rute="lembar Pilih arahmu (ubah tujuan)">Ubah</button></div>
+    </section>
+
+    <section class="hero k-sudah" aria-labelledby="a-lb">
+      <img src="aset/mascot-white.png" alt="">
+      <h2 class="kecil" id="a-lb">Langkah berikutnya</h2>
+      <p class="langkah">Tanya kakak kelas tentang biaya kuliah</p>
+      <p class="no">Langkah 2 dari 3</p>
+      <div class="aksi">
+        <button class="btn btn-balik" data-rute="/langkah-saya">Buka langkah</button>
+        <button class="tautan" data-rute="/langkah-saya">Semua langkah</button>
+      </div>
+    </section>
+
+    <!-- BELUM PUNYA TUJUAN -->
+    <section class="tujuan k-kosong" aria-labelledby="a-kosong">
+      <p class="label-kecil">Tujuanmu</p>
+      <h2 id="a-kosong">Belum ada tujuan.</h2>
+      <div class="meta"><span>Masih eksplorasi, itu wajar.</span></div>
+    </section>
+
+    <section class="hero k-kosong" aria-labelledby="a-mulai">
+      <img src="aset/mascot-white.png" alt="">
+      <p class="kecil">Mulai dari sini</p>
+      <h2 class="t" id="a-mulai">Tulis satu tujuan, lalu pilih langkahnya.</h2>
+      <div class="aksi">
+        <button class="btn btn-balik" data-rute="/jalur-tujuan-tulis">Tulis tujuan</button>
+        <button class="tautan" data-rute="/jalur-tujuan">Kenali jalur</button>
+      </div>
+    </section>
+
+    <section class="arah k-kosong" aria-labelledby="a-arah">
+      <h2 id="a-arah">Pilih arahmu</h2>
+      <div class="chips">
+        <button class="chip" data-rute="lembar Pilih arahmu: Melanjutkan Pendidikan">Melanjutkan Pendidikan</button>
+        <button class="chip" data-rute="lembar Pilih arahmu: Bekerja">Bekerja</button>
+        <button class="chip" data-rute="lembar Pilih arahmu: Wirausaha">Wirausaha</button>
+      </div>
+    </section>
+
+    <!-- AKSES EKSPLORASI (kedua keadaan) -->
+    <section class="pintu" aria-label="Eksplorasi">
+      <button class="pt pt-besar" data-rute="/discover">
+        <span class="tile"><svg class="ik"><use href="#i-cari"/></svg></span>
+        <span><h3>Jelajah</h3><p>Lihat bidang dan profesi.</p></span>
+      </button>
+      <button class="pt pt-kecil" data-rute="/jalur-tujuan">
+        <span class="tile"><svg class="ik"><use href="#i-jalur"/></svg></span>
+        <span><h3>Jalur Saya</h3><p>Atur tujuanmu.</p></span>
+      </button>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Navigasi utama">
+    <button class="tab" aria-current="page" data-rute="/arah-saya"><span class="pil"><svg class="ik"><use href="#i-compass-fill"/></svg></span>Arah Saya</button>
+    <button class="tab" data-rute="/discover"><span class="pil"><svg class="ik"><use href="#i-cari"/></svg></span>Jelajah</button>
+    <button class="tab" data-rute="/langkah-saya"><span class="pil"><svg class="ik"><use href="#i-langkah"/></svg></span>Langkah Saya</button>
+    <button class="tab" data-rute="/jejak-waktu"><span class="pil"><svg class="ik"><use href="#i-kalender"/></svg></span>Jejak Waktu</button>
+    <button class="tab" data-rute="/jalur-tujuan"><span class="pil"><svg class="ik"><use href="#i-jalur"/></svg></span>Jalur Saya</button>
+  </nav>
+</div>
+<script src="aset/ikon.js"></script>
+<script src="aset/dasar.js"></script>
+</body>
+</html>

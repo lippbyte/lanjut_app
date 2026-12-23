@@ -46,10 +46,8 @@ export function HeaderLayar({
           label="Kembali"
           onPress={onKembali}
           nonaktif={kembaliNonaktif}
-          gaya={({ ditekan, hover }) => [
-            s.kembali,
-            (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
-          ]}
+          tekan="ikon"
+          gaya={() => s.kembali}
         >
           <Ikon nama="kembali" ukuran={ukuran.ikon} warna={kembaliNonaktif ? warna.nonaktifTeks : warna.teks} />
         </Sentuh>

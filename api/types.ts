@@ -436,7 +436,11 @@ export type PeristiwaPerjalanan = {
   jalur_belum_tersedia?: boolean;
   pilihan_id?: string;
   tujuan_id?: string;
+  /** Pada `langkah_selesai`: nama langkah. Pada peristiwa tujuan: judul tujuan. */
   judul?: string;
+  /** Hanya `langkah_selesai`: id langkah (`butir_pribadi`) dan judul tujuan tempat langkah tertaut, bila ada. */
+  butir_id?: string;
+  tujuan_judul?: string;
 };
 
 // Discover (LANJUT_024): bentuk respons discover.layanan.js.

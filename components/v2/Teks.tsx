@@ -2,8 +2,8 @@ import React from 'react';
 import { H1, H2 } from '@expo/html-elements';
 import { Platform, StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 
-import { tipografi, type VarianTeks } from '../../theme/v2';
-import { useTemaV2 } from '../../theme/v2/konteks';
+import { keluargaHuruf, tipografi, tipografiPoppins, type VarianTeks } from '../../theme/v2';
+import { useHurufV1, useTemaV2 } from '../../theme/v2/konteks';
 
 /** Peran warna yang boleh dipakai teks. Semua punya pasangan kontras di theme/v2/warna.ts. */
 export type WarnaTeks =
@@ -16,6 +16,12 @@ export type WarnaTeks =
   | 'nonaktifTeks'
   | 'sukses'
   | 'galat';
+
+/** Padanan Poppins untuk keluarga Source Sans, dipakai hanya di dalam GayaHurufV1. */
+const PADANAN_POPPINS: Readonly<Record<string, string>> = {
+  [keluargaHuruf.badan]: keluargaHuruf.poppinsBadan,
+  [keluargaHuruf.badanTebal]: keluargaHuruf.poppinsSedang,
+};
 
 /**
  * Teks v2 (LANJUT_029, dua mode LANJUT_031b, semantik heading LANJUT_049).
@@ -47,19 +53,27 @@ export function Teks({
   children: React.ReactNode;
 }) {
   const { warna } = useTemaV2();
+  const hurufV1 = useHurufV1();
   const web = Platform.OS === 'web';
-  const judul = varian === 'h1' || varian === 'h2' || varian === 'judulKecil';
+  // `hero` (sapaan kepala beranda) adalah heading level 1 juga: satu per layar.
+  const adalahH1 = varian === 'h1' || varian === 'hero';
+  const judul = adalahH1 || varian === 'h2' || varian === 'judulKecil';
+  // Di dalam GayaHurufV1, keluarga Source Sans yang ditulis langsung di `gaya` (mis. `teksTebal` halaman lama)
+  // diganti padanan Poppins supaya satu layar tidak bercampur dua huruf. Di luar GayaHurufV1 tidak berubah.
+  const hurufGaya = hurufV1 ? StyleSheet.flatten(gaya)?.fontFamily : undefined;
+  const padananPoppins = hurufGaya ? PADANAN_POPPINS[hurufGaya] : undefined;
   const gayaGabung = StyleSheet.flatten([
-    tipografi[varian],
+    (hurufV1 ? tipografiPoppins : tipografi)[varian],
     { color: warna[w] },
     rata ? { textAlign: rata } : null,
     garisBawah ? s.garisBawah : null,
     angkaTabular ? s.tabular : null,
-    (varian === 'h1' || varian === 'h2') && web ? s.resetHeadingWeb : null,
+    (adalahH1 || varian === 'h2') && web ? s.resetHeadingWeb : null,
     gaya,
+    padananPoppins ? { fontFamily: padananPoppins } : null,
   ]);
 
-  if (varian === 'h1') {
+  if (adalahH1) {
     return (
       <H1
         nativeID={nativeID}

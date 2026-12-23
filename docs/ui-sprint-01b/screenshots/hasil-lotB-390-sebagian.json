@@ -1,0 +1,35 @@
+{
+ "A4-semua-selesai": {
+  "arahSaya": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_a4_pppxpzl | Arahku | Bekerja | Belum ada tujuan. | Tulis tujuan | Langkah berikutnya | Semua langkah selesai | Tambah lagi bila siap. | Tambah langkah | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Jelajah | Langkah Saya | Jejak Wak",
+  "ketuk": {
+   "url": "/langkah-saya",
+   "dialog": "Tambah Langkah | Tutup | Saran jalur | Tulis sendiri | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Boleh berasal dari tugas sekolah, kegiatan ekstrakurikuler, atau bantuan di rumah. | Sudah ada | Susun profil diri ringkas 1 halaman tanpa p",
+   "pilihanAktif": []
+  }
+ },
+ "A5-hanya-ditunda": {
+  "arahSaya": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_a5_pppxpzl | Arahku | Bekerja | Belum ada tujuan. | Tulis tujuan | Langkah berikutnya | Langkahmu sedang ditunda | Aktifkan kapan pun siap. | Langkah Saya | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Jelajah | Langkah Saya | Jejak ",
+  "ketuk": {
+   "url": "/langkah-saya?ditunda=1",
+   "langkahDitundaTerlihat": true
+  }
+ },
+ "A6-daftar-periksa-k12": {
+  "arahSaya": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_a6_pppxpzl | Arahku | Melanjutkan Pendidikan | Belum ada tujuan. | Tulis tujuan | Langkah berikutnya | Siapkan KTP | Pilih jalur seleksimu dulu | Semua langkah | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Jelajah | Langkah Saya | J",
+  "item": "Siapkan KTP",
+  "ketuk": {
+   "url": "/langkah-saya?sorot=ktp",
+   "sasaranTerlihat": false,
+   "dialog": null,
+   "pilihanAktif": []
+  },
+  "sesudahPilihSNBP": {
+   "itemTerlihat": true
+  }
+ },
+ "C1-pilihan-gagal": {
+  "saatGagal": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c1_pppxpzl | Belum bisa memuat | Periksa sambunganmu, lalu coba lagi. | Coba lagi | Arah Saya | Jelajah | Langkah Saya | Jejak Waktu | Jalur Saya",
+  "tanda": null,
+  "sesudahCobaLagi": "Arah Saya — LANJUT | Lewati ke konten utama | Akun | Halo, s_c1_pppxpzl | Arahku | Bekerja | Belum ada tujuan. | Tulis tujuan | Langkah berikutnya | Catat 3 keterampilan atau hal yang paling kamu kuasai saat ini | Tambah langkah | Semua langkah | Jelajah | Kenali bidang. | Rekam Jejak | Catat karya dan prosesmu. | Arah Saya | Je"
+ }
+}

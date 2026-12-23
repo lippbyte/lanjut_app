@@ -2,9 +2,9 @@ import React, { useId } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { BELUM_TAHU, teksStatusPilihan, ubahPilihan, type ModePilihan } from '../../lib/pilihan';
-import { garis, radius, ruang, ukuran } from '../../theme/v2';
+import { garis, radius, ruang } from '../../theme/v2';
 import { useTemaV2 } from '../../theme/v2/konteks';
-import { Ikon } from './IkonV2';
+import { KotakCentang } from './KotakCentang';
 import { PesanStatus } from './PesanStatus';
 import { PlaceholderMemuat } from './PlaceholderMemuat';
 import { Sentuh } from './Sentuh';
@@ -82,7 +82,8 @@ export function Pilihan({
               terpilih={mode === 'satu' ? pilih : undefined}
               nonaktif={nonaktif}
               onPress={() => onUbah(ubahPilihan(terpilih, o.nilai, mode))}
-              gaya={({ ditekan, hover }) => [
+              tekan="kartu"
+              gaya={({ hover }) => [
                 s.opsi,
                 { borderColor: warna.garisKontrol, backgroundColor: warna.permukaan },
                 o.nilai === BELUM_TAHU && s.opsiBelumTahu,
@@ -90,22 +91,13 @@ export function Pilihan({
                   ? { backgroundColor: warna.nonaktifLatar, borderColor: warna.nonaktifLatar }
                   : pilih
                     ? { backgroundColor: warna.permukaanLembut, borderColor: warna.aksen }
-                    : ditekan || hover
+                    : hover
                       ? { backgroundColor: warna.permukaanLembut, borderColor: warna.aksen }
                       : null,
                 !!galat && !nonaktif && !pilih && { borderColor: warna.galat },
               ]}
             >
-              <View
-                style={StyleSheet.flatten([
-                  mode === 'satu' ? s.bulat : s.kotak,
-                  { borderColor: warna.garisKontrol },
-                  pilih && !nonaktif && { backgroundColor: warna.aksen, borderColor: warna.aksen },
-                  nonaktif && { borderColor: warna.nonaktifTeks },
-                ])}
-              >
-                {pilih ? <Ikon nama="centang" ukuran={ukuran.ikonCentang} warna={nonaktif ? warna.nonaktifTeks : warna.teksPadaAksen} /> : null}
-              </View>
+              <KotakCentang dicentang={pilih} bulat={mode === 'satu'} nonaktif={nonaktif} />
               <View style={s.isi}>
                 <Teks varian="badan" warna={nonaktif ? 'nonaktifTeks' : 'teks'}>
                   {o.label}
@@ -129,8 +121,6 @@ export function Pilihan({
   );
 }
 
-const TANDA = ukuran.ikon + garis.fokus * 2;
-
 const s = StyleSheet.create({
   wadah: { gap: ruang.r1 },
   opsi: {
@@ -144,21 +134,5 @@ const s = StyleSheet.create({
   },
   // "Belum tahu" sedikit terpisah dari opsi isi supaya terbaca sebagai jawaban tersendiri.
   opsiBelumTahu: { marginTop: ruang.r1 },
-  kotak: {
-    width: TANDA,
-    height: TANDA,
-    borderRadius: radius.kecil,
-    borderWidth: garis.fokus,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bulat: {
-    width: TANDA,
-    height: TANDA,
-    borderRadius: radius.pil,
-    borderWidth: garis.fokus,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   isi: { flex: 1, minWidth: 0 },
 });

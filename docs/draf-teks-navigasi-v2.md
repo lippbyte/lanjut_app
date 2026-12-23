@@ -26,7 +26,7 @@ Nama rute, kunci API, tabel, dan saklar tidak berubah.
 
 ## 2. Teks layar Arah Saya
 
-Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaan kosong + Belum tahu + Alat belajar terlipat): **35 kata** dari batas **40 kata** (di luar data milik siswa seperti nama, nama jalur, judul langkah, dan daftar Alat belajar saat dibuka).
+Hitungan kata tetap per layar (kombinasi terpadat sesudah Sprint 01B: semua saklar menyala + jalur draf + belum ada tujuan + semua langkah selesai + Alat belajar terlipat): **32 kata** dari batas **40 kata** (di luar data milik siswa seperti nama, nama jalur, judul langkah, dan daftar Alat belajar saat dibuka).
 
 | Bagian | Teks | Sumber |
 |---|---|---|
@@ -34,20 +34,34 @@ Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaa
 | Sapaan (dengan nama) | Halo, | DRAF |
 | Arahku — judul | Arahku | DRAF |
 | Arahku — belum memilih | Pilih arahmu | DRAF |
-| Arahku — belum tahu | Belum memilih jalur. Eksplorasi dulu. | DRAF |
+| Arahku — belum tahu | Masih eksplorasi, itu wajar. | DRAF |
+| Arahku — aksi eksplorasi (saat Jalur Saya menyala; Core Journey 01, dibedakan dari Jelajah) | Kenali jalur | DRAF |
+| Arahku — jalur pada tujuan belum dipilih (Core Journey 01) | Jalur X belum kamu pilih. | DRAF |
+| Arahku — tombol pilih jalur (Core Journey 01, hanya atas ketukan siswa) | Pilih jalur ini | DRAF |
+| Arahku — tujuan aktif lain (Core Journey 01) | N tujuan lain | DRAF |
 | Arahku — tautan ubah | Ubah | DRAF |
-| Arahku — jalur draf/nonaktif | Jalur belum tersedia | DRAF |
+| Arahku — label kartu tujuan (Sprint 01B, revisi PO) | Tujuan | DRAF |
+| Arahku — belum ada tujuan (Sprint 01B, saat Jalur Saya menyala) | Belum ada tujuan. | DRAF |
+| Arahku — aksi tulis tujuan (Sprint 01B) | Tulis tujuan | DRAF |
+| Langkah berikutnya — tautan ke daftar lengkap (Sprint 01B) | Semua langkah | DRAF |
+| Arahku — jalur draf/nonaktif | Belum bisa dipilih | DRAF |
 | Langkah berikutnya — judul | Langkah berikutnya | DRAF |
 | Langkah berikutnya — tambah langkah | Tambah langkah | DRAF |
 | Langkah berikutnya — eksplorasi awal | Kenali 3 jalur setelah lulus | DRAF |
 | Langkah berikutnya — kosong judul | Belum ada langkah | DRAF |
 | Langkah berikutnya — kosong teks | Mulai pelan saja. | DRAF |
 | Langkah berikutnya — tombol kosong (Discover menyala) | Jelajah | DRAF |
-| Langkah berikutnya — tombol kosong (Discover mati) | Langkah Saya | DRAF |
+| Langkah berikutnya — tombol kosong (Discover mati) | Tambah langkah | DRAF |
+| Langkah berikutnya — semua selesai, judul | Semua langkah selesai | DRAF |
+| Langkah berikutnya — semua selesai, teks | Tambah lagi bila siap. | DRAF |
+| Langkah berikutnya — ditunda, judul | Langkahmu sedang ditunda | DRAF |
+| Langkah berikutnya — ditunda, teks | Aktifkan kapan pun siap. | DRAF |
+| Langkah berikutnya — ditunda, tombol | Langkah Saya | DRAF |
+| Langkah berikutnya — jalur seleksi belum dipilih | Pilih jalur seleksimu dulu | DRAF |
 | Pintu Rekam Jejak — judul | Rekam Jejak | DRAF |
 | Pintu Rekam Jejak — keterangan | Catat karya dan prosesmu. | DRAF |
 | Pintu Jelajah — judul | Jelajah | DRAF |
-| Pintu Jelajah — keterangan | Kenali bidang. | DRAF |
+| Pintu Jelajah — keterangan (Core Journey 01: dibedakan dari "Kenali jalur") | Lihat bidang dan profesi. | DRAF |
 | Pintu Jalur Saya — judul | Jalur Saya | DRAF |
 | Pintu Jalur Saya — keterangan | Atur tujuanmu. | DRAF |
 | Pintu Langkah Saya — judul | Langkah Saya | DRAF |
@@ -65,5 +79,5 @@ Hitungan kata tetap per layar (kombinasi terpadat: semua saklar menyala + keadaa
 ## 4. Yang perlu kamu periksa
 
 1. **Label "Cek Posisi" di Alat belajar:** di v1 layar `/cek-posisi` sempat dinamai "Profil Saya", tetapi di v2 "Profil Saya" sudah menjadi tab ke-4. Untuk menghindari dua tempat bernama sama, butir di Alat belajar dan bilah atasnya memakai "Cek Posisi".
-2. **Keterangan singkat di pintu besar:** dibuat 2–4 kata (`Catat karya dan prosesmu.`, `Kenali bidang.`, `Atur tujuanmu.`, `Daftar langkahmu.`) agar seluruh layar Arah Saya tetap di bawah batas 40 kata saat keempat saklar menyala sekaligus.
+2. **Keterangan singkat di pintu besar:** dibuat 2–4 kata (`Catat karya dan prosesmu.`, `Lihat bidang dan profesi.`, `Atur tujuanmu.`, `Daftar langkahmu.`) agar seluruh layar Arah Saya tetap di bawah batas 40 kata saat keempat saklar menyala sekaligus.
 3. **Label netral jalur draf:** memakai `Jalur belum tersedia` (lebih singkat dari v1 `Jalur yang kamu pilih (belum tersedia)` agar muat di chip).

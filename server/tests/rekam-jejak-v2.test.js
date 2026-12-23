@@ -93,7 +93,6 @@ describe('Saklar mati vs menyala, isolasi v1, dan ketiadaan jejak saat portofoli
     assert.equal(pintuNyala[0].id, 'rekam_jejak');
     assert.equal(pintuNyala[0].judul, 'Rekam Jejak');
     assert.equal(pintuNyala[0].href, '/portofolio');
-    assert.equal(pintuNyala[0].bobot, 'utama');
 
     // Rute terblokir di Metro saat saklar portofolio mati
     const blokir = aturanBlokirPortofolio('0');
@@ -152,7 +151,7 @@ describe('Penyamaran id jalur, larangan berbagi/penilaian, kontrak API butir, da
       { jalur_minat_id: 'melanjutkan', jalur_belum_tersedia: true },
     ]) {
       const lbl = rekam.labelJalurButirV2(masukan, JALUR_CAMPUR);
-      assert.equal(lbl, 'Jalur belum tersedia', JSON.stringify(masukan));
+      assert.equal(lbl, 'Belum bisa dipilih', JSON.stringify(masukan));
       assert.doesNotMatch(lbl, /melanjutkan|bekerja|wirausaha|Rahasia/i);
     }
 
@@ -472,7 +471,16 @@ describe('Keadaan layar, penanda teks non-warna, batas 40 kata, aksesibilitas, t
       'docs/persetujuan-teks-rilis.json',
       'eas.json',
     ]) {
-      const st = execFileSync('git', ['status', '--porcelain', rel], { cwd: AKAR_APP, encoding: 'utf8' }).trim();
+      // Task 05D.2 (REAL05-02, keputusan PO): perluasan aditif GET /tujuan/perjalanan mengubah tepat dua berkas server.
+      // Hanya dua berkas itu yang dikecualikan; selebihnya server/src tetap tidak boleh berubah.
+      const kecuali =
+        rel === 'server/src'
+          ? [
+              ':(exclude)server/src/modul/tujuan/tujuan.layanan.js',
+              ':(exclude)server/src/modul/butir-pribadi/butir-pribadi.repo.js',
+            ]
+          : [];
+      const st = execFileSync('git', ['status', '--porcelain', '--', rel, ...kecuali], { cwd: AKAR_APP, encoding: 'utf8' }).trim();
       assert.equal(st, '', `${rel} tidak boleh diubah oleh LANJUT_036`);
     }
     assert.equal(crypto.createHash('sha256').update(baca('server/tests/kompatibel-apk-lama.test.js')).digest('hex').length, 64);

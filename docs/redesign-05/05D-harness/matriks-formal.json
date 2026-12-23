@@ -1,0 +1,140 @@
+{
+ "matriks": [
+  {
+   "no": 1,
+   "nama": "Masuk lewat UI",
+   "hasil": "LULUS",
+   "mutasi": [
+    "POST /auth/masuk 200"
+   ]
+  },
+  {
+   "no": 2,
+   "nama": "Onboarding: pengantar, \"Ke mana setelah lulus?\" -> Belum tahu",
+   "hasil": "LULUS",
+   "mutasi": []
+  },
+  {
+   "no": 3,
+   "nama": "Buka Arah Saya",
+   "hasil": "LULUS",
+   "mutasi": []
+  },
+  {
+   "no": 4,
+   "nama": "Buka Jelajah",
+   "hasil": "LULUS",
+   "mutasi": []
+  },
+  {
+   "no": 5,
+   "nama": "Pilih bidang Kuliner",
+   "hasil": "LULUS",
+   "mutasi": [],
+   "jalurTampil": [
+    "Melanjutkan",
+    "Bekerja",
+    "Wirausaha"
+   ],
+   "labelDraf": true
+  },
+  {
+   "no": 6,
+   "nama": "Pilih jalur Bekerja",
+   "hasil": "LULUS",
+   "mutasi": []
+  },
+  {
+   "no": 7,
+   "nama": "Jadikan bidang sebagai tujuan (form, jalur Bekerja dipilih)",
+   "hasil": "LULUS",
+   "mutasi": []
+  },
+  {
+   "no": 8,
+   "nama": "Simpan tujuan",
+   "hasil": "LULUS",
+   "mutasi": [
+    "POST /tujuan 201"
+   ]
+  },
+  {
+   "no": 9,
+   "nama": "Tambahkan dua langkah",
+   "hasil": "LULUS",
+   "mutasi": [
+    "POST /butir-pribadi 201",
+    "POST /butir-pribadi 201"
+   ],
+   "pesan": "2 langkah ditambahkan"
+  },
+  {
+   "no": 10,
+   "nama": "Buka Arah Saya (Lihat di Arah Saya)",
+   "hasil": "LULUS",
+   "mutasi": [],
+   "tujuan": true,
+   "progres": "0/2 langkah"
+  },
+  {
+   "no": 11,
+   "nama": "Selesaikan satu langkah (Langkah Saya)",
+   "hasil": "LULUS",
+   "mutasi": [
+    "PUT /butir-pribadi/4137bfb8-2864-4389-8327-f5c19394fe23/selesai 200"
+   ],
+   "sebelum": "false",
+   "sesudah": "true"
+  },
+  {
+   "no": 12,
+   "nama": "Verifikasi kemajuan (Langkah Saya, Arah Saya) dan Jejak Waktu",
+   "hasil": "LULUS",
+   "mutasi": [],
+   "langkahSaya": "1 dari 2 selesai",
+   "arahSaya": "1/2 langkah",
+   "jejakWaktu": "Perkembangan terbaru (1) 17 Desember 2026 Menulis tujuan \"Bekerja di dapur\" Arah Saya"
+  },
+  {
+   "no": 13,
+   "nama": "Reload aplikasi (sesi dan data bertahan)",
+   "hasil": "LULUS",
+   "mutasi": [],
+   "urlSetelahReload": "/langkah-saya",
+   "langkahSaya": "1 dari 2 selesai",
+   "langkah1": "true"
+  },
+  {
+   "no": 14,
+   "nama": "Logout lalu login kembali (UI)",
+   "hasil": "LULUS",
+   "mutasi": [
+    "POST /auth/keluar 200",
+    "POST /auth/masuk 200"
+   ],
+   "urlSetelahKeluar": "/masuk",
+   "tokenMasihAdaSetelahKeluar": false,
+   "urlSetelahMasukLagi": "/arah-saya"
+  },
+  {
+   "no": 15,
+   "nama": "Verifikasi tujuan, langkah, dan status selesai tetap tersimpan",
+   "hasil": "LULUS",
+   "mutasi": [],
+   "tujuan": true,
+   "arahSaya": "1/2 langkah",
+   "langkahSaya": "1 dari 2 selesai",
+   "langkah1": "true"
+  }
+ ],
+ "pageerror": [],
+ "mutasi": [
+  "POST /auth/masuk 200",
+  "POST /tujuan 201",
+  "POST /butir-pribadi 201",
+  "POST /butir-pribadi 201",
+  "PUT /butir-pribadi/4137bfb8-2864-4389-8327-f5c19394fe23/selesai 200",
+  "POST /auth/keluar 200",
+  "POST /auth/masuk 200"
+ ]
+}

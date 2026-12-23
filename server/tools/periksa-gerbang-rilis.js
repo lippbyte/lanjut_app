@@ -30,7 +30,9 @@ const SAKLAR_ALUR_MASUK_V2 = 'EXPO_PUBLIC_ALUR_MASUK_V2';
 const SAKLAR_NAVIGASI_V2 = 'EXPO_PUBLIC_NAVIGASI_V2';
 // LANJUT_031b: mode terang dan gelap v2. Teks pilihan modenya draf; build yang menyalakannya ditahan.
 const SAKLAR_MODE_GELAP = 'EXPO_PUBLIC_MODE_GELAP';
-const SEMUA_SAKLAR = [SAKLAR_PORTOFOLIO, SAKLAR_HAPUS_AKUN, SAKLAR_ALUR_MASUK_V2, SAKLAR_NAVIGASI_V2, SAKLAR_MODE_GELAP];
+// Jelajah 02: bidang Kuliner. Isi dan teksnya draf; build yang menyalakan Jelajah ditahan.
+const SAKLAR_DISCOVER = 'EXPO_PUBLIC_DISCOVER';
+const SEMUA_SAKLAR = [SAKLAR_PORTOFOLIO, SAKLAR_HAPUS_AKUN, SAKLAR_ALUR_MASUK_V2, SAKLAR_NAVIGASI_V2, SAKLAR_MODE_GELAP, SAKLAR_DISCOVER];
 
 // `saklar` null: tertanam di semua build, jadi berlaku bila ada saklar mana pun yang menyala.
 const TEKS = [
@@ -68,6 +70,18 @@ const TEKS = [
     ],
   },
   { id: 'mode-gelap-v2', nama: 'Teks mode tampilan v2', saklar: SAKLAR_MODE_GELAP, berkas: ['lib/modeTampilan.ts', 'docs/draf-teks-mode-tampilan-v2.md'] },
+  {
+    id: 'jelajah-bidang',
+    nama: 'Teks dan isi bidang Jelajah',
+    saklar: SAKLAR_DISCOVER,
+    berkas: [
+      'lib/jelajahBidang.ts',
+      'lib/konten/kuliner.ts',
+      'lib/konten/sumberKuliner.ts',
+      'components/screens/v2/BidangV2.tsx',
+      'docs/draf-teks-bidang-kuliner.md',
+    ],
+  },
 ];
 
 const BERKAS_TEKS_FOTO = ['lib/portofolio.ts', 'lib/beranda.ts'];

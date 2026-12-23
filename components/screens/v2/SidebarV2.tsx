@@ -11,8 +11,9 @@ import {
   type ItemSidebarV2,
 } from '../../../lib/responsifV2';
 import { garis, keluargaHuruf, radius, ruang, ukuran } from '../../../theme/v2';
-import { useTemaV2 } from '../../../theme/v2/konteks';
+import { GayaHurufV1, useTemaV2 } from '../../../theme/v2/konteks';
 import { Ikon, Sentuh, Teks } from '../../v2';
+import { wordmarkUntukMode } from '../../v2/aset';
 
 /**
  * Navigasi sidebar untuk desktop (>= 1024 px, penuh 256 px) dan tablet (768–1023 px, compact rail 88 px).
@@ -109,7 +110,6 @@ export function SidebarV2({
             varian="keterangan"
             warna={sedang ? 'aksen' : 'teksSekunder'}
             rata="center"
-            baris={2}
             gaya={sedang ? [s.labelRingkas, s.labelAktif] : s.labelRingkas}
           >
             {item.labelSingkat}
@@ -118,7 +118,6 @@ export function SidebarV2({
           <Teks
             varian="badanKecil"
             warna={sedang ? 'aksen' : 'teks'}
-            baris={1}
             gaya={sedang ? [s.labelPenuh, s.labelAktif] : s.labelPenuh}
           >
             {item.label}
@@ -129,88 +128,83 @@ export function SidebarV2({
   };
 
   return (
-    <Animated.View style={StyleSheet.flatten([s.wadahAnimasi, { width: lebarAnim }])}>
-      <Nav
-        accessibilityLabel={TEKS_SIDEBAR_V2.navigasiUtama}
-        style={StyleSheet.flatten([
-          s.sidebar,
-          {
-            paddingTop: top,
-            paddingBottom: bottom,
-            paddingLeft: left,
-            backgroundColor: warna.permukaan,
-            borderRightColor: warna.garisHalus,
-          },
-        ])}
-      >
-      <View
-        style={StyleSheet.flatten([
-          ringkas ? s.kepalaRingkas : s.kepalaPenuh,
-          { borderBottomColor: warna.garisHalus },
-        ])}
-      >
-        {ringkas ? (
-          <View style={StyleSheet.flatten([s.maskotRingkasWadah, { backgroundColor: warna.latarMaskot }])}>
-            <Image
-              source={require('../../../assets/mascot-blue.png')}
-              style={s.maskotRingkas}
-              resizeMode="contain"
-              accessibilityLabel="LANJUT"
-            />
-          </View>
-        ) : (
-          /* [PERLU DIKONFIRMASI]: penampung sementara wordmark putih di mode terang (token badgeLogo). */
+    <GayaHurufV1>
+      <Animated.View style={StyleSheet.flatten([s.wadahAnimasi, { width: lebarAnim }])}>
+        <Nav
+          accessibilityLabel={TEKS_SIDEBAR_V2.navigasiUtama}
+          style={StyleSheet.flatten([
+            s.sidebar,
+            {
+              paddingTop: top,
+              paddingBottom: bottom,
+              paddingLeft: left,
+              backgroundColor: warna.permukaan,
+              borderRightColor: warna.garisHalus,
+            },
+          ])}
+        >
           <View
             style={StyleSheet.flatten([
-              s.wordmarkBadge,
-              mode === 'terang' ? { backgroundColor: warna.badgeLogo } : null,
+              ringkas ? s.kepalaRingkas : s.kepalaPenuh,
+              { borderBottomColor: warna.garisHalus },
             ])}
           >
-            <Image
-              source={require('../../../assets/lanjut-wordmark.png')}
-              style={s.wordmark}
-              resizeMode="contain"
-              accessibilityLabel="LANJUT"
-            />
+            {ringkas ? (
+              <View style={StyleSheet.flatten([s.maskotRingkasWadah, { backgroundColor: warna.latarMaskot }])}>
+                <Image
+                  source={require('../../../assets/mascot-blue.png')}
+                  style={s.maskotRingkas}
+                  resizeMode="contain"
+                  accessibilityLabel="LANJUT"
+                />
+              </View>
+            ) : (
+              /* UX Refinement 02: wordmark transparan tanpa kapsul (varian terang turunan aset resmi, lihat WORDMARK di aset.ts). */
+              <Image
+                source={wordmarkUntukMode(mode)}
+                style={s.wordmark}
+                resizeMode="contain"
+                accessibilityLabel="LANJUT"
+              />
+            )}
+            <Sentuh
+              peran="button"
+              label={ringkas ? TEKS_SIDEBAR_V2.perluas : TEKS_SIDEBAR_V2.ciutkan}
+              terbuka={!ringkas}
+              kontrole="daftar-sidebar-v2"
+              onPress={onToggleRingkas}
+              gaya={({ ditekan, hover }) => [
+                s.tombolToggle,
+                (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
+              ]}
+            >
+              <Ikon nama="sidebar" ukuran={ukuran.ikon} warna={warna.teksSekunder} />
+            </Sentuh>
           </View>
-        )}
-        <Sentuh
-          peran="button"
-          label={ringkas ? TEKS_SIDEBAR_V2.perluas : TEKS_SIDEBAR_V2.ciutkan}
-          terbuka={!ringkas}
-          kontrole="daftar-sidebar-v2"
-          onPress={onToggleRingkas}
-          gaya={({ ditekan, hover }) => [
-            s.tombolToggle,
-            (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
-          ]}
-        >
-          <Ikon nama="sidebar" ukuran={ukuran.ikon} warna={warna.teksSekunder} />
-        </Sentuh>
-      </View>
 
-      <ScrollView
-        nativeID="daftar-sidebar-v2"
-        style={s.daftarGulir}
-        contentContainerStyle={ringkas ? s.daftarIsiRingkas : s.daftarIsiPenuh}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={s.kelompok}>{utama.map(renderItem)}</View>
+          <ScrollView
+            nativeID="daftar-sidebar-v2"
+            style={s.daftarGulir}
+            contentContainerStyle={ringkas ? s.daftarIsiRingkas : s.daftarIsiPenuh}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={s.kelompok}>{utama.map(renderItem)}</View>
 
-        {pendukung.length > 0 ? (
-          <>
-            <View
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              {...(Platform.OS === 'web' ? ({ 'aria-hidden': true } as any) : null)}
-              style={StyleSheet.flatten([s.pemisah, { backgroundColor: warna.garisHalus }])}
-            />
-            <View style={s.kelompok}>{pendukung.map(renderItem)}</View>
-          </>
-        ) : null}
-      </ScrollView>
-      </Nav>
-    </Animated.View>
+            {pendukung.length > 0 ? (
+              <>
+                <View
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  {...(Platform.OS === 'web' ? ({ 'aria-hidden': true } as any) : null)}
+                  style={StyleSheet.flatten([s.pemisah, { backgroundColor: warna.garisHalus }])}
+                />
+                <View style={s.kelompok}>{pendukung.map(renderItem)}</View>
+              </>
+            ) : null}
+          </ScrollView>
+        </Nav>
+      </Animated.View>
+    </GayaHurufV1>
   );
 }
 
@@ -242,16 +236,9 @@ const s = StyleSheet.create({
     paddingVertical: ruang.r2,
     borderBottomWidth: garis.tipis,
   },
-  wordmarkBadge: {
-    paddingHorizontal: ruang.r2,
-    paddingVertical: ruang.r1,
-    borderRadius: radius.kecil,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   wordmark: {
-    height: ukuran.ikon + ruang.r1,
-    width: ukuran.lingkaranIkon + ukuran.ikon,
+    height: ukuran.ikonBesar + ruang.r1,
+    width: ukuran.lingkaranIkon + ukuran.ikonBesar + ruang.r2,
   },
   maskotRingkasWadah: {
     width: ukuran.sentuhMin,
@@ -278,7 +265,7 @@ const s = StyleSheet.create({
     gap: ruang.r2,
   },
   daftarIsiRingkas: {
-    paddingHorizontal: ruang.r1,
+    paddingHorizontal: garis.fokus * 2,
     paddingVertical: ruang.r2,
     gap: ruang.r2,
   },
@@ -305,7 +292,6 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: ruang.r1 / 2,
     paddingVertical: ruang.r1,
-    paddingHorizontal: ruang.r1 / 2,
     borderRadius: radius.sedang,
     borderWidth: garis.tipis,
   },
@@ -321,7 +307,7 @@ const s = StyleSheet.create({
     position: 'absolute',
     left: 0,
     top: ruang.r1,
-    bottom: ruang.r1,
+    height: ukuran.ikon,
     width: garis.fokus + garis.tipis,
     borderRadius: radius.pil,
   },
@@ -334,7 +320,9 @@ const s = StyleSheet.create({
     minWidth: 0,
   },
   labelRingkas: {
-    width: '100%',
+    // Sisakan lebar untuk “Langkah” pada 130%. Penanda aktif hanya di samping ikon.
+    alignSelf: 'stretch',
+    marginHorizontal: -garis.fokus,
   },
   labelAktif: {
     fontFamily: keluargaHuruf.badanTebal,

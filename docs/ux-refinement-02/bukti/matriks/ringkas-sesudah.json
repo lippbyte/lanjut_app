@@ -1,0 +1,414 @@
+{
+ "ringkas": [
+  {
+   "halaman": "arah-saya-segar",
+   "viewport": "360x640",
+   "cls": 0.0125,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jelajah",
+   "viewport": "360x640",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "bidang-kuliner",
+   "viewport": "360x640",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "bidang-jalur-bekerja",
+   "viewport": "360x640",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "tulis-tujuan",
+   "viewport": "360x640",
+   "cls": 0.0125,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "akun",
+   "viewport": "360x640",
+   "cls": 0.0125,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "arah-saya-data",
+   "viewport": "360x640",
+   "cls": 0.0125,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "langkah-saya",
+   "viewport": "360x640",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jalur-saya",
+   "viewport": "360x640",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jejak-waktu",
+   "viewport": "360x640",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "arah-saya-segar",
+   "viewport": "390x844",
+   "cls": 0.0095,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jelajah",
+   "viewport": "390x844",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "bidang-kuliner",
+   "viewport": "390x844",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "bidang-jalur-bekerja",
+   "viewport": "390x844",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "tulis-tujuan",
+   "viewport": "390x844",
+   "cls": 0.0095,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "akun",
+   "viewport": "390x844",
+   "cls": 0.0095,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "arah-saya-data",
+   "viewport": "390x844",
+   "cls": 0.0095,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "langkah-saya",
+   "viewport": "390x844",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jalur-saya",
+   "viewport": "390x844",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jejak-waktu",
+   "viewport": "390x844",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "arah-saya-segar",
+   "viewport": "430x932",
+   "cls": 0.0086,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jelajah",
+   "viewport": "430x932",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "bidang-kuliner",
+   "viewport": "430x932",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "bidang-jalur-bekerja",
+   "viewport": "430x932",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "tulis-tujuan",
+   "viewport": "430x932",
+   "cls": 0.0086,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "akun",
+   "viewport": "430x932",
+   "cls": 0.0086,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "arah-saya-data",
+   "viewport": "430x932",
+   "cls": 0.0086,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "langkah-saya",
+   "viewport": "430x932",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jalur-saya",
+   "viewport": "430x932",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jejak-waktu",
+   "viewport": "430x932",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "arah-saya-segar",
+   "viewport": "768x1024",
+   "cls": 0.0078,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jelajah",
+   "viewport": "768x1024",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "bidang-kuliner",
+   "viewport": "768x1024",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "bidang-jalur-bekerja",
+   "viewport": "768x1024",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "tulis-tujuan",
+   "viewport": "768x1024",
+   "cls": 0.0078,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "akun",
+   "viewport": "768x1024",
+   "cls": 0.0078,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "arah-saya-data",
+   "viewport": "768x1024",
+   "cls": 0.0078,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "langkah-saya",
+   "viewport": "768x1024",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jalur-saya",
+   "viewport": "768x1024",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jejak-waktu",
+   "viewport": "768x1024",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "arah-saya-segar",
+   "viewport": "1280x800",
+   "cls": 0.0063,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jelajah",
+   "viewport": "1280x800",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "bidang-kuliner",
+   "viewport": "1280x800",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "bidang-jalur-bekerja",
+   "viewport": "1280x800",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "tulis-tujuan",
+   "viewport": "1280x800",
+   "cls": 0.0063,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "akun",
+   "viewport": "1280x800",
+   "cls": 0.0063,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "arah-saya-data",
+   "viewport": "1280x800",
+   "cls": 0.0063,
+   "luapanTerang": 1,
+   "luapanGelap": 0,
+   "contoh": [
+    {
+     "tag": "div",
+     "label": "",
+     "kiri": -38,
+     "kanan": 1318,
+     "vw": 1280
+    }
+   ]
+  },
+  {
+   "halaman": "langkah-saya",
+   "viewport": "1280x800",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jalur-saya",
+   "viewport": "1280x800",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  },
+  {
+   "halaman": "jejak-waktu",
+   "viewport": "1280x800",
+   "cls": 0,
+   "luapanTerang": 0,
+   "luapanGelap": 0,
+   "contoh": []
+  }
+ ],
+ "galat": [],
+ "permintaanApi": 243
+}

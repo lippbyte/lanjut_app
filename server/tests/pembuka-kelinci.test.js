@@ -115,9 +115,12 @@ describe('komponen PembukaKelinci', () => {
 
   test('memakai kelinci LANJUT (berkas ada) dan wordmark', () => {
     assert.match(sumber, /require\('\.\.\/\.\.\/assets\/maskot-ai-biru\.png'\)/);
-    assert.match(sumber, /require\('\.\.\/\.\.\/assets\/lanjut-wordmark\.png'\)/);
+    // UX Refinement 02: `require` wordmark pindah ke registry `components/v2/aset.ts` (varian terang transparan + aset resmi).
+    assert.match(sumber, /wordmarkUntukMode\(gelap \? 'gelap' : 'terang', true\)/);
+    assert.match(baca('components', 'v2', 'aset.ts'), /require\('\.\.\/\.\.\/assets\/logo\/lanjut-wordmark-trimmed\.png'\)/);
     assert.ok(fs.existsSync(path.join(AKAR_APP, 'assets', 'maskot-ai-biru.png')));
-    assert.ok(fs.existsSync(path.join(AKAR_APP, 'assets', 'lanjut-wordmark.png')));
+    assert.ok(fs.existsSync(path.join(AKAR_APP, 'assets', 'logo', 'lanjut-wordmark-trimmed.png')));
+    assert.ok(fs.existsSync(path.join(AKAR_APP, 'assets', 'logo', 'lanjut-wordmark-trimmed-terang.png')));
   });
 
   test('hiasan saja: tidak menangkap sentuhan dan tersembunyi dari pembaca layar', () => {
@@ -141,8 +144,9 @@ describe('komponen PembukaKelinci', () => {
     assert.match(sumber, /onLoad=\{\(\) => setGambarSiap\(true\)\}/);
     assert.match(sumber, /setTimeout\(\(\) => setGambarSiap\(true\), TUNGGU_GAMBAR_MS\)/);
     assert.match(sumber, /if \(selesai \|\| !gambarSiap\) return;/);
-    // Satu Animated.parallel: masuk, wordmark, dan loop mengambang (bukan masuk.start(() => mengambang.start())).
-    assert.match(sumber, /Animated\.parallel\(\[[\s\S]*Animated\.loop\(\s*Animated\.timing\(ambang/);
+    // Hanya satu putaran selama pembukaan, termasuk saat sesi lambat.
+    assert.match(sumber, /Animated\.parallel\(\[[\s\S]*Animated\.timing\(ambang/);
+    assert.doesNotMatch(sumber, /Animated\.loop\(/);
     assert.doesNotMatch(sumber, /\.start\(\(\) => \w+\.start\(\)\)/);
     assert.match(sumber, /ambang\.interpolate\(MENGAMBANG\)/);
     assert.match(sumber, /const \[gerak\] = useState\(\(\) => \(\{/);

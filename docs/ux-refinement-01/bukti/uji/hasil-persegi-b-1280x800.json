@@ -1,0 +1,52 @@
+{
+ "viewport": "1280x800",
+ "akun": "b",
+ "kontrol": [
+  {
+   "rute": "/arah-saya",
+   "label": "Tujuan: Bekerja di dapur. Bekerja",
+   "peran": "button",
+   "w": 552,
+   "h": 146,
+   "terkenaPointer": false
+  },
+  {
+   "rute": "/arah-saya",
+   "label": "Langkah berikutnya: Pelajari cara menjaga ke",
+   "peran": "button",
+   "w": 552,
+   "h": 108,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 1,
+   "latarBerganti": false
+  }
+ ],
+ "galatHalaman": []
+}

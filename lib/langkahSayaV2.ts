@@ -9,7 +9,7 @@
  * - Butir pribadi tetap memakai `/butir-pribadi` (centang/batal-centang PUT/DELETE `/selesai`, hapus DELETE).
  * - Siswa SMP (kelas 7–9) tetap dapat menambah, mengubah, dan menghapus `event_sekolah` saat saklar server aktif.
  */
-import type { ButirPribadi, JalurMinat, Prodi, SimpanButirPribadi, Tujuan } from '../api/types';
+import type { ButirPribadi, JalurMinat, KategoriDaftarPeriksa, Prodi, SimpanButirPribadi, Tujuan } from '../api/types';
 import { hitungKata } from './arahSaya';
 import type { Progres, StatusProgres } from './daftarPeriksa';
 import { untukPersiapanEvent } from './eventSekolah';
@@ -281,6 +281,15 @@ export function tampilanBagianSeleksiPtnV2(p: {
     return untukKelas12(p.kelas) ? 'terbuka' : 'lipatan_opsional';
   }
   return 'lipatan_opsional';
+}
+
+/** Butir yang diketuk dari Arah Saya naik ke atas, supaya terlihat tanpa menggulir. */
+export function dahulukanButir(kategori: KategoriDaftarPeriksa[], id: string | undefined): KategoriDaftarPeriksa[] {
+  const punya = (k: KategoriDaftarPeriksa) => k.butir.some((b) => b.id === id);
+  if (!id || !kategori.some(punya)) return kategori;
+  return [...kategori]
+    .sort((a, b) => Number(punya(b)) - Number(punya(a)))
+    .map((k) => ({ ...k, butir: [...k.butir].sort((a, b) => Number(b.id === id) - Number(a.id === id)) }));
 }
 
 /** Menyaring butir pribadi menurut filter jalur atau tujuan aktif. */

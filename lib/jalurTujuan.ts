@@ -124,7 +124,7 @@ export function pesanGalatJalurTujuan(kode: string | undefined): string {
 }
 
 /**
- * Kalimat perjalanan. DRAF, belum disetujui. Nama jalur hanya ada bila jalurnya terkirim (K37).
+ * Kalimat perjalanan (termasuk `langkah_selesai`, REAL05-02). DRAF, belum disetujui. Nama jalur hanya ada bila jalurnya terkirim (K37).
  * Jalur yang kini draf atau nonaktif ditulis netral (LANJUT_026): "Memilih jalur (belum tersedia)".
  */
 export function teksPeristiwa(p: PeristiwaPerjalanan, namaJalur: (id: string | null) => string): string {
@@ -148,6 +148,11 @@ export function teksPeristiwa(p: PeristiwaPerjalanan, namaJalur: (id: string | n
       return `Mencapai tujuan ${judul}`;
     case 'tujuan_ditinggalkan':
       return `Meninggalkan tujuan ${judul}`;
+    case 'langkah_selesai': {
+      // `judul` = nama langkah; konteks tujuan hanya bila terkirim. Tanpa nama langkah tetap ada kalimat netral.
+      const langkah = p.judul ? ` ${judul}` : '';
+      return `Menyelesaikan langkah${langkah}${p.tujuan_judul ? ` untuk tujuan "${p.tujuan_judul}"` : ''}`;
+    }
     default:
       return '';
   }

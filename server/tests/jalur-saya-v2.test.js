@@ -138,8 +138,8 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
   ];
 
   test('labelJalur adalah satu-satunya penentu label: mengembalikan nama hanya bila disetujui, netral bila draf/asing, dan tidak pernah id mentah', () => {
-    assert.equal(jalurSaya.LABEL_JALUR_NETRAL, 'Jalur belum tersedia');
-    assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.jalurBelumTersedia, 'Jalur belum tersedia');
+    assert.equal(jalurSaya.LABEL_JALUR_NETRAL, 'Belum bisa dipilih');
+    assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.jalurBelumTersedia, 'Belum bisa dipilih');
 
     // Kosong -> null (tujuan tidak terkait jalur)
     assert.equal(jalurSaya.labelJalur(null, JALUR_CAMPUR), null);
@@ -154,7 +154,7 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
       '[DUMMY] Melanjutkan'
     );
 
-    // Jalur draf, nonaktif, jalur_belum_tersedia, atau string id mentah pada tujuan (mis. demo_kelas12_p26) -> 'Jalur belum tersedia'
+    // Jalur draf, nonaktif, jalur_belum_tersedia, atau string id mentah pada tujuan (mis. demo_kelas12_p26) -> 'Belum bisa dipilih'
     for (const masukan of [
       JALUR_CAMPUR[1],
       JALUR_CAMPUR[2],
@@ -166,7 +166,7 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
       { jalur_minat_id: 'melanjutkan', jalur_belum_tersedia: true },
     ]) {
       const hasil = jalurSaya.labelJalur(masukan, JALUR_CAMPUR);
-      assert.equal(hasil, 'Jalur belum tersedia', JSON.stringify(masukan));
+      assert.equal(hasil, 'Belum bisa dipilih', JSON.stringify(masukan));
       assert.doesNotMatch(hasil, /melanjutkan|bekerja|wirausaha|id_mentah_rahasia|Rahasia/);
     }
   });
@@ -226,8 +226,8 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
     assert.deepEqual(
       kartu.drafAktif.map((d) => [d.pilihanId, d.judul]),
       [
-        ['pil-draf-server', 'Jalur belum tersedia'],
-        ['pil-draf-bocor', 'Jalur belum tersedia'],
+        ['pil-draf-server', 'Belum bisa dipilih'],
+        ['pil-draf-bocor', 'Belum bisa dipilih'],
       ]
     );
     const jsonKartu = JSON.stringify(kartu);
@@ -251,11 +251,11 @@ describe('Penyamaran id mentah & pelarangan teks draf (K37 dan K44)', () => {
     }
 
     // Chip Arahku di Arah Saya memakai pembantu labelJalur yang sama
-    assert.match(baca('lib/arahSaya.ts'), /import \{ jalurDisetujuiSaja, labelJalur \} from '\.\/jalurSayaV2';/);
+    assert.match(baca('lib/arahSaya.ts'), /import \{[^}]*\bjalurDisetujuiSaja\b[^}]*\blabelJalur\b[^}]*\} from '\.\/jalurSayaV2';/);
     const arahku = arahSaya.keadaanArahku({ pilihan: pilihanSiswa, daftarJalur: JALUR_CAMPUR, tanda: 'dijawab' });
     assert.deepEqual(
       arahku.chip.map((c) => c.label),
-      ['[DUMMY] Melanjutkan', 'Jalur belum tersedia', 'Jalur belum tersedia']
+      ['[DUMMY] Melanjutkan', 'Belum bisa dipilih', 'Belum bisa dipilih']
     );
   });
 
@@ -310,11 +310,11 @@ describe('Multi-pilihan jalur, penanda tertulis "Dipilih", tujuan berversi, dan 
     const susunan = jalurSaya.susunKartuJalurV2(duaDisetujui, duaAktif);
     assert.equal(susunan.disetujui.filter((k) => k.dipilih).length, 2, 'kedua jalur aktif secara bersamaan');
 
-    // KartuPilihanJalurBesarV2 wajib menampilkan teks tertulis T.penandaDipilih ("Dipilih") + ikon centang + checkbox
+    // UbinPilihanJalurV2 (Redesign 02B, dulu KartuPilihanJalurBesarV2) wajib menampilkan teks tertulis T.penandaDipilih ("Dipilih") + ikon centang + checkbox
     assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.penandaDipilih, 'Dipilih');
     const layar = baca('components/screens/v2/JalurSayaV2.tsx');
-    const fnKartu = /function KartuPilihanJalurBesarV2\([\s\S]*?\n\}\n/.exec(layar);
-    assert.ok(fnKartu, 'KartuPilihanJalurBesarV2 harus ada');
+    const fnKartu = /function UbinPilihanJalurV2\([\s\S]*?\r?\n\}\r?\n/.exec(layar);
+    assert.ok(fnKartu, 'UbinPilihanJalurV2 harus ada');
     assert.match(fnKartu[0], /<Sentuh[\s\S]*?peran="checkbox"[\s\S]*?label=\{kartu\.judul\}[\s\S]*?dicentang=\{kartu\.dipilih\}/);
     assert.match(fnKartu[0], /<Ikon nama="centang"/, 'kartu terpilih harus punya ikon centang');
     assert.match(fnKartu[0], /<Teks[^>]*>\s*\{T\.penandaDipilih\}\s*<\/Teks>/, 'kartu terpilih wajib menampilkan teks "Dipilih"');
@@ -374,7 +374,8 @@ describe('Multi-pilihan jalur, penanda tertulis "Dipilih", tujuan berversi, dan 
     assert.match(fnForm, /const badan = badanTujuanV2\(isian, awal\);/);
     assert.match(fnForm, /maksPanjang=\{BATAS_TUJUAN\.judul\}/, 'Isian judul wajib dibatasi BATAS_TUJUAN.judul');
     assert.match(fnForm, /maksPanjang=\{BATAS_TUJUAN\.uraian\}/, 'Isian uraian wajib dibatasi BATAS_TUJUAN.uraian');
-    assert.match(fnForm, /maksPanjang=\{10\}/, 'Isian target wajib dibatasi 10 karakter tanggal');
+    // Core Journey 01: target tidak lagi diketik; pemilih tanggal merakit "YYYY-MM-DD" yang sah (lib/pemilihTanggal.ts).
+    assert.match(fnForm, /<PemilihTanggal[\s\S]*?nilai=\{target\}/, 'Target dipilih lewat PemilihTanggal');
 
     // Riwayat versi terlipat secara bawaan ("Lihat perubahan") dan bernomor + berjam seperti 026
     assert.match(layar, /const \[bukaRiwayat, setBukaRiwayat\] = useState\(false\);/);
@@ -394,14 +395,15 @@ describe('Multi-pilihan jalur, penanda tertulis "Dipilih", tujuan berversi, dan 
 
 // ---------------------------------------------------------------------------------------------
 describe('Keadaan kosong (#B4E1EB dua mode), memuat, galat, batas 40 kata, aksesibilitas, dan token', () => {
-  test('Keadaan kosong memakai maskot di lingkaran latarMaskot (#B4E1EB kedua mode), memuat memakai kerangka, galat punya Coba lagi, dan simpan satu kalimat hangat', () => {
+  test('Keadaan kosong memakai objek di bawah kelinci, memuat memakai kerangka, galat punya Coba lagi, dan simpan satu kalimat hangat', () => {
     assert.equal(tema.warnaTerang.latarMaskot.toUpperCase(), '#B4E1EB');
     assert.equal(tema.warnaGelap.latarMaskot.toUpperCase(), '#B4E1EB');
-    assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.kosongJalurJudul, 'Pilihan jalur sedang disiapkan');
+    assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.kosongJalurJudul, 'Pilihan jalur belum tersedia');
 
     const layar = baca('components/screens/v2/JalurSayaV2.tsx');
-    assert.match(layar, /backgroundColor:\s*warna\.latarMaskot/);
-    assert.match(layar, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/);
+    assert.match(layar, /<HalamanLangit[^>]*pose="eksplorasi"/);
+    assert.match(layar, /<IlustrasiKosong objek="folderDokumen"/);
+    assert.doesNotMatch(layar, /warna\.latarMaskot|mascot-blue\.png/);
     assert.match(layar, /<PlaceholderMemuat baris=\{2\} label=\{T\.memuatLabel\} \/>/);
     assert.match(layar, /<KeadaanGalat judul=\{T\.galatJudul\} pesan=\{T\.galatPesan\} onCobaLagi=\{onCobaLagi\} \/>/);
     assert.match(layar, /<PesanStatus jenis="sukses" berlatar>/);
