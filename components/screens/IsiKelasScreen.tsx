@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -6,6 +7,9 @@ import { pesanUntuk } from '../../api/auth';
 import { useProfilLokal } from '../../hooks/useProfilLokal';
 import { useSaringDaftarPeriksa } from '../../hooks/useProgresDaftarPeriksa';
 import { useUbahProfil } from '../../hooks/useUbahProfil';
+import { alurMasukV2Aktif } from '../../lib/fiturApp';
+import { HeaderLayar, PesanStatus, Pilihan, Teks, Tombol as TombolV2 } from '../v2';
+import { KerangkaV2 } from './v2/KerangkaV2';
 import { JENIS_SEKOLAH_MENENGAH, KELAS_OPSI, LABEL_JENIS_SEKOLAH, type JenisSekolahMenengah, type Kelas } from '../../lib/jenjang';
 import { useSesi } from '../../providers/AuthProvider';
 import { spacing } from '../../theme/tokens';
@@ -13,6 +17,7 @@ import { Tombol } from '../ui';
 import { AuthLayout, DaftarOpsi, Field, Keterangan, OpsiPil, PesanGalat, TombolUtama, authStyles } from './auth/AuthUI';
 
 const adalahKelas = (k: string | null | undefined): k is Kelas => !!k && (KELAS_OPSI as readonly string[]).includes(k);
+const ALUR_V2 = alurMasukV2Aktif(Constants.expoConfig?.extra);
 
 /**
  * Gerbang wajib isi kelas (LANJUT_036) — dirender oleh app/(app)/_layout.tsx
@@ -53,6 +58,20 @@ export function IsiKelasScreen() {
     );
   };
 
+  if (ALUR_V2) {
+    return (
+      <KerangkaV2 pose="membaca" padatAksi aksi={<KakiGerbang aksi={kirim} sibuk={simpan.isPending} />}>
+        <HeaderLayar tanpaTepi judul="Kamu kelas berapa sekarang?"
+          ringkasan="Isi sekali ini saja supaya LANJUT menampilkan yang sesuai buat kamu. Nanti bisa diubah di Data Akun." />
+        <Pilihan judul="Kelas" judulTersembunyi mode="satu" terpilih={kelas ? [kelas] : []}
+          opsi={KELAS_OPSI.map((k) => ({ nilai: k, label: `Kelas ${k}` }))}
+          onUbah={([k]) => { if (adalahKelas(k)) setPilihan(k); setGalat(null); }}
+          galat={galat ?? undefined} nonaktif={simpan.isPending} />
+        {usulan && !pilihan ? <Teks>Terpilih dari pilihanmu sebelumnya di Daftar Periksa. Cek lagi sebelum menyimpan.</Teks> : null}
+        {simpan.isError ? <PesanStatus jenis="galat">{pesanUntuk(simpan.error)}</PesanStatus> : null}
+      </KerangkaV2>
+    );
+  }
   return (
     <AuthLayout
       judul="Kamu kelas berapa sekarang?"
@@ -105,6 +124,19 @@ export function IsiJenisSekolahScreen() {
     simpan.mutate({ jenis_sekolah: jenis }, { onSuccess: () => router.replace('/linimasa') });
   };
 
+  if (ALUR_V2) {
+    return (
+      <KerangkaV2 pose="membaca" padatAksi aksi={<KakiGerbang aksi={kirim} sibuk={simpan.isPending} />}>
+        <HeaderLayar tanpaTepi judul="Kamu sekolah di mana?"
+          ringkasan={`Kelas ${pengguna?.kelas ?? ''}: pilih jenis sekolahmu supaya isi LANJUT pas buat kamu. Nanti bisa diubah di Data Akun.`} />
+        <Pilihan judul="Jenis sekolah" judulTersembunyi mode="satu" terpilih={jenis ? [jenis] : []}
+          opsi={JENIS_SEKOLAH_MENENGAH.map((j) => ({ nilai: j, label: LABEL_JENIS_SEKOLAH[j] }))}
+          onUbah={([j]) => { setJenis(j as JenisSekolahMenengah); setGalat(null); }}
+          galat={galat ?? undefined} nonaktif={simpan.isPending} />
+        {simpan.isError ? <PesanStatus jenis="galat">{pesanUntuk(simpan.error)}</PesanStatus> : null}
+      </KerangkaV2>
+    );
+  }
   return (
     <AuthLayout
       judul="Kamu sekolah di mana?"
@@ -135,7 +167,7 @@ export function IsiJenisSekolahScreen() {
 }
 
 /** Satu-satunya jalan keluar gerbang selain menyimpan: Data Akun dan Keluar. */
-function KakiGerbang() {
+function KakiGerbang({ aksi, sibuk }: { aksi?: () => void; sibuk?: boolean }) {
   const router = useRouter();
   const { keluar } = useSesi();
   const [mengeluarkan, setMengeluarkan] = useState(false);
@@ -143,6 +175,15 @@ function KakiGerbang() {
     setMengeluarkan(true);
     await keluar();
   };
+  if (aksi) {
+    return (
+      <>
+        <TombolV2 label="Simpan dan lanjut" penuh memuat={sibuk} nonaktif={mengeluarkan} onPress={aksi} />
+        <TombolV2 label="Buka Data Akun" penuh varian="teks" onPress={() => router.push('/akun')} />
+        <TombolV2 label="Keluar" penuh varian="teks" memuat={mengeluarkan} onPress={onKeluar} />
+      </>
+    );
+  }
   return (
     <View style={s.lain}>
       <Tombol label="Buka Data Akun" varian="hantu" onPress={() => router.push('/akun')} />

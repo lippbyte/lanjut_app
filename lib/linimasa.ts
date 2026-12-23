@@ -122,6 +122,43 @@ export function formatTanggal(iso: string | null | undefined): string {
   return Number.isNaN(t) ? '' : tanggalTeks(t, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+const POLA_TANGGAL_MURNI = /^\d{4}-\d{2}-\d{2}$/;
+const dua = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Kunci tanggal kalender "YYYY-MM-DD" untuk sebuah TIMESTAMP INSTAN (mis. `2026-12-17T17:21:28.000Z`)
+ * menurut zona waktu perangkat (REAL05-03). Dipakai bersama `formatTanggalInstan` untuk label dan
+ * pengelompokan aktivitas, sehingga keduanya tidak pernah berbeda hari.
+ *
+ * - Tanpa `zona`: zona waktu perangkat (getter lokal `Date`, tidak bergantung pada Intl).
+ * - `zona` (nama IANA, mis. "Asia/Jayapura"): untuk pengujian atau kebutuhan zona tetap.
+ * - Teks berbentuk tanggal murni ("YYYY-MM-DD", mis. `target_pada`) adalah tanggal kalender, bukan
+ *   instan: dikembalikan apa adanya tanpa digeser zona waktu.
+ * - Tidak terbaca → "" (atau tanggal 10 karakter awal bila teks diawali tanggal yang sah).
+ */
+export function kunciTanggalInstan(iso: string | null | undefined, zona?: string): string {
+  if (typeof iso !== 'string') return '';
+  const teks = iso.trim();
+  if (POLA_TANGGAL_MURNI.test(teks)) return Number.isNaN(uraiTanggal(teks)) ? '' : teks;
+  const ms = Date.parse(teks);
+  if (Number.isNaN(ms)) return Number.isNaN(uraiTanggal(teks)) ? '' : teks.slice(0, 10);
+  const waktu = new Date(ms);
+  if (!zona) return `${waktu.getFullYear()}-${dua(waktu.getMonth() + 1)}-${dua(waktu.getDate())}`;
+  try {
+    const bagian = new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(waktu);
+    const ambil = (jenis: string) => bagian.find((x) => x.type === jenis)?.value ?? '';
+    const kunci = `${ambil('year')}-${ambil('month')}-${ambil('day')}`;
+    return POLA_TANGGAL_MURNI.test(kunci) ? kunci : '';
+  } catch {
+    return '';
+  }
+}
+
+/** "18 Desember 2026" untuk timestamp instan menurut zona waktu perangkat; tanggal murni tidak bergeser. */
+export function formatTanggalInstan(iso: string | null | undefined, zona?: string): string {
+  return formatTanggal(kunciTanggalInstan(iso, zona));
+}
+
 /** "27 September" (tanpa tahun) — dipakai di kartu tenggat terdekat, mengikuti
  * contoh persis salinan-teks-lanjut.md §4.1: "…tutup 27 September". */
 export function formatTanggalRingkas(iso: string | null | undefined): string {

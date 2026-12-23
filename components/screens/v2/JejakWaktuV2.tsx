@@ -1,9 +1,8 @@
 import React, { useId, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useJejakWaktuV2 } from '../../../hooks/useJejakWaktuV2';
-import { useResponsifV2 } from '../../../hooks/useResponsifV2';
 import {
   TEKS_JEJAK_WAKTU,
   adaJadwalAktif,
@@ -11,10 +10,12 @@ import {
   type ButirJejakWaktu,
 } from '../../../lib/jejakWaktuV2';
 import { STATUS_JADWAL_BERIKUTNYA } from '../../../lib/linimasa';
-import { elevasi, garis, keluargaHuruf, radius, ruang, ukuran } from '../../../theme/v2';
+import { garis, keluargaHuruf, ruang } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
-import { HeaderLayar, Ikon, KeadaanGalat, PlaceholderMemuat, Sentuh, Teks, Tombol } from '../../v2';
+import { KeadaanGalat, Lipat, PanahLipat, PlaceholderMemuat, Sentuh, Teks, Tombol } from '../../v2';
+import { GarisWaktuV2 } from './GarisWaktuV2';
 import { GridResponsifV2 } from './GridResponsifV2';
+import { HalamanLangit, IlustrasiKosong } from './HalamanLangit';
 
 /**
  * Layar Jejak Waktu v2 (`/jejak-waktu`, LANJUT_032, diperbarui LANJUT_042, saklar EXPO_PUBLIC_NAVIGASI_V2).
@@ -24,18 +25,18 @@ import { GridResponsifV2 } from './GridResponsifV2';
  *   sekalipun masih ada riwayat di bagian `Sudah lewat`.
  * - Jarak waktu ditampilkan sebagai angka hari statis tanpa pewaktu berdetak.
  * - Tenggat mendekat dibedakan lewat bobot huruf dan penanda teks "Segera", tanpa merah/oranye.
- * - Keadaan kosong memakai maskot kelinci di dalam lingkaran `warna.latarMaskot` di kedua mode.
+ * - Ilustrasi keadaan kosong mendampingi satu kelinci di kepala halaman.
  */
 export function JejakWaktuV2() {
   const { warna } = useTemaV2();
-  const { pakaiSidebar } = useResponsifV2();
   const router = useRouter();
   const data = useJejakWaktuV2();
   // `buka` datang dari kartu "Langkah berikutnya": rinciannya langsung terbuka.
   const { buka } = useLocalSearchParams<{ buka?: string }>();
   const [terbukaId, setTerbukaId] = useState<string | null>(buka ?? null);
   const [lewatTerbuka, setLewatTerbuka] = useState(false);
-  const [perjalananTerbuka, setPerjalananTerbuka] = useState(false);
+  // Perkembangan terbaru langsung terbuka: itu jejak nyata siswa dan paling banyak lima baris pendek.
+  const [perjalananTerbuka, setPerjalananTerbuka] = useState(true);
 
   const alihRincian = (id: string) => setTerbukaId((kini) => (kini === id ? null : id));
   const keLangkah = () => router.push('/langkah-saya' as any);
@@ -51,8 +52,7 @@ export function JejakWaktuV2() {
   );
 
   return (
-    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
-      <HeaderLayar tanpaTepi judul={TEKS_JEJAK_WAKTU.judul} ringkasan={TEKS_JEJAK_WAKTU.ringkasan} />
+    <HalamanLangit judul={TEKS_JEJAK_WAKTU.judul} ringkasan={TEKS_JEJAK_WAKTU.ringkasan} pose="folder">
 
       {data.memuat ? (
         <View style={s.seksi}>
@@ -68,40 +68,26 @@ export function JejakWaktuV2() {
       ) : (
         <>
           {!punyaJadwalAktif ? (
-            <View
-              style={StyleSheet.flatten([
-                s.kosongKartu,
-                { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-              ])}
-            >
-              <View
-                style={StyleSheet.flatten([s.lingkaranMaskot, { backgroundColor: warna.latarMaskot }])}
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-              >
-                <Image
-                  source={require('../../../assets/mascot-blue.png')}
-                  style={s.maskot}
-                  resizeMode="contain"
-                  accessible={false}
-                />
-              </View>
-              <Teks varian="judulKecil" rata="center">
-                {kosong.judul}
-              </Teks>
-              <Teks varian="badanKecil" warna="teksSekunder" rata="center">
-                {kosong.teks}
-              </Teks>
-              {kosong.metaPeriksa ? (
-                <Teks varian="keterangan" warna="teksSekunder" rata="center">
-                  {kosong.metaPeriksa}
+            <View style={s.kosongBaris}>
+              <IlustrasiKosong objek="kalenderChecklist" />
+              <View style={s.kosongTeks}>
+                <Teks varian="h2">{kosong.judul}</Teks>
+                <Teks varian="badanKecil" warna="teksSekunder">
+                  {kosong.teks}
                 </Teks>
-              ) : null}
-              <Tombol
-                varian="utama"
-                label={kosong.tombolLabel}
-                onPress={() => router.push(kosong.tombolHref as any)}
-              />
+                {kosong.metaPeriksa ? (
+                  <Teks varian="keterangan" warna="teksSekunder">
+                    {kosong.metaPeriksa}
+                  </Teks>
+                ) : null}
+                <View style={s.aksiKosong}>
+                  <Tombol
+                    varian="sekunder"
+                    label={kosong.tombolLabel}
+                    onPress={() => router.push(kosong.tombolHref as any)}
+                  />
+                </View>
+              </View>
             </View>
           ) : null}
 
@@ -149,26 +135,17 @@ export function JejakWaktuV2() {
                 terbuka={lewatTerbuka}
                 kontrole="daftar-sudah-lewat-v2"
                 onPress={() => setLewatTerbuka((v) => !v)}
-                gaya={({ ditekan, hover }) => [
-                  s.lipatTombol,
-                  {
-                    backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
-                    borderColor: warna.garisKontrol,
-                  },
-                ]}
+                tekan="baris"
+                gaya={() => [s.lipatTombol, { borderTopColor: warna.garisHalus }]}
               >
                 <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
                   {labelLipatLewat}
                 </Teks>
-                <Ikon
-                  nama={lewatTerbuka ? 'bawah' : 'panah'}
-                  ukuran={ukuran.ikon}
-                  warna={warna.teksSekunder}
-                />
+                <PanahLipat terbuka={lewatTerbuka} />
               </Sentuh>
 
-              {lewatTerbuka ? (
-                <View nativeID="daftar-sudah-lewat-v2">
+              <Lipat terbuka={lewatTerbuka} nativeID="daftar-sudah-lewat-v2">
+                <View>
                   <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
                     {data.jadwal.sudahLewat.map((b) => (
                       <KartuButirWaktu
@@ -182,7 +159,7 @@ export function JejakWaktuV2() {
                     ))}
                   </GridResponsifV2>
                 </View>
-              ) : null}
+              </Lipat>
             </View>
           ) : null}
 
@@ -194,56 +171,31 @@ export function JejakWaktuV2() {
                 terbuka={perjalananTerbuka}
                 kontrole="daftar-perjalanan-waktu-v2"
                 onPress={() => setPerjalananTerbuka((v) => !v)}
-                gaya={({ ditekan, hover }) => [
-                  s.lipatTombol,
-                  {
-                    backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
-                    borderColor: warna.garisKontrol,
-                  },
-                ]}
+                tekan="baris"
+                gaya={() => [s.lipatTombol, { borderTopColor: warna.garisHalus }]}
               >
                 <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
                   {labelLipatPerjalanan}
                 </Teks>
-                <Ikon
-                  nama={perjalananTerbuka ? 'bawah' : 'panah'}
-                  ukuran={ukuran.ikon}
-                  warna={warna.teksSekunder}
-                />
+                <PanahLipat terbuka={perjalananTerbuka} />
               </Sentuh>
 
-              {perjalananTerbuka ? (
-                <View
-                  nativeID="daftar-perjalanan-waktu-v2"
-                  style={StyleSheet.flatten([
-                    s.perjalananWadah,
-                    { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-                  ])}
-                >
-                  {data.perjalananTerbaru.map((item, idx) => (
-                    <View
-                      key={item.id}
-                      style={StyleSheet.flatten([
-                        s.perjalananBaris,
-                        idx > 0 && { borderTopWidth: garis.tipis, borderTopColor: warna.garisHalus },
-                      ])}
-                    >
-                      <Teks varian="keterangan" warna="teksSekunder">
-                        {item.tanggal}
-                      </Teks>
-                      <Teks varian="badanKecil">{item.teks}</Teks>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
+              <Lipat terbuka={perjalananTerbuka} nativeID="daftar-perjalanan-waktu-v2">
+                <GarisWaktuV2 butir={data.perjalananTerbaru} />
+              </Lipat>
             </View>
           ) : null}
         </>
       )}
-    </View>
+    </HalamanLangit>
   );
 }
 
+/**
+ * Satu butir jadwal sebagai baris terbuka (UX Refinement 02): satu garis tipis di atasnya, tanpa kotak, bayangan,
+ * atau lencana berbingkai. "Segera" dibedakan oleh penanda teks beraksen dan jarak hari yang tebal, bukan oleh
+ * bingkai. Rinciannya membuka lewat `Lipat` sehingga tinggi baris bergeser halus, bukan melompat.
+ */
 function KartuButirWaktu({
   butir,
   segera,
@@ -257,9 +209,8 @@ function KartuButirWaktu({
   onTekan: () => void;
   onBukaLangkah: () => void;
 }) {
-  const { mode, warna } = useTemaV2();
+  const { warna } = useTemaV2();
   const idRincian = useId();
-  const bayangan = mode === 'terang' ? elevasi.angkat : elevasi.datar;
   const labelSentuh = `${butir.judul}, ${butir.tanggalTampil}`;
   const petunjukSentuh = terbuka ? TEKS_JEJAK_WAKTU.tutupRincian : TEKS_JEJAK_WAKTU.lihatRincian;
 
@@ -272,17 +223,7 @@ function KartuButirWaktu({
     .join(' · ');
 
   return (
-    <View
-      style={StyleSheet.flatten([
-        s.kartuButir,
-        bayangan,
-        {
-          backgroundColor: warna.permukaan,
-          borderColor: segera ? warna.aksen : warna.garisKontrol,
-          borderWidth: segera ? garis.fokus : garis.tipis,
-        },
-      ])}
-    >
+    <View style={StyleSheet.flatten([s.butir, { borderTopColor: warna.garisHalus }])}>
       <Sentuh
         peran="button"
         label={labelSentuh}
@@ -290,25 +231,16 @@ function KartuButirWaktu({
         terbuka={terbuka}
         kontrole={idRincian}
         onPress={onTekan}
-        gaya={({ ditekan, hover }) => [
-          s.sentuhButir,
-          (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
-        ]}
+        tekan="baris"
+        gaya={() => s.sentuhButir}
       >
         <View style={s.isiButir}>
           <View style={s.barisAtas}>
             <View style={s.barisLencana}>
               {segera ? (
-                <View
-                  style={StyleSheet.flatten([
-                    s.lencanaSegera,
-                    { backgroundColor: warna.permukaanLembut, borderColor: warna.aksen },
-                  ])}
-                >
-                  <Teks varian="keterangan" warna="aksen" gaya={s.teksTebal}>
-                    {TEKS_JEJAK_WAKTU.lencanaSegera}
-                  </Teks>
-                </View>
+                <Teks varian="keterangan" warna="aksen" gaya={s.teksTebal}>
+                  {TEKS_JEJAK_WAKTU.lencanaSegera}
+                </Teks>
               ) : null}
               <Teks varian="keterangan" warna="teksSekunder">
                 {metaRingkas}
@@ -335,15 +267,11 @@ function KartuButirWaktu({
           </Teks>
         </View>
 
-        <Ikon
-          nama={terbuka ? 'bawah' : 'panah'}
-          ukuran={ukuran.ikon}
-          warna={segera ? warna.aksen : warna.teksSekunder}
-        />
+        <PanahLipat terbuka={terbuka} warnaIkon={segera ? 'aksen' : 'teksSekunder'} />
       </Sentuh>
 
-      {terbuka ? (
-        <View nativeID={idRincian} style={StyleSheet.flatten([s.rincianWadah, { borderTopColor: warna.garisHalus }])}>
+      <Lipat terbuka={terbuka} nativeID={idRincian}>
+        <View style={s.rincianWadah}>
           {butir.jalurSeleksi ? (
             <Teks varian="keterangan" warna="teksSekunder">
               {`${TEKS_JEJAK_WAKTU.awalanJalurSeleksi} ${butir.jalurSeleksi}`}
@@ -363,21 +291,12 @@ function KartuButirWaktu({
             <Tombol varian="teks" label={TEKS_JEJAK_WAKTU.bukaLangkah} petunjuk={butir.judul} onPress={onBukaLangkah} />
           </View>
         </View>
-      ) : null}
+      </Lipat>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  wadah: {
-    paddingHorizontal: ruang.tepi,
-    paddingVertical: ruang.r3,
-    gap: ruang.r3,
-  },
-  wadahDesktop: {
-    paddingVertical: ruang.r4,
-    gap: ruang.r3,
-  },
   seksi: {
     gap: ruang.r2,
   },
@@ -388,33 +307,18 @@ const s = StyleSheet.create({
   teksTebal: {
     fontFamily: keluargaHuruf.badanTebal,
   },
-  kosongKartu: {
-    alignItems: 'center',
-    gap: ruang.r2,
-    padding: ruang.r3,
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
-  },
-  lingkaranMaskot: {
-    width: ukuran.lingkaranIkon,
-    height: ukuran.lingkaranIkon,
-    borderRadius: radius.pil,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  maskot: {
-    width: ukuran.ikonBesar,
-    height: ukuran.ikonBesar,
-  },
-  kartuButir: {
-    borderRadius: radius.sedang,
+  // Keadaan kosong tanpa bingkai: ilustrasi di kiri, kalimat di kanan, supaya tidak mendorong riwayat ke bawah layar.
+  kosongBaris: { flexDirection: 'row', alignItems: 'center', gap: ruang.r2, paddingVertical: ruang.r1 },
+  kosongTeks: { flex: 1, minWidth: 0, gap: ruang.r1 },
+  aksiKosong: { alignItems: 'center', maxWidth: '100%', alignSelf: 'flex-start', paddingTop: ruang.r1 },
+  butir: {
+    borderTopWidth: garis.tipis,
   },
   sentuhButir: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: ruang.r2,
-    padding: ruang.r2,
-    borderRadius: radius.sedang,
+    paddingVertical: ruang.r2,
   },
   isiButir: {
     flex: 1,
@@ -436,37 +340,20 @@ const s = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
-  lencanaSegera: {
-    paddingHorizontal: ruang.r1,
-    borderRadius: radius.pil,
-    borderWidth: garis.tipis,
-  },
   rincianWadah: {
-    borderTopWidth: garis.tipis,
-    paddingHorizontal: ruang.r2,
-    paddingVertical: ruang.r2,
+    paddingBottom: ruang.r2,
     gap: ruang.r1,
   },
   barisAksiRincian: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
   },
+  // Pembuka-lipat: baris terbuka dengan satu garis tipis di atasnya, bukan kotak berbingkai.
   lipatTombol: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: ruang.r2,
-    paddingHorizontal: ruang.r2,
     paddingVertical: ruang.r1,
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
-  },
-  perjalananWadah: {
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
-    paddingHorizontal: ruang.r2,
-  },
-  perjalananBaris: {
-    paddingVertical: ruang.r2,
-    gap: ruang.r1,
+    borderTopWidth: garis.tipis,
   },
 });

@@ -15,10 +15,13 @@ export function GridResponsifV2({
   children,
   maksKolom = 2,
   jarak = ruang.r2,
+  rataTinggi = false,
 }: {
   children: React.ReactNode;
   maksKolom?: 2 | 3;
   jarak?: number;
+  /** Regangkan kartu pada satu baris agar tingginya seragam di tablet/desktop. */
+  rataTinggi?: boolean;
 }) {
   const { kolom } = useResponsifV2();
   const jumlahKolom = kolom(maksKolom);
@@ -36,9 +39,12 @@ export function GridResponsifV2({
   return (
     <View style={StyleSheet.flatten([s.tumpuk, { gap: jarak }])}>
       {baris.map((isiBaris, indeksBaris) => (
-        <View key={indeksBaris} style={StyleSheet.flatten([s.baris, { gap: jarak }])}>
+        <View
+          key={indeksBaris}
+          style={StyleSheet.flatten([s.baris, rataTinggi && s.barisRegang, { gap: jarak }])}
+        >
           {isiBaris.map((anak, indeksKolom) => (
-            <View key={indeksKolom} style={s.sel}>
+            <View key={indeksKolom} style={rataTinggi ? s.selRegang : s.sel}>
               {anak}
             </View>
           ))}
@@ -62,8 +68,16 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
     width: '100%',
   },
+  barisRegang: {
+    alignItems: 'stretch',
+  },
   sel: {
     flex: 1,
     minWidth: 0,
+  },
+  selRegang: {
+    flex: 1,
+    minWidth: 0,
+    alignSelf: 'stretch',
   },
 });

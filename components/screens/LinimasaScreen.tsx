@@ -143,7 +143,8 @@ export function LinimasaScreen() {
   // Urutan tampil sepenuhnya ditentukan urutanBeranda (lib/beranda.ts, LANJUT_074).
   const urutan = urutanBeranda({
     kelas,
-    tampilMulaiDariSini: !memuatData && !punyaKemajuan,
+    // Galat /kemajuan bukan berarti akun baru: jangan tampilkan "Mulai dari Sini" atau hitungan palsu.
+    tampilMulaiDariSini: !memuatData && !kemajuanQuery.isError && !punyaKemajuan,
     tampilBanner: banner.length > 0,
     tampilPersiapan: persiapan !== null,
     tampilLatihan: latihan !== null,
@@ -166,7 +167,14 @@ export function LinimasaScreen() {
     latihan: latihan ? <KartuLatihanBerikutnya mapelId={latihan.mapelId} onMulai={() => router.push(latihan.tujuan)} /> : null,
     judul: <H1 style={s.k1}>Tahu harus ngapain hari ini.</H1>,
     // LANJUT_065 §C: satu baris progres, tepat di atas grid.
-    progres: (
+    progres: kemajuanQuery.isError ? (
+      <View style={s.barisProgres}>
+        <View style={s.progresTeksBaris}>
+          <Text style={s.progresLabel}>Progres belum bisa dimuat.</Text>
+        </View>
+        <Tombol label="Coba lagi" varian="garis" kecil onPress={() => void kemajuanQuery.refetch()} />
+      </View>
+    ) : (
       <View style={s.barisProgres}>
         <View style={s.progresTeksBaris}>
           <Text style={s.progresLabel}>{`${progres.selesai} dari ${progres.total} langkah selesai`}</Text>

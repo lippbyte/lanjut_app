@@ -1,0 +1,4 @@
+baris-pintasan (baris, isi meredup): umpan pertama 32.3 ms {"maksOpasitas":0.086,"maksSkala":0}; di 100 ms {"maksOpasitas":0.26,"maksSkala":0}; akhir {"t":265.6,"maksOpasitas":0.26,"maksSkala":0}
+zona-langkah-berikutnya (kartu, lapisan): umpan pertama 37.2 ms {"maksOpasitas":0.032,"maksSkala":0}; di 100 ms {"maksOpasitas":0.06,"maksSkala":0}; akhir {"t":270.5,"maksOpasitas":0.06,"maksSkala":0}
+tab-langkah-saya (kapsul ikon dan ikon mengecil): umpan pertama 34 ms {"maksOpasitas":0.024,"maksSkala":0.0406}; di 100 ms {"maksOpasitas":0.06,"maksSkala":0.0997}; akhir {"t":267.5,"maksOpasitas":0.06,"maksSkala":0.1}
+tombol-tambah-langkah (tombol, lapisan dan skala): umpan pertama 27.4 ms {"maksOpasitas":0.007,"maksSkala":0.0025}; di 100 ms {"maksOpasitas":0.06,"maksSkala":0.0211}; akhir {"t":261.1,"maksOpasitas":0.06,"maksSkala":0.0211}

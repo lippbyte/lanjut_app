@@ -75,7 +75,7 @@ export function GerbangArahV2({ arah }: { arah: ArahV2 }) {
 
   return (
     <Main style={StyleSheet.flatten([s.lapis, { backgroundColor: warna.halaman }])}>
-      <KerangkaV2 kunciLangkah={arah.galatJaringan ? 'galat' : arah.opsi.length ? 'pilih' : 'kosong'} aksi={aksi}>
+      <KerangkaV2 pose="eksplorasi" kunciLangkah={arah.galatJaringan ? 'galat' : arah.opsi.length ? 'pilih' : 'kosong'} aksi={aksi}>
         {isi}
       </KerangkaV2>
     </Main>

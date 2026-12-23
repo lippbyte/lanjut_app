@@ -1,0 +1,51 @@
+{
+ "rute": "/jalur-tujuan",
+ "viewport": "390x844",
+ "tema": "light",
+ "ukur": [
+  {
+   "waktu": "t+1,5 dtk",
+   "jumlah": 0,
+   "contoh": [],
+   "scrollW": 390,
+   "vw": 390,
+   "elemenBerskalaBesar": 0
+  },
+  {
+   "waktu": "t+3,5 dtk",
+   "jumlah": 0,
+   "contoh": [],
+   "scrollW": 390,
+   "vw": 390,
+   "elemenBerskalaBesar": 0
+  },
+  {
+   "waktu": "t+6 dtk",
+   "jumlah": 0,
+   "contoh": [],
+   "scrollW": 390,
+   "vw": 390,
+   "elemenBerskalaBesar": 0
+  },
+  {
+   "waktu": "t+9 dtk",
+   "jumlah": 0,
+   "contoh": [],
+   "scrollW": 390,
+   "vw": 390,
+   "elemenBerskalaBesar": 0
+  },
+  {
+   "waktu": "t+14 dtk",
+   "jumlah": 0,
+   "contoh": [],
+   "scrollW": 390,
+   "vw": 390,
+   "elemenBerskalaBesar": 0
+  }
+ ],
+ "pageerror": [],
+ "panggilanDiblok": 8,
+ "teks": "Jalur Saya — LANJUT Lewati ke konten utama Jalur Saya Boleh lebih dari satu. Belum bisa memuat data Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah Langkah Saya Jejak Waktu Jalur Saya",
+ "cobaLagi": 1
+}

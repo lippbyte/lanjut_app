@@ -1,0 +1,12 @@
+L1 LULUS Masuk (UI) dan onboarding {"url":"/arah-saya","langkahBerikutnya":true} | POST /auth/masuk 200
+L2 LULUS Jelajah: kartu bidang (sampul) -> Detail Bidang: tiga jalur setara {"tigaJalurTampil":true} | 
+L3 LULUS Pilih jalur Bekerja -> "Jadikan tujuan" -> radio Bekerja terisi otomatis {"awal":{"bekerja":"true","tanpaJalur":"false"}} | 
+L4 LULUS Simpan tujuan (payload jalur = bekerja) {"payloadJalur":"bekerja","payloadJudul":"Bekerja di dapur"} | POST /tujuan 201
+L5 LULUS Tambahkan dua langkah {"pesan":"2 langkah ditambahkan"} | POST /butir-pribadi 201, POST /butir-pribadi 201
+L6 LULUS Arah Saya: tujuan dan langkah berikutnya dalam satu panel {"tujuanDanLangkahBerikutnya":true,"jumlahLangkah":"0/2 langkah"} | 
+L7 LULUS Langkah Saya: opsi lipat, lalu selesaikan satu langkah (umpan penyelesaian) {"aksiTampilSaatDibuka":true,"sebelum":"false","sesudah":"true","progres":"1 dari 2 selesai"} | PUT /butir-pribadi/02b17d73-c225-4206-b201-e98de745be18/selesai 200
+L8 LULUS Jejak Waktu: penyelesaian tampil dengan tanggal lokal yang benar {"kalimat":true,"labelTanggalLokal":"23 Desember 2026","jumlah":1,"tujuanDitulis":true} | 
+L9 LULUS Muat ulang: penyelesaian dan Jejak Waktu tetap {"jumlah":1} | 
+L10 LULUS Batalkan penyelesaian: peristiwa hilang; selesaikan ulang: tepat satu entri {"setelahBatal":{"checkbox":"false","penyelesaian":0},"setelahUlang":{"penyelesaian":1}} | DELETE /butir-pribadi/02b17d73-c225-4206-b201-e98de745be18/selesai 200, PUT /butir-pribadi/02b17d73-c225-4206-b201-e98de745be18/selesai 200
+L11 GAGAL Jalur Saya: jalur Bekerja tersimpan, tujuan dan jejak langkah tampil, tanpa luapan: Bekerja tidak tampil terpilih: {"melanjutkan":"false","bekerja":"false","wirausaha":"false"}
+pageerror: 0 []

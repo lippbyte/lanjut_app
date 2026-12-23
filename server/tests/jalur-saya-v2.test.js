@@ -310,11 +310,11 @@ describe('Multi-pilihan jalur, penanda tertulis "Dipilih", tujuan berversi, dan 
     const susunan = jalurSaya.susunKartuJalurV2(duaDisetujui, duaAktif);
     assert.equal(susunan.disetujui.filter((k) => k.dipilih).length, 2, 'kedua jalur aktif secara bersamaan');
 
-    // KartuPilihanJalurBesarV2 wajib menampilkan teks tertulis T.penandaDipilih ("Dipilih") + ikon centang + checkbox
+    // UbinPilihanJalurV2 (Redesign 02B, dulu KartuPilihanJalurBesarV2) wajib menampilkan teks tertulis T.penandaDipilih ("Dipilih") + ikon centang + checkbox
     assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.penandaDipilih, 'Dipilih');
     const layar = baca('components/screens/v2/JalurSayaV2.tsx');
-    const fnKartu = /function KartuPilihanJalurBesarV2\([\s\S]*?\n\}\n/.exec(layar);
-    assert.ok(fnKartu, 'KartuPilihanJalurBesarV2 harus ada');
+    const fnKartu = /function UbinPilihanJalurV2\([\s\S]*?\r?\n\}\r?\n/.exec(layar);
+    assert.ok(fnKartu, 'UbinPilihanJalurV2 harus ada');
     assert.match(fnKartu[0], /<Sentuh[\s\S]*?peran="checkbox"[\s\S]*?label=\{kartu\.judul\}[\s\S]*?dicentang=\{kartu\.dipilih\}/);
     assert.match(fnKartu[0], /<Ikon nama="centang"/, 'kartu terpilih harus punya ikon centang');
     assert.match(fnKartu[0], /<Teks[^>]*>\s*\{T\.penandaDipilih\}\s*<\/Teks>/, 'kartu terpilih wajib menampilkan teks "Dipilih"');
@@ -395,14 +395,15 @@ describe('Multi-pilihan jalur, penanda tertulis "Dipilih", tujuan berversi, dan 
 
 // ---------------------------------------------------------------------------------------------
 describe('Keadaan kosong (#B4E1EB dua mode), memuat, galat, batas 40 kata, aksesibilitas, dan token', () => {
-  test('Keadaan kosong memakai maskot di lingkaran latarMaskot (#B4E1EB kedua mode), memuat memakai kerangka, galat punya Coba lagi, dan simpan satu kalimat hangat', () => {
+  test('Keadaan kosong memakai objek di bawah kelinci, memuat memakai kerangka, galat punya Coba lagi, dan simpan satu kalimat hangat', () => {
     assert.equal(tema.warnaTerang.latarMaskot.toUpperCase(), '#B4E1EB');
     assert.equal(tema.warnaGelap.latarMaskot.toUpperCase(), '#B4E1EB');
     assert.equal(jalurSaya.TEKS_JALUR_SAYA_V2.kosongJalurJudul, 'Pilihan jalur belum tersedia');
 
     const layar = baca('components/screens/v2/JalurSayaV2.tsx');
-    assert.match(layar, /backgroundColor:\s*warna\.latarMaskot/);
-    assert.match(layar, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/);
+    assert.match(layar, /<HalamanLangit[^>]*pose="eksplorasi"/);
+    assert.match(layar, /<IlustrasiKosong objek="folderDokumen"/);
+    assert.doesNotMatch(layar, /warna\.latarMaskot|mascot-blue\.png/);
     assert.match(layar, /<PlaceholderMemuat baris=\{2\} label=\{T\.memuatLabel\} \/>/);
     assert.match(layar, /<KeadaanGalat judul=\{T\.galatJudul\} pesan=\{T\.galatPesan\} onCobaLagi=\{onCobaLagi\} \/>/);
     assert.match(layar, /<PesanStatus jenis="sukses" berlatar>/);

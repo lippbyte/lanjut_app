@@ -20,6 +20,7 @@ import {
 import { useSesi } from '../../providers/AuthProvider';
 import { color } from '../../theme/tokens';
 import { useTemaV2 } from '../screens/v2/TemaV2Provider';
+import { wordmarkUntukMode } from '../v2/aset';
 
 // Animated di web tidak punya native driver; di Android/iOS animasi jalan di thread native.
 const NATIVE = Platform.OS !== 'web';
@@ -71,7 +72,7 @@ export function PembukaKelinci({ siap }: { siap: boolean }) {
   const [mulaiMs, setMulaiMs] = useState<number | null>(null);
   const muncul = useRef(new Animated.Value(0)).current; // kelinci: 0 → 1
   const munculWordmark = useRef(new Animated.Value(0)).current;
-  const ambang = useRef(new Animated.Value(0)).current; // satu putaran mengambang: 0 → 1, diulang
+  const ambang = useRef(new Animated.Value(0)).current; // satu putaran, termasuk saat pemulihan lambat
   const keluar = useRef(new Animated.Value(0)).current; // seluruh layar pembuka: 0 → 1
   const menutup = useRef(false);
   // Simpul turunan dibuat sekali: membuat ulang tiap render memasang ulang animasi native
@@ -127,9 +128,7 @@ export function PembukaKelinci({ siap }: { siap: boolean }) {
         easing: HALUS_MASUK,
         useNativeDriver: NATIVE,
       }),
-      Animated.loop(
-        Animated.timing(ambang, { toValue: 1, duration: DURASI_MENGAMBANG_MS, easing: Easing.linear, useNativeDriver: NATIVE })
-      ),
+      Animated.timing(ambang, { toValue: 1, duration: DURASI_MENGAMBANG_MS, easing: Easing.linear, useNativeDriver: NATIVE }),
     ]);
     animasi.start();
     return () => animasi.stop();
@@ -170,8 +169,9 @@ export function PembukaKelinci({ siap }: { siap: boolean }) {
             onLoad={() => setGambarSiap(true)}
           />
         </Animated.View>
+        {/* UX Refinement 02: tanpa kapsul. Terang memakai varian transparan turunan aset resmi, gelap aset resmi. */}
         <Animated.View style={{ opacity: munculWordmark, transform: [{ translateY: gerak.naikWordmark }] }}>
-          <Image source={require('../../assets/lanjut-wordmark.png')} style={s.wordmark} resizeMode="contain" accessible={false} />
+          <Image source={wordmarkUntukMode(gelap ? 'gelap' : 'terang', true)} style={s.wordmark} resizeMode="contain" accessible={false} />
         </Animated.View>
       </Animated.View>
     </Animated.View>
@@ -182,7 +182,7 @@ const s = StyleSheet.create({
   layar: { backgroundColor: color.surfacePage, zIndex: 1000, elevation: 1000 },
   tengah: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   kelinci: { width: 112, height: 112 },
-  wordmark: { width: 120, height: 41 }, // berkas 1920×660
+  wordmark: { width: 120, height: 120 * 160 / 452 }, // proporsi aset trimmed 452×160
 });
 
 /** Melapor ke root layout begitu sesi selesai dipulihkan (status bukan lagi 'memuat'). */

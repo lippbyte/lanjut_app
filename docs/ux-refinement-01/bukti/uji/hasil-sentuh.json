@@ -1,0 +1,93 @@
+{
+ "kartu-langkah-berikutnya": {
+  "diam": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "lapisan": 0,
+   "outline": "none 3px",
+   "fokusTerlihat": false,
+   "fokus": false
+  },
+  "ditekan": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "lapisan": 0.111,
+   "outline": "none 3px",
+   "fokusTerlihat": false,
+   "fokus": false
+  },
+  "sesudahBatal": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "lapisan": 0,
+   "outline": "none 3px",
+   "fokusTerlihat": false,
+   "fokus": false
+  },
+  "urlSesudahBatal": "/arah-saya",
+  "batalTidakMengaktifkan": true,
+  "urlSesudahKetuk": "/langkah-saya?sorot=97fba7db-bc13-4f0f-ad66-a73ca8690ba3",
+  "ketukMengaktifkan": true,
+  "sesudahKetuk": null
+ },
+ "baris-pintasan-jelajah": {
+  "diam": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "lapisan": 0,
+   "outline": "none 3px",
+   "fokusTerlihat": false,
+   "fokus": false
+  },
+  "ditekan": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "lapisan": 0.106,
+   "outline": "none 3px",
+   "fokusTerlihat": false,
+   "fokus": false
+  },
+  "sesudahBatal": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "lapisan": 0,
+   "outline": "none 3px",
+   "fokusTerlihat": false,
+   "fokus": false
+  },
+  "urlSesudahBatal": "/arah-saya",
+  "batalTidakMengaktifkan": true,
+  "urlSesudahKetuk": "/discover",
+  "ketukMengaktifkan": true,
+  "sesudahKetuk": null
+ },
+ "tab-arah-saya": {
+  "diam": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "lapisan": 0,
+   "outline": "none 3px",
+   "fokusTerlihat": false,
+   "fokus": false
+  },
+  "ditekan": {
+   "transform": "matrix(0.909693, 0, 0, 0.909693, 0, 0)",
+   "lapisan": 0.108,
+   "outline": "none 3px",
+   "fokusTerlihat": false,
+   "fokus": false
+  },
+  "sesudahBatal": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "lapisan": 0,
+   "outline": "none 3px",
+   "fokusTerlihat": false,
+   "fokus": false
+  },
+  "urlSesudahBatal": "/arah-saya",
+  "batalTidakMengaktifkan": true,
+  "urlSesudahKetuk": "/arah-saya",
+  "ketukMengaktifkan": null,
+  "sesudahKetuk": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "lapisan": 0,
+   "outline": "none 3px",
+   "fokusTerlihat": false,
+   "fokus": true
+  }
+ },
+ "pageerror": 0
+}

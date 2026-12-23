@@ -1,0 +1,449 @@
+[
+ {
+  "rute": "/arah-saya",
+  "label": "Petunjuk dari maskot",
+  "peran": "button",
+  "w": 109,
+  "h": 136,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": false,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [
+   "bawah"
+  ],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Tutup petunjuk",
+  "peran": "button",
+  "w": 48,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Tujuan: Bekerja di dapur. Bekerja",
+  "peran": "button",
+  "w": 350,
+  "h": 146,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": false,
+   "bawah": true,
+   "kiri": false,
+   "kanan": false
+  },
+  "hilang": [
+   "atas",
+   "kiri",
+   "kanan"
+  ],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Langkah berikutnya: Pelajari cara menjaga kebersihan saat mengolah mak",
+  "peran": "button",
+  "w": 350,
+  "h": 132,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": false,
+   "kiri": false,
+   "kanan": false
+  },
+  "hilang": [
+   "bawah",
+   "kiri",
+   "kanan"
+  ],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Semua langkah",
+  "peran": "button",
+  "w": 163,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Jelajah",
+  "peran": "button",
+  "w": 332,
+  "h": 74,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": false,
+   "bawah": false,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [
+   "atas",
+   "bawah"
+  ],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/langkah-saya",
+  "label": "Tambah langkah",
+  "peran": "button",
+  "w": 190,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/langkah-saya",
+  "label": "Semua",
+  "peran": "radio",
+  "w": 110,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/langkah-saya",
+  "label": "Bekerja di dapur",
+  "peran": "radio",
+  "w": 148,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/langkah-saya",
+  "label": "Latih satu resep sampai hasilnya konsisten, lalu catat takarannya",
+  "peran": "checkbox",
+  "w": 310,
+  "h": 114,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/langkah-saya",
+  "label": "Tunda / Hapus: Latih satu resep sampai hasilnya konsisten, lalu catat ",
+  "peran": "button",
+  "w": 48,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/langkah-saya",
+  "label": "Persiapan seleksi PTN (opsional)",
+  "peran": "button",
+  "w": 350,
+  "h": 66,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": false,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [
+   "bawah"
+  ],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/jalur-tujuan",
+  "label": "Melanjutkan Pendidikan",
+  "peran": "checkbox",
+  "w": 110,
+  "h": 132,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/jalur-tujuan",
+  "label": "Panduan Melanjutkan Pendidikan",
+  "peran": "button",
+  "w": 110,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/jalur-tujuan",
+  "label": "Bekerja",
+  "peran": "checkbox",
+  "w": 110,
+  "h": 132,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/jalur-tujuan",
+  "label": "Panduan Bekerja",
+  "peran": "button",
+  "w": 110,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/jalur-tujuan",
+  "label": "Wirausaha",
+  "peran": "checkbox",
+  "w": 110,
+  "h": 132,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/jalur-tujuan",
+  "label": "Tambah tujuan",
+  "peran": "button",
+  "w": 160,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/jalur-tujuan",
+  "label": "Ubah",
+  "peran": "button",
+  "w": 93,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/jalur-tujuan",
+  "label": "Perjalananmu",
+  "peran": "button",
+  "w": 350,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/jejak-waktu",
+  "label": "Langkah Saya",
+  "peran": "button",
+  "w": 165,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/jejak-waktu",
+  "label": "Perkembangan terbaru (2)",
+  "peran": "button",
+  "w": 350,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Lengkapi jalurmu",
+  "peran": "button",
+  "w": 324,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Profil Saya",
+  "peran": "link",
+  "w": 358,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Nama pengguna dan email",
+  "peran": "button",
+  "w": 358,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Ikuti sistem",
+  "peran": "radio",
+  "w": 114,
+  "h": 92,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/discover",
+  "label": "Kuliner",
+  "peran": "button",
+  "w": 350,
+  "h": 234,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ }
+]

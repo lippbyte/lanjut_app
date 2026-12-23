@@ -1,0 +1,197 @@
+{
+ "zona": "Asia/Jakarta",
+ "matriks": [
+  {
+   "no": 1,
+   "nama": "Masuk (UI) dan onboarding",
+   "hasil": "LULUS",
+   "url": "/arah-saya",
+   "langkahBerikutnya": true
+  },
+  {
+   "no": 2,
+   "nama": "Jelajah: kartu bidang (sampul) -> Detail Bidang: tiga jalur setara",
+   "hasil": "LULUS",
+   "tigaJalurTampil": true
+  },
+  {
+   "no": 3,
+   "nama": "Pilih jalur Bekerja -> \"Jadikan tujuan\" -> radio Bekerja terisi otomatis",
+   "hasil": "LULUS",
+   "awal": {
+    "bekerja": "true",
+    "tanpaJalur": "false"
+   }
+  },
+  {
+   "no": 4,
+   "nama": "Simpan tujuan (payload jalur = bekerja)",
+   "hasil": "LULUS",
+   "payloadJalur": "bekerja",
+   "payloadJudul": "Bekerja di dapur"
+  },
+  {
+   "no": 5,
+   "nama": "Tambahkan dua langkah",
+   "hasil": "LULUS",
+   "pesan": "2 langkah ditambahkan"
+  },
+  {
+   "no": 6,
+   "nama": "Arah Saya: tujuan dan langkah berikutnya dalam satu panel",
+   "hasil": "LULUS",
+   "tujuanDanLangkahBerikutnya": true,
+   "jumlahLangkah": "0/2 langkah"
+  },
+  {
+   "no": 7,
+   "nama": "Langkah Saya: opsi lipat, lalu selesaikan satu langkah (umpan penyelesaian)",
+   "hasil": "LULUS",
+   "aksiTampilSaatDibuka": true,
+   "sebelum": "false",
+   "sesudah": "true",
+   "progres": "1 dari 2 selesai"
+  },
+  {
+   "no": 8,
+   "nama": "Jejak Waktu: penyelesaian tampil dengan tanggal lokal yang benar",
+   "hasil": "LULUS",
+   "kalimat": true,
+   "labelTanggalLokal": "23 Desember 2026",
+   "jumlah": 1,
+   "tujuanDitulis": true
+  },
+  {
+   "no": 9,
+   "nama": "Muat ulang: penyelesaian dan Jejak Waktu tetap",
+   "hasil": "LULUS",
+   "jumlah": 1
+  },
+  {
+   "no": 10,
+   "nama": "Batalkan penyelesaian: peristiwa hilang; selesaikan ulang: tepat satu entri",
+   "hasil": "LULUS",
+   "setelahBatal": {
+    "checkbox": "false",
+    "penyelesaian": 0
+   },
+   "setelahUlang": {
+    "penyelesaian": 1
+   }
+  },
+  {
+   "no": 11,
+   "nama": "Jalur Saya: tujuan bertanda Bekerja tetap \"belum dipilih\" (memilih jalur = ketukan siswa), lalu \"Pilih jalur ini\" menandai Bekerja; tanpa luapan",
+   "hasil": "LULUS",
+   "sebelumDipilih": {
+    "melanjutkan": "false",
+    "bekerja": "false",
+    "wirausaha": "false"
+   },
+   "setelahDipilih": {
+    "melanjutkan": "false",
+    "bekerja": "true",
+    "wirausaha": "false"
+   },
+   "tujuanBertandaBelumDipilihLaluTidak": true,
+   "luapan": {
+    "sebelum": {
+     "sw": 390,
+     "cw": 390
+    },
+    "sesudah": {
+     "sw": 390,
+     "cw": 390
+    }
+   }
+  },
+  {
+   "no": 12,
+   "nama": "Jejak Waktu: garis waktu berikon, simpul tidak dibacakan, penyelesaian satu entri",
+   "hasil": "LULUS",
+   "butir": 3,
+   "penyelesaianAda": true,
+   "simpulBerikon": true,
+   "simpulDisembunyikan": true,
+   "teks": "23 Desember 2026 Menyelesaikan langkah \"Latih satu resep sampai hasilnya konsisten, lalu catat takarannya\" untuk tujuan \"Bekerja di dapur\""
+  },
+  {
+   "no": 13,
+   "nama": "Masuk lagi di konteks peramban baru: tujuan, jalur, langkah, dan penyelesaian tetap",
+   "hasil": "LULUS",
+   "jalurBekerja": "true",
+   "langkah": [
+    [
+     "Latih satu resep sampai ",
+     "true"
+    ],
+    [
+     "Pelajari cara menjaga ke",
+     "false"
+    ]
+   ],
+   "penyelesaianDiJejakWaktu": true,
+   "pageerror": 0
+  },
+  {
+   "no": 14,
+   "nama": "Konten panjang: langkah buatan sendiri berjudul panjang tidak meluap di Langkah Saya, Arah Saya, dan Jejak Waktu",
+   "hasil": "LULUS",
+   "judulPanjangKarakter": 128,
+   "luapan": {
+    "langkahSaya": {
+     "sw": 390,
+     "cw": 390
+    },
+    "arahSaya": {
+     "sw": 390,
+     "cw": 390
+    },
+    "jejakWaktu": {
+     "sw": 390,
+     "cw": 390
+    }
+   },
+   "tampilDiArahSaya": true,
+   "tampilDiJejakWaktu": true
+  }
+ ],
+ "pageerror": [],
+ "api": [
+  "POST /auth/masuk 200",
+  "GET /konten/linimasa 200",
+  "GET /tujuan 200",
+  "GET /jalur-minat 200",
+  "GET /butir-pribadi 200",
+  "GET /jalur-minat/saya 200",
+  "GET /kemajuan 200",
+  "GET /konten/checklist 200",
+  "GET /persetujuan/saya 200",
+  "GET /discover/refleksi 200",
+  "GET /discover/kartu 200",
+  "POST /tujuan 201",
+  "POST /butir-pribadi 201",
+  "GET /konten/prodi 200",
+  "GET /konten/mapel 200",
+  "PUT /butir-pribadi/4c167e7b-1fab-4449-af1b-9736e13972a6/selesai 200",
+  "GET /tujuan/perjalanan 200",
+  "GET /auth/saya 200",
+  "DELETE /butir-pribadi/4c167e7b-1fab-4449-af1b-9736e13972a6/selesai 200",
+  "POST /jalur-minat/saya 201",
+  "PUT /butir-pribadi/b9a9508b-ad20-4b91-a439-9ac1d80297ef/selesai 200",
+  "PUT /butir-pribadi/ea18d076-68b6-4377-aa44-b84bfc4d9055/selesai 200"
+ ],
+ "mutasi": [
+  "POST /auth/masuk",
+  "POST /tujuan",
+  "POST /butir-pribadi",
+  "POST /butir-pribadi",
+  "PUT /butir-pribadi/4c167e7b-1fab-4449-af1b-9736e13972a6/selesai",
+  "DELETE /butir-pribadi/4c167e7b-1fab-4449-af1b-9736e13972a6/selesai",
+  "PUT /butir-pribadi/4c167e7b-1fab-4449-af1b-9736e13972a6/selesai",
+  "POST /jalur-minat/saya",
+  "POST /butir-pribadi",
+  "PUT /butir-pribadi/b9a9508b-ad20-4b91-a439-9ac1d80297ef/selesai",
+  "PUT /butir-pribadi/ea18d076-68b6-4377-aa44-b84bfc4d9055/selesai"
+ ]
+}

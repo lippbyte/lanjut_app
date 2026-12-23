@@ -1,0 +1,266 @@
+{
+ "viewport": "390x844",
+ "akun": "b",
+ "kontrol": [
+  {
+   "rute": "/arah-saya",
+   "label": "Tujuan: Bekerja di dapur. Bekerja",
+   "peran": "button",
+   "w": 350,
+   "h": 146,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 1,
+   "latarBerganti": false
+  },
+  {
+   "rute": "/arah-saya",
+   "label": "Langkah berikutnya: Pelajari cara menjaga ke",
+   "peran": "button",
+   "w": 350,
+   "h": 132,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 1,
+   "latarBerganti": false
+  },
+  {
+   "rute": "/arah-saya",
+   "label": "Arah Saya",
+   "peran": "link",
+   "w": 71,
+   "h": 76,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(0.9, 0, 0, 0.9, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 0.9,
+   "latarBerganti": false
+  },
+  {
+   "rute": "/arah-saya",
+   "label": "Jelajah",
+   "peran": "link",
+   "w": 71,
+   "h": 76,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(0.9, 0, 0, 0.9, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 0.9,
+   "latarBerganti": false
+  },
+  {
+   "rute": "/arah-saya",
+   "label": "Langkah Saya",
+   "peran": "link",
+   "w": 71,
+   "h": 76,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(0.9, 0, 0, 0.9, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 0.9,
+   "latarBerganti": false
+  },
+  {
+   "rute": "/arah-saya",
+   "label": "Jejak Waktu",
+   "peran": "link",
+   "w": 71,
+   "h": 76,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(0.9, 0, 0, 0.9, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 0.9,
+   "latarBerganti": false
+  },
+  {
+   "rute": "/arah-saya",
+   "label": "Jalur Saya",
+   "peran": "link",
+   "w": 71,
+   "h": 76,
+   "diam": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "hover": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.06
+   },
+   "tekan": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(0.9, 0, 0, 0.9, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0.12
+   },
+   "sesudah": {
+    "latar": "rgba(0, 0, 0, 0)",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "outline": "none 3px",
+    "lapisanRadius": "16px",
+    "lapisanOpacity": 0
+   },
+   "skalaTekan": 0.9,
+   "latarBerganti": false
+  }
+ ],
+ "galatHalaman": []
+}

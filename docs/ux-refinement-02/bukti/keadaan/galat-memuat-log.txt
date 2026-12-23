@@ -1,0 +1,7 @@
+[09:13:45] muatan normal pertama (bundel masuk ke cache peramban)
+[09:13:52] jaringan diperlambat: latensi 2500 ms, 600 KB/s
+[09:14:08] arah-saya : kerangka terlihat 7502 ms setelah mulai; label = "Memuat Arah Saya" ; jumlah aria-busy = 2
+[09:14:29] langkah-saya : kerangka terlihat 7526 ms setelah mulai; label = "Memuat Langkah Saya" ; jumlah aria-busy = 2
+[09:14:48] jejak-waktu : kerangka terlihat 7623 ms setelah mulai; label = "Memuat Jejak Waktu" ; jumlah aria-busy = 2
+[09:15:07] jalur-saya : kerangka terlihat 7588 ms setelah mulai; label = "Memuat Jalur Saya" ; jumlah aria-busy = 2
+[09:15:07] pageerror 0

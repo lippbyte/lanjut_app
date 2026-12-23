@@ -2,11 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { useCallback } from 'react';
 
-import { type ApiError, apiFetch } from '../api/client';
+import { ApiError, apiFetch } from '../api/client';
 import type { DaftarTujuan, JalurMinat, PeristiwaPerjalanan, PilihanJalur, Tujuan, VersiTujuan } from '../api/types';
 import { jalurTujuanAktif, navigasiV2Aktif } from '../lib/fiturApp';
 import { keadaanData, type BadanTujuan, type KeadaanData } from '../lib/jalurSayaV2';
+import { PESAN_RESPONS_TIDAK_SAH_TUJUAN } from '../lib/responsSah';
 import { useSesi } from '../providers/AuthProvider';
+import { ambilJalurTujuanSah } from './ambilResponsSah';
 
 // Kunci cache identik dengan v1 (`['jalur_tujuan']`) sehingga ikut dibersihkan AuthProvider saat sesi berganti.
 // Sengaja tidak mengimpor `hooks/useJalurTujuan.ts` agar isolasi pengimpor LANJUT_023 di `jalur-tujuan-app.test.js` tetap utuh.
@@ -18,7 +20,10 @@ function useAmbilV2<T>(subkunci: string, ruteApi: string, aktif = true) {
   const { token } = useSesi();
   return useQuery<T, ApiError>({
     queryKey: [...KUNCI, subkunci],
-    queryFn: () => apiFetch<T>(ruteApi, { token: token! }),
+    queryFn: async () => {
+      // Pemeriksa dipakai bersama useArahSaya/useJejakWaktuV2/useLangkahSayaV2 (kunci cache sama).
+      return ambilJalurTujuanSah<T>(subkunci, ruteApi, token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN);
+    },
     enabled: FITUR_AKTIF && !!token && aktif,
     retry: false,
   });

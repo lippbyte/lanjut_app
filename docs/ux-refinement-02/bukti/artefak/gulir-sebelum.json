@@ -1,0 +1,144 @@
+[
+ {
+  "label": "Latih satu resep sampai hasilnya konsist",
+  "titik": [
+   {
+    "t": 40,
+    "fase": "diam",
+    "skrolTop": 0,
+    "lapisan": 0,
+    "opasitasKontrol": 1,
+    "transform": "matrix(1, 0, 0, 1, 0, 0)"
+   },
+   {
+    "t": 100,
+    "fase": "diam",
+    "skrolTop": 0,
+    "lapisan": 0.014,
+    "opasitasKontrol": 1,
+    "transform": "matrix(1, 0, 0, 1, 0, 0)"
+   },
+   {
+    "t": 160,
+    "fase": "diam",
+    "skrolTop": 0,
+    "lapisan": 0.12,
+    "opasitasKontrol": 1,
+    "transform": "matrix(1, 0, 0, 1, 0, 0)"
+   },
+   {
+    "t": 2,
+    "fase": "geser",
+    "skrolTop": 13,
+    "lapisan": 0.12,
+    "opasitasKontrol": 1,
+    "transform": "matrix(1, 0, 0, 1, 0, 0)"
+   },
+   {
+    "t": 5,
+    "fase": "geser",
+    "skrolTop": 55,
+    "lapisan": 0.002,
+    "opasitasKontrol": 1,
+    "transform": "matrix(1, 0, 0, 1, 0, 0)"
+   },
+   {
+    "t": 8,
+    "fase": "geser",
+    "skrolTop": 69,
+    "lapisan": 0,
+    "opasitasKontrol": 1,
+    "transform": "matrix(1, 0, 0, 1, 0, 0)"
+   }
+  ],
+  "awal": {
+   "skrolTop": 0,
+   "lapisan": 0,
+   "opasitasKontrol": 1,
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  "sesudahGeser": {
+   "skrolTop": 69,
+   "lapisan": 0,
+   "opasitasKontrol": 1,
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  "sesudahLepas": {
+   "skrolTop": 69,
+   "lapisan": 0,
+   "opasitasKontrol": 1,
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  }
+ },
+ {
+  "label": "Persiapan seleksi PTN (opsional)",
+  "titik": [
+   {
+    "t": 40,
+    "fase": "diam",
+    "skrolTop": 69,
+    "lapisan": 0,
+    "opasitasKontrol": 1,
+    "transform": "matrix(1, 0, 0, 1, 0, 0)"
+   },
+   {
+    "t": 100,
+    "fase": "diam",
+    "skrolTop": 69,
+    "lapisan": 0.088,
+    "opasitasKontrol": 1,
+    "transform": "matrix(0.981703, 0, 0, 0.981703, 0, 0)"
+   },
+   {
+    "t": 160,
+    "fase": "diam",
+    "skrolTop": 69,
+    "lapisan": 0.12,
+    "opasitasKontrol": 1,
+    "transform": "matrix(0.975, 0, 0, 0.975, 0, 0)"
+   },
+   {
+    "t": 2,
+    "fase": "geser",
+    "skrolTop": 69,
+    "lapisan": 0.12,
+    "opasitasKontrol": 1,
+    "transform": "matrix(0.975, 0, 0, 0.975, 0, 0)"
+   },
+   {
+    "t": 5,
+    "fase": "geser",
+    "skrolTop": 69,
+    "lapisan": 0.12,
+    "opasitasKontrol": 1,
+    "transform": "matrix(0.975, 0, 0, 0.975, 0, 0)"
+   },
+   {
+    "t": 8,
+    "fase": "geser",
+    "skrolTop": 69,
+    "lapisan": 0.12,
+    "opasitasKontrol": 1,
+    "transform": "matrix(0.975, 0, 0, 0.975, 0, 0)"
+   }
+  ],
+  "awal": {
+   "skrolTop": 69,
+   "lapisan": 0,
+   "opasitasKontrol": 1,
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  "sesudahGeser": {
+   "skrolTop": 69,
+   "lapisan": 0.12,
+   "opasitasKontrol": 1,
+   "transform": "matrix(0.975, 0, 0, 0.975, 0, 0)"
+  },
+  "sesudahLepas": {
+   "skrolTop": 69,
+   "lapisan": 0,
+   "opasitasKontrol": 1,
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  }
+ }
+]

@@ -527,7 +527,8 @@ describe('Teks, aksesibilitas, reduce motion, dan tombol kembali', () => {
     assert.match(tb, /<IkonTab nama=\{t\.ikon\} terisi=\{sedang\} warnaIkon=\{warnaIkon\} \/>/);
     assert.match(tb, /<Teks[\s\S]*?>\s*\{t\.label\}\s*<\/Teks>/, 'tab harus menampilkan label teks, bukan hanya ikon');
     assert.match(tb, /fontFamily: keluargaHuruf\.judulTebal/);
-    assert.match(tb, /<PilIkon aktif=\{sedang\}>/);
+    // UX Refinement 02: umpan tekan tab duduk di kapsul ikon, jadi PilIkon juga menerima keadaan tekan dan hover dari Sentuh.
+    assert.match(tb, /<PilIkon aktif=\{sedang\} ditekan=\{ditekan\} hover=\{hover\}>/);
     assert.doesNotMatch(tb, /\b(Pressable|TouchableOpacity|TouchableHighlight)\b/);
     assert.doesNotMatch(tb, /peran="tab"/);
     assert.equal((tb.match(/peran="link"/g) || []).length, 1);

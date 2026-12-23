@@ -1,17 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiFetch } from '../api/client';
+import { apiFetch, type ApiError } from '../api/client';
 import type { Kemajuan } from '../api/types';
+import { kemajuanSah, PESAN_RESPONS_TIDAK_SAH_KEMAJUAN } from '../lib/responsSah';
 import { useSesi } from '../providers/AuthProvider';
+import { ambilResponsSah } from './ambilResponsSah';
 
 const KUNCI = ['kemajuan'] as const;
 
 // F5 — centang Daftar Periksa milik akun (kemajuan.rute.js, dijaga wajibLogin).
 export function useKemajuan() {
   const { token } = useSesi();
-  return useQuery({
+  return useQuery<Kemajuan[], ApiError>({
     queryKey: KUNCI,
-    queryFn: () => apiFetch<Kemajuan[]>('/kemajuan', { token: token! }),
+    // Larik yang tidak sesuai kontrak (`{}`, `[null]`) ditolak sebagai galat RESPONS_TIDAK_SAH
+    // (Task 05C.1, REV05C-02), bukan dibaca sebagai "belum ada yang dicentang".
+    queryFn: () => ambilResponsSah<Kemajuan[]>('/kemajuan', token!, kemajuanSah, PESAN_RESPONS_TIDAK_SAH_KEMAJUAN),
     enabled: !!token,
   });
 }

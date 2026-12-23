@@ -76,6 +76,20 @@ export function pilihPesanMaskot(k: KonteksMaskot): PesanMaskot | null {
   return { id: 'langkah-siap', teks: TEKS_MASKOT.langkahSiap };
 }
 
+/** Pose kelinci pendamping (redesain 01D). Dipilih dari data, bukan acak, supaya posenya punya arti. */
+export type PoseMaskot = 'menyapa' | 'eksplorasi' | 'piala';
+
+/**
+ * `piala`: langkah baru saja selesai atau semuanya selesai. `eksplorasi`: belum ada tujuan dan belum ada langkah.
+ * Selain itu (termasuk memuat dan galat) `menyapa`.
+ */
+export function pilihPose(k: KonteksMaskot): PoseMaskot {
+  if (k.memuat || k.galat) return 'menyapa';
+  if (k.baruSelesai || (k.sumberLangkah === null && k.sebabKosong === 'selesai')) return 'piala';
+  if (!k.adaTujuan && k.sumberLangkah === null) return 'eksplorasi';
+  return 'menyapa';
+}
+
 export const kunciPetunjukMaskot = (penggunaId: string) => `lanjut.maskot.v2:${penggunaId}`;
 
 /** Nilai tersimpan: 'mati' bila siswa mematikan petunjuk; apa pun selain itu berarti menyala. */

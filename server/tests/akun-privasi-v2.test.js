@@ -99,10 +99,14 @@ describe('Saklar mati vs menyala, isolasi v1, dan dua jalan menuju Akun & Privas
     assert.doesNotMatch(baca('components/screens/AkunScreen.tsx'), /AkunPrivasiV2|useTemaV2|navigasiV2Aktif/);
     assert.doesNotMatch(baca('components/screens/HapusAkunScreen.tsx'), /HapusAkunV2|useTemaV2|navigasiV2Aktif/);
 
-    // AppShellV2 tidak menggandakan kartu PilihModeTampilanV2 saat AkunPrivasiV2 aktif
+    // Tema mengikuti identitas di dalam akun pilot. Cabang kelola tetap terpisah dan didahulukan.
     const shell = baca('components/screens/v2/AppShellV2.tsx');
-    assert.match(shell, /const tampilPilihMode = modeGelap && pathname === '\/akun';/);
-    assert.match(shell, /\{tampilPilihMode && !SAKLAR\.kelolaDataAkun \?/);
+    assert.doesNotMatch(shell, /<PilihModeTampilanV2/);
+    assert.match(rAkun, /return <AkunPrivasiV2 \/>;\s*if \(navigasiV2Aktif\(extra\)\) return <AkunScreen tampilan=\{TampilanAkunV2\} \/>;\s*return <AkunScreen \/>;/);
+    const pilot = baca('components/screens/v2/TampilanAkunV2.tsx');
+    assert.equal((pilot.match(/<PilihModeTampilanV2 \/>/g) ?? []).length, 1);
+    assert.doesNotMatch(pilot, /BagianDataSaya|useUnduhDataSaya|\/hapus-akun/);
+    assert.match(baca('components/screens/v2/PilihModeTampilanV2.tsx'), /if \(!saklarAktif\) return null;/);
   });
 
   test('Akun & Privasi dijangkau 1 ketukan dari AppBar Mobile & Sidebar Desktop, dan dari Profil Eksplorasi saat Jelajah menyala', () => {

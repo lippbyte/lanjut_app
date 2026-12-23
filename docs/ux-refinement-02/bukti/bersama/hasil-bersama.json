@@ -1,0 +1,66 @@
+[
+ {
+  "nama": "tidak-ada",
+  "tema": "light",
+  "urlAwal": "/halaman-yang-tidak-ada",
+  "urlTampil": "/halaman-yang-tidak-ada",
+  "teks": "Halaman tidak ditemukan Alamat yang kamu buka tidak tersedia atau fiturnya belum diaktifkan. Ke halaman Masuk",
+  "tombol": 1,
+  "tekan": {
+   "label": "Ke halaman Masuk",
+   "lebar": 292,
+   "tinggi": 48,
+   "urlSesudah": "/halaman-yang-tidak-ada"
+  },
+  "luapan": false,
+  "pageerror": 0
+ },
+ {
+  "nama": "masuk-google",
+  "tema": "light",
+  "urlAwal": "/masuk-google",
+  "urlTampil": "/masuk-google",
+  "teks": "Masuk dengan Google Masuk dengan Google belum berhasil. Coba lagi dari layar Masuk. Kamu juga bisa masuk dengan kata sandi atau kode email. Kembali ke Masuk",
+  "tombol": 1,
+  "tekan": {
+   "label": "Kembali ke Masuk",
+   "lebar": 342,
+   "tinggi": 48,
+   "urlSesudah": "/masuk-google"
+  },
+  "luapan": false,
+  "pageerror": 0
+ },
+ {
+  "nama": "tidak-ada",
+  "tema": "dark",
+  "urlAwal": "/halaman-yang-tidak-ada",
+  "urlTampil": "/halaman-yang-tidak-ada",
+  "teks": "Halaman tidak ditemukan Alamat yang kamu buka tidak tersedia atau fiturnya belum diaktifkan. Ke halaman Masuk",
+  "tombol": 1,
+  "tekan": {
+   "label": "Ke halaman Masuk",
+   "lebar": 292,
+   "tinggi": 48,
+   "urlSesudah": "/halaman-yang-tidak-ada"
+  },
+  "luapan": false,
+  "pageerror": 0
+ },
+ {
+  "nama": "masuk-google",
+  "tema": "dark",
+  "urlAwal": "/masuk-google",
+  "urlTampil": "/masuk-google",
+  "teks": "Masuk dengan Google Masuk dengan Google belum berhasil. Coba lagi dari layar Masuk. Kamu juga bisa masuk dengan kata sandi atau kode email. Kembali ke Masuk",
+  "tombol": 1,
+  "tekan": {
+   "label": "Kembali ke Masuk",
+   "lebar": 342,
+   "tinggi": 48,
+   "urlSesudah": "/masuk-google"
+  },
+  "luapan": false,
+  "pageerror": 0
+ }
+]

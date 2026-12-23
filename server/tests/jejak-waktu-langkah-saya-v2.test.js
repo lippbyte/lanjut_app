@@ -380,7 +380,7 @@ describe('Langkah Saya v2: kontrak API kemajuan, progres 0/sebagian/semua, dan b
 
 // ---------------------------------------------------------------------------------------------
 describe('Keadaan kosong (maskot #B4E1EB dua mode), memuat, galat, aksesibilitas, 40 kata, dan token', () => {
-  test('Keputusan 24 Nov: token latarMaskot #B4E1EB di mode terang & gelap, dipakai di ArahSayaV2, JejakWaktuV2, dan LangkahSayaV2', () => {
+  test('Token latarMaskot di Arah Saya tetap utuh, Langkah dan Jejak memakai satu kelinci di kepala dan objek pada kartu kosong', () => {
     assert.equal(tema.warnaTerang.latarMaskot.toUpperCase(), '#B4E1EB');
     assert.equal(tema.warnaGelap.latarMaskot.toUpperCase(), '#B4E1EB');
     assert.ok('latarMaskot' in tema.WARNA_DEKORATIF);
@@ -392,8 +392,15 @@ describe('Keadaan kosong (maskot #B4E1EB dua mode), memuat, galat, aksesibilitas
     ]) {
       // Restore v1: keadaan kosong, kerangka memuat, dan bilah progres Arah Saya pindah ke ArahSayaUI.
       const s = baca(rel) + (rel.endsWith('ArahSayaV2.tsx') ? baca('components/screens/v2/ArahSayaUI.tsx') : '');
-      assert.match(s, /backgroundColor:\s*warna\.latarMaskot/, `${rel} wajib memakai warna.latarMaskot pada lingkaran maskot`);
-      assert.match(s, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/, `${rel} wajib memakai aset maskot asli`);
+      if (rel.endsWith('ArahSayaV2.tsx')) {
+        assert.match(s, /backgroundColor:\s*warna\.latarMaskot/);
+        assert.match(s, /require\('\.\.\/\.\.\/\.\.\/assets\/mascot-blue\.png'\)/);
+      } else {
+        assert.doesNotMatch(s, /warna\.latarMaskot|mascot-blue\.png/);
+        assert.match(s, rel.includes('Jejak') ? /<IlustrasiKosong objek="kalenderChecklist"/ : /<IlustrasiKosong objek="tabletPena"/);
+        assert.match(s, /<View style=\{s\.aksiKosong\}>\s*<Tombol/);
+        assert.match(s, /aksiKosong: \{ alignItems: 'center'/);
+      }
       assert.match(s, /<PlaceholderMemuat/, `${rel} wajib punya kerangka memuat`);
       assert.match(s, /<KeadaanGalat[\s\S]*onCobaLagi=\{data\.muatUlang\}/, `${rel} wajib punya KeadaanGalat + Coba lagi`);
     }

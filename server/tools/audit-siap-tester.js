@@ -110,7 +110,9 @@ function auditKontras() {
   const kebRuteSrc = baca('app/kebijakan-privasi.tsx');
   const terimaRuteSrc = baca('app/(app)/terima-kebijakan.tsx');
 
-  const modalPakaiV2Gelap = /mode === 'gelap'\s*\?\s*<IsiKebijakanV2\s*\/>/.test(daftarSrc);
+  // Di pilot, modal memakai isi v2 langsung untuk kedua tema.
+  const modalPakaiV2Gelap = /function ModalKebijakanV2\b[\s\S]*?\n\s*<IsiKebijakanV2\s*\/>/.test(daftarSrc)
+    && !/<IsiKebijakan\s*\/>/.test(daftarSrc);
   const latarModalGelap = warnaGelap.halaman;
   const tintaModalGelap = modalPakaiV2Gelap
     ? [

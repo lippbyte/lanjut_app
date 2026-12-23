@@ -1,49 +1,58 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Animated, BackHandler, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
-import { useResponsifV2 } from '../../../hooks/useResponsifV2';
+import { useRuangMasuk } from '../../../hooks/useRuangMasuk';
 import { gerakBoleh } from '../../../lib/kurangiGerak';
 import { LEBAR_KARTU_AUTH_V2 } from '../../../lib/responsifV2';
 import { elevasi, garis, gerak, radius, ruang, tataLetak } from '../../../theme/v2';
-import { useTemaV2 } from '../../../theme/v2/konteks';
+import { GayaHurufV1, useTemaV2 } from '../../../theme/v2/konteks';
 import { useDalamDialogV2 } from './DialogV2';
+import { LangitMasukV2, type PoseMasuk } from './LangitMasukV2';
+
+/** Biarkan navigator menangani tombol kembali ketika sudah di tahap pertama. */
+export function useKembaliMasuk(kembali?: () => void, sibuk = false) {
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !kembali) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!sibuk) kembali();
+      return true;
+    });
+    return () => sub.remove();
+  }, [kembali, sibuk]);
+}
 
 const NATIVE = Platform.OS !== 'web';
 const [x1, y1, x2, y2] = gerak.kurva.standar;
 
-/**
- * Kerangka layar alur masuk v2 (LANJUT_030, dua mode LANJUT_031b, responsif LANJUT_045):
- * - Mobile (< 768 px): kolom maksimal 420 pt dengan area aksi tetap di bawah.
- * - Tablet & Desktop (>= 768 px): kartu formulir terpusat (maks 520 px) yang tenang dengan
- *   aksi menempel rapi di dasar kartu; bila berada di dalam dialog (`dalamDialog`), tampil datar.
- * `kunciLangkah` berubah → isi memudar masuk singkat; gerak ini mati saat "Kurangi gerakan".
- */
+/** Kolom formulir dan aksi memakai bingkai yang sama di semua gerbang pilot. */
 export function KerangkaV2({
   children,
+  pose = 'menyapa',
   aksi,
   kunciLangkah,
   dalamDialog = false,
   padatAksi = false,
 }: {
   children: React.ReactNode;
+  pose?: PoseMasuk;
   aksi?: React.ReactNode;
   kunciLangkah?: string;
   dalamDialog?: boolean;
   padatAksi?: boolean;
 }) {
   const { mode, warna } = useTemaV2();
-  const { pakaiSidebar, tinggi } = useResponsifV2();
+  const { desktop, tinggi, top, bottom, left, right, fontScale, batasKeyboard, lanskapPendek } = useRuangMasuk();
   const dalamKonteksDialog = useDalamDialogV2();
-  const { top, bottom } = useSafeAreaInsets();
   const kurangiGerak = useKurangiGerak();
   const muncul = useRef(new Animated.Value(1)).current;
   const gulir = useRef<ScrollView>(null);
   const langkahSebelumnya = useRef(kunciLangkah);
 
   useEffect(() => {
-    gulir.current?.scrollTo({ y: 0, animated: false });
+    if (langkahSebelumnya.current !== kunciLangkah) {
+      gulir.current?.scrollTo({ y: 0, animated: false });
+    }
     if (!gerakBoleh(kurangiGerak)) {
       muncul.setValue(1);
       langkahSebelumnya.current = kunciLangkah;
@@ -55,123 +64,75 @@ export function KerangkaV2({
     const a = Animated.timing(muncul, { toValue: 1, duration: gerak.durasi.standar, easing: Easing.bezier(x1, y1, x2, y2), useNativeDriver: NATIVE });
     a.start();
     return () => a.stop();
-    // Hanya saat langkah berganti.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kunciLangkah]);
+  }, [kunciLangkah, kurangiGerak, muncul]);
 
   const diDalamDialog = dalamDialog || dalamKonteksDialog;
-  const kartuDesktop = pakaiSidebar && !diDalamDialog;
-
-  if (kartuDesktop) {
-    return (
-      <KeyboardAvoidingView
-        style={StyleSheet.flatten([s.akar, { backgroundColor: warna.halaman }])}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          ref={gulir}
-          style={StyleSheet.flatten([s.akar, { backgroundColor: warna.halaman }])}
-          contentContainerStyle={StyleSheet.flatten([
-            s.gulirDesktop,
-            { paddingTop: top + ruang.r4, paddingBottom: bottom + ruang.r4 },
-          ])}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View
-            style={StyleSheet.flatten([
-              s.kartuDesktop,
-              mode === 'terang' ? elevasi.angkat : elevasi.datar,
-              {
-                backgroundColor: warna.permukaan,
-                borderColor: warna.garisHalus,
-              },
-            ])}
-          >
-            <Animated.View style={StyleSheet.flatten([s.isiKartuDesktop, { opacity: muncul }])}>
-              {children}
-            </Animated.View>
-            {aksi ? (
-              <View style={StyleSheet.flatten([s.aksiKartuDesktop, { borderTopColor: warna.garisHalus }])}>
-                {aksi}
-              </View>
-            ) : null}
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    );
-  }
+  const kartuDesktop = desktop && !diDalamDialog;
 
   const layarPendek = !kartuDesktop && tinggi > 0 && tinggi < 580;
-  const footerDalamGulir = layarPendek || (!kartuDesktop && padatAksi && tinggi > 0 && tinggi < 680);
+  const footerDalamGulir = layarPendek || kartuDesktop || diDalamDialog || padatAksi || fontScale > 1.15;
+  const tinggiLangit = top + (tinggi < 680 ? ruang.r8 + ruang.r3 : Math.min(tinggi * 0.19, ruang.r8 * 2 + ruang.r5));
+  const insetAtas = diDalamDialog ? 0 : top;
+  const insetBawah = diDalamDialog ? 0 : bottom;
+  const tombol = aksi ? <View style={s.aksi}>{aksi}</View> : null;
 
   return (
-    <KeyboardAvoidingView style={StyleSheet.flatten([s.akar, { backgroundColor: warna.halaman }])} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView
-        ref={gulir}
-        style={StyleSheet.flatten([s.akar, { backgroundColor: warna.halaman }])}
-        contentContainerStyle={StyleSheet.flatten([
-          s.gulir,
-          { paddingTop: top + ruang.r2, paddingBottom: footerDalamGulir ? bottom + ruang.r3 : ruang.r3 },
-        ])}
-        keyboardShouldPersistTaps="handled"
+    <GayaHurufV1>
+      <KeyboardAvoidingView
+        style={[s.akar, !diDalamDialog && batasKeyboard, { backgroundColor: kartuDesktop ? warna.permukaan : warna.halaman, paddingLeft: left, paddingRight: right }]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Animated.View
-          style={StyleSheet.flatten([
-            s.kolom,
-            diDalamDialog && s.kolomDialog,
-            { opacity: muncul },
-          ])}
+        <ScrollView ref={gulir} style={s.akar}
+          contentContainerStyle={[s.gulir, kartuDesktop && s.gulirDesktop,
+            kartuDesktop && { paddingTop: top + ruang.r4, paddingBottom: bottom + ruang.r4 }]}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
         >
-          {children}
-          {aksi && footerDalamGulir ? (
-            <View style={StyleSheet.flatten([s.aksiDalamGulir, { borderTopColor: warna.garisHalus }])}>
-              {aksi}
+          <View style={[kartuDesktop ? s.desktop : s.mobile, kartuDesktop && {
+            backgroundColor: warna.halaman, borderColor: warna.garisHalus,
+          }, kartuDesktop && (mode === 'terang' ? elevasi.angkat : elevasi.datar)]}>
+            {!diDalamDialog && !layarPendek ? (
+              <LangitMasukV2 pose={pose} samping={kartuDesktop} tinggi={tinggiLangit} atas={kartuDesktop ? 0 : top} />
+            ) : null}
+            <View style={[s.lembar, { backgroundColor: warna.halaman },
+              kartuDesktop ? s.formDesktop : !diDalamDialog && !layarPendek && s.berlangit,
+              !kartuDesktop && { paddingTop: layarPendek ? insetAtas + ruang.r1 : ruang.r2,
+                paddingBottom: ruang.r2 + (footerDalamGulir ? insetBawah : 0) }]}>
+              <View style={[s.kolom, tinggi < 680 && s.rapat, layarPendek && s.pendek,
+                lanskapPendek && s.lanskap, (kartuDesktop || diDalamDialog) && s.lebar]}>
+                <Animated.View style={[s.isi, tinggi < 680 && s.rapat, layarPendek && s.pendek, { opacity: muncul }]}>{children}</Animated.View>
+                {footerDalamGulir ? tombol : null}
+              </View>
             </View>
-          ) : null}
-        </Animated.View>
-      </ScrollView>
-      {aksi && !footerDalamGulir ? (
-        <View
-          style={StyleSheet.flatten([
-            s.aksi,
-            { borderTopColor: warna.garisHalus, backgroundColor: warna.halaman, paddingBottom: bottom + ruang.r2 },
-          ])}
-        >
-          <View style={StyleSheet.flatten([s.kolomAksi, diDalamDialog && s.kolomDialog])}>{aksi}</View>
-        </View>
-      ) : null}
-    </KeyboardAvoidingView>
+          </View>
+        </ScrollView>
+        {!footerDalamGulir && tombol ? (
+          <View style={[s.kaki, { borderTopColor: warna.garisHalus, paddingBottom: insetBawah + ruang.r2 }]}>
+            <View style={s.kolom}>{tombol}</View>
+          </View>
+        ) : null}
+      </KeyboardAvoidingView>
+    </GayaHurufV1>
   );
 }
 
 const s = StyleSheet.create({
   akar: { flex: 1 },
-  gulir: { flexGrow: 1, paddingBottom: ruang.r3 },
-  gulirDesktop: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: ruang.r3,
-  },
-  kartuDesktop: {
-    width: '100%',
-    maxWidth: LEBAR_KARTU_AUTH_V2,
-    borderRadius: radius.besar,
-    borderWidth: garis.tipis,
-    padding: ruang.r4,
-    gap: ruang.r3,
-  },
-  isiKartuDesktop: {
-    gap: ruang.r3,
-  },
-  aksiKartuDesktop: {
-    borderTopWidth: garis.tipis,
-    paddingTop: ruang.r3,
-    gap: ruang.r1,
-  },
-  kolom: { width: '100%', maxWidth: tataLetak.lebarMaks, alignSelf: 'center', gap: ruang.r3, paddingHorizontal: ruang.tepi },
-  kolomDialog: { maxWidth: LEBAR_KARTU_AUTH_V2 },
-  aksi: { borderTopWidth: garis.tipis, paddingTop: ruang.r2 },
-  aksiDalamGulir: { borderTopWidth: garis.tipis, paddingTop: ruang.r3, gap: ruang.r1 },
-  kolomAksi: { width: '100%', maxWidth: tataLetak.lebarMaks, alignSelf: 'center', gap: ruang.r1, paddingHorizontal: ruang.tepi },
+  gulir: { flexGrow: 1 },
+  gulirDesktop: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: ruang.r3 },
+  desktop: { flexDirection: 'row', width: '100%', maxWidth: LEBAR_KARTU_AUTH_V2 * 2,
+    borderRadius: radius.hero, borderWidth: garis.tipis, overflow: 'hidden' },
+  mobile: { width: '100%', flexGrow: 1 },
+  lembar: { flexGrow: 1, paddingHorizontal: ruang.r3 },
+  berlangit: { marginTop: -ruang.r3, borderTopLeftRadius: radius.hero, borderTopRightRadius: radius.hero },
+  formDesktop: { flexGrow: 0, width: '56%', maxWidth: LEBAR_KARTU_AUTH_V2 + ruang.r4,
+    justifyContent: 'center', padding: ruang.r4, paddingHorizontal: ruang.r4 },
+  kolom: { width: '100%', maxWidth: tataLetak.lebarMaks, alignSelf: 'center', gap: ruang.r3 },
+  lebar: { maxWidth: LEBAR_KARTU_AUTH_V2 },
+  isi: { gap: ruang.r2 },
+  rapat: { gap: ruang.r1 + ruang.r1 / 2 },
+  pendek: { gap: ruang.r1 },
+  lanskap: { maxWidth: ruang.r8 * 10 },
+  kaki: { borderTopWidth: garis.tipis, paddingTop: ruang.r2, paddingHorizontal: ruang.r3 },
+  aksi: { gap: ruang.r1 },
 });

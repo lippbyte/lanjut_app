@@ -1,0 +1,13 @@
+skenario,alamat_bersih,post_google_baru,hasil_setiap_putaran
+state_tidak_cocok_setelah_3_detik,ya,0,galat
+reload_invalid,ya,0,tidak_diproses_ulang
+back_invalid,ya,0,alamat_tetap_bersih
+forward_invalid,ya,0,alamat_tetap_bersih
+kembali_ke_masuk,ya,0,keluar_dari_callback
+kode_saja,ya,0,galat
+penyedia_menolak,ya,0,galat
+query_valid_api_menolak,ya,1,galat
+fragmen_valid_api_menerima,ya,1,arah_saya
+reload_sukses,ya,0,tidak_diproses_ulang
+back_sukses,ya,0,tidak_diproses_ulang
+forward_sukses,ya,0,tidak_diproses_ulang

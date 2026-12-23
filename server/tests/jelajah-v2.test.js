@@ -209,7 +209,8 @@ describe('Kartu draf tidak pernah dirender, id jalur mentah tersamar, dan tanpa 
 
     // ProfilEksplorasiV2 memakai daftarLabelJalurProfilV2 dan tidak pernah merender j.id langsung
     const layarProfil = baca('components/screens/v2/ProfilEksplorasiV2.tsx');
-    assert.match(layarProfil, /const jalurAman = daftarLabelJalurProfilV2\(profil\.jalur\);/);
+    // 05B (REV05-02): daftar jalur resmi diteruskan agar nama jalur sah tidak salah dikira id mentah.
+    assert.match(layarProfil, /const jalurAman = daftarLabelJalurProfilV2\(profil\.jalur, jalurResmi\.isSuccess \? jalurResmi\.data : undefined\);/);
     assert.doesNotMatch(layarProfil, /profil\.jalur\.map\(\([^)]*\)\s*=>\s*[^)]*\.id/);
 
     // Kartu saat ini tidak punya penanda jalur -> jalurPenyaringKartu kosong (tidak memetakan jenis -> jalur sendiri)

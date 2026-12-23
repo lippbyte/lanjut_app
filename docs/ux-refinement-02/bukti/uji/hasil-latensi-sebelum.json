@@ -1,0 +1,102 @@
+[
+ {
+  "kontrol": "baris-pintasan (baris, isi meredup)",
+  "awal": {
+   "opKontrol": 0.86,
+   "skala": 1,
+   "opAnakTerakhir": 1
+  },
+  "bingkai": 18,
+  "umpanPertamaMs": 88.6,
+  "umpanPertama": {
+   "opKontrol": -0.114,
+   "skala": 0,
+   "opAnak": 0
+  },
+  "di100ms": {
+   "opKontrol": -0.2,
+   "skala": 0,
+   "opAnak": 0
+  },
+  "akhir": {
+   "t": 272,
+   "opKontrol": -0.26,
+   "skala": 0,
+   "opAnak": 0
+  }
+ },
+ {
+  "kontrol": "zona-langkah-berikutnya (kartu, lapisan)",
+  "awal": {
+   "opKontrol": 1,
+   "skala": 1,
+   "opAnakTerakhir": 0.06
+  },
+  "bingkai": 18,
+  "umpanPertamaMs": 85.7,
+  "umpanPertama": {
+   "opKontrol": 0,
+   "skala": 0,
+   "opAnak": 0.024
+  },
+  "di100ms": {
+   "opKontrol": 0,
+   "skala": 0,
+   "opAnak": 0.045
+  },
+  "akhir": {
+   "t": 268.8,
+   "opKontrol": 0,
+   "skala": 0,
+   "opAnak": 0.06
+  }
+ },
+ {
+  "kontrol": "tab-langkah-saya (ikon, halo)",
+  "awal": {
+   "opKontrol": 1,
+   "skala": 1,
+   "opAnakTerakhir": 1
+  },
+  "bingkai": 18,
+  "umpanPertamaMs": null,
+  "umpanPertama": null,
+  "di100ms": {
+   "opKontrol": 0,
+   "skala": 0,
+   "opAnak": 0
+  },
+  "akhir": {
+   "t": 272.7,
+   "opKontrol": 0,
+   "skala": 0,
+   "opAnak": 0
+  }
+ },
+ {
+  "kontrol": "tombol-tambah-langkah (tombol, lapisan dan skala)",
+  "awal": {
+   "opKontrol": 1,
+   "skala": 1,
+   "opAnakTerakhir": 0.06
+  },
+  "bingkai": 18,
+  "umpanPertamaMs": 93.7,
+  "umpanPertama": {
+   "opKontrol": 0,
+   "skala": -0.0116,
+   "opAnak": 0.033
+  },
+  "di100ms": {
+   "opKontrol": 0,
+   "skala": -0.0171,
+   "opAnak": 0.049
+  },
+  "akhir": {
+   "t": 277.2,
+   "opKontrol": 0,
+   "skala": -0.0211,
+   "opAnak": 0.06
+  }
+ }
+]

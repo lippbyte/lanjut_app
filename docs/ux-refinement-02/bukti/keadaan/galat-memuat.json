@@ -1,0 +1,26 @@
+{
+ "fase": "memuat",
+ "tangkapan": {
+  "arah-saya": {
+   "terlihat": true,
+   "label": "Memuat Arah Saya",
+   "jumlahAriaBusy": 2
+  },
+  "langkah-saya": {
+   "terlihat": true,
+   "label": "Memuat Langkah Saya",
+   "jumlahAriaBusy": 2
+  },
+  "jejak-waktu": {
+   "terlihat": true,
+   "label": "Memuat Jejak Waktu",
+   "jumlahAriaBusy": 2
+  },
+  "jalur-saya": {
+   "terlihat": true,
+   "label": "Memuat Jalur Saya",
+   "jumlahAriaBusy": 2
+  }
+ },
+ "pageerror": []
+}

@@ -3,7 +3,7 @@ import { A } from '@expo/html-elements';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { TEKS_NAVIGASI_V2 } from '../../../lib/navigasiV2';
-import { garis, radius, ruang } from '../../../theme/v2';
+import { garis, radius, ruang, tipografiPoppins, ukuran } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
 import { Teks } from '../../v2';
 
@@ -30,9 +30,10 @@ export function LewatiKontenAuthV2({
       <View
         style={s.srOnlyWeb}
         accessibilityLiveRegion="polite"
-        {...({ role: 'status', 'aria-live': 'polite' } as any)}
+        {...(pengumuman ? { role: 'status' as const } : {})}
+        aria-live="polite"
       >
-        <Teks varian="keterangan">{pengumuman}</Teks>
+        <Teks varian="keterangan" gaya={tipografiPoppins.keterangan}>{pengumuman}</Teks>
       </View>
       {tampilLewati ? (
         <A
@@ -86,7 +87,8 @@ const s = StyleSheet.create({
     paddingVertical: ruang.r2,
     borderRadius: radius.sedang,
     borderWidth: garis.fokus,
-    fontWeight: '600',
+    minHeight: ukuran.sentuhMin,
+    ...tipografiPoppins.tombol,
     textDecorationLine: 'none',
   },
 });

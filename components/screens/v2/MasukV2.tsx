@@ -1,16 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import * as authApi from '../../../api/auth';
 import { PESAN_SESI_BERAKHIR } from '../../../api/auth';
 import { ApiError } from '../../../api/client';
+import { useRuangMasuk } from '../../../hooks/useRuangMasuk';
+import { ruang } from '../../../theme/v2';
 import { useAuth } from '../../../hooks/useAuth';
 import { TEKS_MASUK } from '../../../lib/alurMasukV2';
 import { TEKS_DATA_AKUN } from '../../../lib/dataAkun';
 import { useSesi } from '../../../providers/AuthProvider';
 import { Centang, HeaderLayar, Isian, Kartu, PesanStatus, Tombol, type RefTeksIsian } from '../../v2';
 import { TombolGoogle } from '../auth/TombolGoogle';
-import { KerangkaV2 } from './KerangkaV2';
+import { KerangkaV2, useKembaliMasuk } from './KerangkaV2';
 
 /**
  * Masuk v2 (LANJUT_030). Kolom, rute, dan alur sama dengan v1 (LoginScreen dan MasukKodeEmail):
@@ -19,6 +22,7 @@ import { KerangkaV2 } from './KerangkaV2';
  * Sesudah berhasil, app/(auth)/_layout.tsx memindahkan siswa ke app (sama dengan v1).
  */
 export function MasukV2() {
+  const { pendek, lanskapPendek, tinggi } = useRuangMasuk();
   const router = useRouter();
   const { login, loginKode, resetGalat, loading, error, medan } = useAuth();
   const { alasanKeluar } = useSesi();
@@ -51,12 +55,12 @@ export function MasukV2() {
   }, [cara, tahapKode, medan]);
 
   const masukSandi = () => {
+    if (loading || mengirim) return;
     const namaKosong = !namaPengguna.trim();
     const sandiKosong = !kataSandi;
     if (namaKosong || sandiKosong) {
       setGalatNama(namaKosong ? TEKS_MASUK.isiNama : undefined);
       setGalatSandi(sandiKosong ? TEKS_MASUK.isiSandi : undefined);
-      setGalatLokal(TEKS_MASUK.isiDulu);
       if (namaKosong) namaRef.current?.focus();
       else sandiRef.current?.focus();
       return;
@@ -68,6 +72,7 @@ export function MasukV2() {
   };
 
   const kirimKode = async () => {
+    if (loading || mengirim) return;
     if (!email.trim()) {
       setGalatEmail(TEKS_MASUK.isiEmail);
       emailRef.current?.focus();
@@ -90,6 +95,7 @@ export function MasukV2() {
   };
 
   const masukKode = () => {
+    if (loading || mengirim) return;
     if (!/^\d{6}$/.test(kode.trim())) {
       setGalatLokal(TEKS_MASUK.kodeEnamAngka);
       kodeRef.current?.focus();
@@ -109,6 +115,16 @@ export function MasukV2() {
     setGalatKirim(null);
   };
 
+  const gantiEmail = () => {
+    resetGalat();
+    setGalatLokal(null);
+    setGalatKirim(null);
+    setTahapKode('email');
+  };
+  const sibuk = loading || mengirim;
+  const kembaliDariKode = tahapKode === 'kode' ? gantiEmail : () => gantiCara('sandi');
+  useKembaliMasuk(cara === 'kode' ? kembaliDariKode : undefined, sibuk);
+
   const pilihanTetapMasuk = (
     <Centang label={TEKS_MASUK.tetapMasuk} keterangan={TEKS_MASUK.tetapMasukKet} dicentang={tetapMasuk} onUbah={setTetapMasuk} />
   );
@@ -118,53 +134,61 @@ export function MasukV2() {
   if (cara === 'sandi') {
     isi = (
       <>
-        <Isian
-          label={TEKS_MASUK.namaPengguna}
-          nilai={namaPengguna}
-          onUbah={(t) => {
-            setNamaPengguna(t);
-            setGalatNama(undefined);
-            setGalatLokal(null);
-            if (error || medan.nama_pengguna) resetGalat();
-          }}
-          jenis="namaPengguna"
-          galat={medan.nama_pengguna ?? galatNama}
-          inputRef={namaRef}
-          kunciKirim="next"
-          onKirim={() => sandiRef.current?.focus()}
-          wajib
-          fokusAwal
-        />
-        <Isian
-          label={TEKS_MASUK.kataSandi}
-          nilai={kataSandi}
-          onUbah={(t) => {
-            setKataSandi(t);
-            setGalatSandi(undefined);
-            setGalatLokal(null);
-            if (error || medan.kata_sandi) resetGalat();
-          }}
-          jenis="sandi"
-          galat={medan.kata_sandi ?? galatSandi}
-          inputRef={sandiRef}
-          kunciKirim="go"
-          onKirim={masukSandi}
-          wajib
-        />
+        <View style={[s.isian, tinggi < 680 && s.rapat, pendek && s.pendek, lanskapPendek && s.lanskap]}>
+          <View style={lanskapPendek && s.kolom}>
+            <Isian
+              key="nama"
+              label={TEKS_MASUK.namaPengguna}
+              nilai={namaPengguna}
+              onUbah={(t) => {
+                setNamaPengguna(t);
+                setGalatNama(undefined);
+                setGalatLokal(null);
+                if (error || medan.nama_pengguna) resetGalat();
+              }}
+              jenis="namaPengguna"
+              galat={medan.nama_pengguna ?? galatNama}
+              inputRef={namaRef}
+              kunciKirim="next"
+              onKirim={() => sandiRef.current?.focus()}
+              wajib
+              fokusAwal
+            />
+          </View>
+          <View style={lanskapPendek && s.kolom}>
+            <Isian
+              label={TEKS_MASUK.kataSandi}
+              nilai={kataSandi}
+              onUbah={(t) => {
+                setKataSandi(t);
+                setGalatSandi(undefined);
+                setGalatLokal(null);
+                if (error || medan.kata_sandi) resetGalat();
+              }}
+              jenis="sandi"
+              galat={medan.kata_sandi ?? galatSandi}
+              inputRef={sandiRef}
+              kunciKirim="go"
+              onKirim={masukSandi}
+              wajib
+            />
+          </View>
+        </View>
         {pilihanTetapMasuk}
       </>
     );
     aksi = (
       <>
-        {galatLokal ?? error ? <PesanStatus jenis="galat">{(galatLokal ?? error) as string}</PesanStatus> : null}
+        {error && !medan.nama_pengguna && !medan.kata_sandi ? <PesanStatus jenis="galat">{error}</PesanStatus> : null}
         <Tombol label={TEKS_MASUK.masuk} penuh memuat={loading} onPress={masukSandi} />
-        <Tombol varian="teks" label={TEKS_MASUK.denganKode} penuh onPress={() => gantiCara('kode')} />
+        <Tombol varian="teks" label={TEKS_MASUK.denganKode} nonaktif={sibuk} penuh onPress={() => gantiCara('kode')} />
       </>
     );
   } else if (tahapKode === 'email') {
     isi = (
       <>
         <Isian
+          key="email"
           label={TEKS_MASUK.email}
           petunjuk={TEKS_MASUK.emailKet}
           nilai={email}
@@ -186,9 +210,9 @@ export function MasukV2() {
     );
     aksi = (
       <>
-        {galatKirim ? <PesanStatus jenis="galat">{galatKirim}</PesanStatus> : null}
+        {galatKirim && !galatEmail ? <PesanStatus jenis="galat">{galatKirim}</PesanStatus> : null}
         <Tombol label={TEKS_MASUK.kirimKode} penuh memuat={mengirim} onPress={kirimKode} />
-        <Tombol varian="teks" label={TEKS_MASUK.denganSandi} penuh onPress={() => gantiCara('sandi')} />
+        <Tombol varian="teks" label={TEKS_MASUK.denganSandi} nonaktif={sibuk} penuh onPress={() => gantiCara('sandi')} />
       </>
     );
   } else {
@@ -214,21 +238,18 @@ export function MasukV2() {
         {pilihanTetapMasuk}
       </>
     );
+    const pesanKode = error || galatKirim;
     aksi = (
       <>
-        {galatLokal ?? error ?? galatKirim ? <PesanStatus jenis="galat">{(galatLokal ?? error ?? galatKirim) as string}</PesanStatus> : null}
-        <Tombol label={TEKS_MASUK.masuk} penuh memuat={loading} onPress={masukKode} />
-        <Tombol varian="sekunder" label={TEKS_MASUK.kirimUlang} penuh memuat={mengirim} onPress={kirimKode} />
+        {!medan.kode && pesanKode ? <PesanStatus jenis="galat">{pesanKode}</PesanStatus> : null}
+        <Tombol label={TEKS_MASUK.masuk} penuh memuat={loading} nonaktif={mengirim} onPress={masukKode} />
+        <Tombol varian="sekunder" label={TEKS_MASUK.kirimUlang} nonaktif={loading} penuh memuat={mengirim} onPress={kirimKode} />
         <Tombol
           varian="teks"
           label={TEKS_MASUK.gantiEmail}
           penuh
-          onPress={() => {
-            resetGalat();
-            setGalatLokal(null);
-            setGalatKirim(null);
-            setTahapKode('email');
-          }}
+          nonaktif={sibuk}
+          onPress={gantiEmail}
         />
       </>
     );
@@ -236,21 +257,29 @@ export function MasukV2() {
 
   return (
     <KerangkaV2
+      pose={cara === 'sandi' ? 'menyapa' : 'folder'}
       kunciLangkah={`${cara}-${tahapKode}`}
-      padatAksi={cara === 'kode'}
+      padatAksi
       aksi={
         <>
           {aksi}
-          <Tombol varian="teks" label={TEKS_MASUK.belumPunya} penuh onPress={() => router.replace('/daftar')} />
+          <Tombol varian="teks" label={TEKS_MASUK.belumPunya} nonaktif={sibuk} penuh onPress={() => router.replace('/daftar')} />
         </>
       }
     >
-      <HeaderLayar tanpaTepi judul={TEKS_MASUK.judul} ringkasan={cara === 'sandi' ? TEKS_MASUK.ringkasanSandi : TEKS_MASUK.ringkasanKode} />
+      <HeaderLayar tanpaTepi judul={TEKS_MASUK.judul} ringkasan={cara === 'kode' ? TEKS_MASUK.ringkasanKode : pendek ? undefined : TEKS_MASUK.ringkasanSandi} />
       {alasanKeluar === 'sesi_berakhir' ? <Kartu varian="lembut" keterangan={PESAN_SESI_BERAKHIR} /> : null}
       {alasanKeluar === 'akun_dihapus' ? <Kartu varian="lembut" keterangan={TEKS_DATA_AKUN.akunDihapus} /> : null}
       {isi}
-      {/* Tombol Google v1 apa adanya; hanya tampil bila Client ID diisi (LANJUT_083). */}
-      <TombolGoogle />
+      <TombolGoogle v2 />
     </KerangkaV2>
   );
 }
+
+const s = StyleSheet.create({
+  isian: { gap: ruang.r2 },
+  rapat: { gap: ruang.r1 + ruang.r1 / 2 },
+  pendek: { gap: ruang.r1 },
+  lanskap: { flexDirection: 'row', gap: ruang.r3 },
+  kolom: { flex: 1 },
+});

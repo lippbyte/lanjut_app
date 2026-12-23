@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANJUT: Visual Exploration 01, tiga alternatif Arah Saya</title>
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(aset/font/Poppins_400Regular.ttf)}
+@font-face{font-family:Poppins;font-weight:500;src:url(aset/font/Poppins_500Medium.ttf)}
+@font-face{font-family:Poppins;font-weight:600;src:url(aset/font/Poppins_600SemiBold.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;color:#0C1B33;background:#F4F7FB;line-height:1.6;font-size:16px}
+main{max-width:1180px;margin:0 auto;padding:40px 24px 96px}
+h1{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:24px;line-height:32px;font-weight:600;margin-top:56px}
+h3{font-size:18px;line-height:26px;font-weight:600;margin-top:24px}
+p,li{font-size:16px;max-width:70ch}
+.sub{color:#5B6B82;font-size:14px}
+a{color:#2F5273}
+:focus-visible{outline:2px solid #3B5F80;outline-offset:2px}
+.catatan{background:#fff;border:1px solid #CBD6E6;border-radius:16px;padding:16px 20px;margin-top:20px;max-width:80ch}
+.catatan p{font-size:14px;line-height:22px}
+.catatan p+p{margin-top:6px}
+.baris-bingkai{display:flex;gap:24px;overflow-x:auto;padding:16px 4px 20px;align-items:flex-start}
+.bingkai{flex:0 0 392px}
+.bingkai figcaption{font-size:14px;font-weight:600;margin-bottom:8px;line-height:20px}
+.bingkai figcaption span{display:block;font-weight:400;color:#5B6B82}
+.bingkai iframe,.bingkai img{display:block;width:392px;height:846px;border:1px solid #CBD6E6;border-radius:28px;background:#fff}
+.bingkai img{height:auto;object-fit:cover}
+.tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.kotak{background:#fff;border:1px solid #CBD6E6;border-radius:20px;padding:18px 20px}
+.kotak h3{margin-top:0}
+.kotak ul{padding-left:18px;margin-top:6px}
+.kotak li{font-size:14px;line-height:22px;margin-top:4px}
+.kotak p{font-size:14px;line-height:22px;margin-top:6px}
+table{border-collapse:collapse;width:100%;margin-top:14px;background:#fff;border:1px solid #CBD6E6;border-radius:12px;overflow:hidden}
+th,td{font-size:14px;line-height:21px;text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #E6E9ED}
+th{background:#E4F3F7;font-weight:600}
+.tabel-geser{overflow-x:auto}
+.tabel-geser table{min-width:760px}
+.rek{background:#2F5273;color:#fff;border-radius:20px;padding:22px 24px;margin-top:16px}
+.rek p,.rek li{color:#fff;font-size:15px}
+.rek li{margin-top:4px}
+.rek ul{padding-left:20px;margin-top:8px}
+.tautan-alt{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;font-weight:600}
+@media (max-width:900px){.tiga{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Visual Exploration 01: tiga alternatif Arah Saya</h1>
+  <p class="sub" style="margin-top:6px">Eksplorasi desain untuk Product Owner. Prototipe terisolasi (HTML), bukan kode aplikasi. Semua teks baru berstatus DRAF.</p>
+  <div class="catatan">
+    <p><b>Data sintetis.</b> Nama "Rani", tujuan "Kuliah di jurusan Keperawatan", target "30 Juni 2027", dan tiga langkah di bawah dibuat untuk eksplorasi dan sama di ketiga alternatif. Bukan data siswa nyata.</p>
+    <p><b>Cara memakai.</b> Bingkai A, B, dan C hidup: tombol menampilkan rute yang akan dibuka di aplikasi (toast), bukan membuka halaman. Di C, ketuk batu pijakan untuk mengganti isi gelembung. Di B, lajur Jelajah bisa digeser. Pratinjau web, belum diuji di Expo Go.</p>
+    <p><b>Sumber.</b> Repo v1 dan tangkapan layar v1 (tangkapan di docs/restore-v1-01), EDILAKSO-DESIGN-STANDARD.md, BASELINE-VISUAL-V1.md, token di theme/v2/warna.ts, wordmark dan maskot resmi dari assets/. Ikon: Phosphor (paket yang sudah ada di proyek).</p>
+  </div>
+</header>
+
+<h2 id="banding-sudah">Perbandingan langsung: sudah punya tujuan</h2>
+<p class="sub">Dari kiri: v1 (tidak punya konsep tujuan, memakai beranda yang sama), v2 saat ini, lalu A, B, C. Geser ke kanan.</p>
+<div class="baris-bingkai" role="group" aria-label="Perbandingan keadaan sudah punya tujuan" tabindex="0">
+  <figure class="bingkai"><figcaption>v1 (acuan)<span>Beranda v1, data setara</span></figcaption><img src="aset/v1-beranda-kosong.png" alt="Beranda UI v1: kepala biru muda, deretan ikon, kartu Mulai dari Sini"></figure>
+  <figure class="bingkai"><figcaption>v2 saat ini<span>Restore v1 (commit fab11b1)</span></figcaption><img src="aset/v2-sekarang-sudah.png" alt="Arah Saya v2 saat ini dengan tujuan dan langkah berikutnya"></figure>
+  <figure class="bingkai"><figcaption>A. Refined v1<span>kepala bergradasi, satu hero navy</span></figcaption><iframe title="Alternatif A, sudah punya tujuan" src="a.html?keadaan=sudah"></iframe></figure>
+  <figure class="bingkai"><figcaption>B. Editorial Explorer<span>judul besar, peta rute, lajur Jelajah</span></figcaption><iframe title="Alternatif B, sudah punya tujuan" src="b.html?keadaan=sudah"></iframe></figure>
+  <figure class="bingkai"><figcaption>C. Playful Companion<span>maskot, gelembung, batu pijakan</span></figcaption><iframe title="Alternatif C, sudah punya tujuan" src="c.html?keadaan=sudah"></iframe></figure>
+</div>
+
+<h2 id="banding-kosong">Perbandingan langsung: belum punya tujuan</h2>
+<p class="sub">Dari kiri: v1 (Beranda v1, keadaan awal), lalu A, B, C.</p>
+<div class="baris-bingkai" role="group" aria-label="Perbandingan keadaan belum punya tujuan" tabindex="0">
+  <figure class="bingkai"><figcaption>v1 (acuan)<span>Beranda v1</span></figcaption><img src="aset/v1-beranda-kosong.png" alt="Beranda UI v1 keadaan awal"></figure>
+  <figure class="bingkai"><figcaption>A. Refined v1<span>hero navy mengajak menulis tujuan</span></figcaption><iframe title="Alternatif A, belum punya tujuan" src="a.html?keadaan=kosong"></iframe></figure>
+  <figure class="bingkai"><figcaption>B. Editorial Explorer<span>"Ke mana setelah lulus?" dan tiga jalur</span></figcaption><iframe title="Alternatif B, belum punya tujuan" src="b.html?keadaan=kosong"></iframe></figure>
+  <figure class="bingkai"><figcaption>C. Playful Companion<span>tiga batu, satu terkunci sampai ada tujuan</span></figcaption><iframe title="Alternatif C, belum punya tujuan" src="c.html?keadaan=kosong"></iframe></figure>
+</div>
+
+<h2>Keputusan desain dan pola interaksi</h2>
+<div class="tiga">
+  <article class="kotak">
+    <h3>A. Refined v1</h3>
+    <p><b>Komposisi.</b> Tetap kepala bergradasi dan lembar putih seperti v1. Perubahan ada di hierarki: tujuan jadi teks terbuka tanpa kartu pembungkus (24/32), progres tiga segmen, satu hero navy untuk langkah berikutnya, dua pintu berbobot beda (Jelajah besar, Jalur Saya kecil).</p>
+    <p><b>Interaksi.</b> Ketuk hero atau "Buka langkah" ke Langkah Saya; "Ubah" membuka lembar Pilih arahmu (sudah ada di v2).</p>
+    <ul>
+      <li>Mengapa: paling dekat ke yang PO sebut nyaman di v1, perubahan kecil berdampak ke hierarki.</li>
+      <li>Hero navy memakai aturan EDILAKSO: satu kartu penuh warna per halaman.</li>
+    </ul>
+  </article>
+  <article class="kotak">
+    <h3>B. Editorial Explorer</h3>
+    <p><b>Komposisi.</b> Tanpa lembar dan tanpa kartu pembungkus. Tujuan menjadi judul 36/42 di sampul biru dengan sudut kiri bawah besar. Garis rute bertitik adalah motif identitas: titiknya mengikuti progres (selesai, kini, berikutnya) dan berujung bendera. Di bawahnya peta langkah vertikal (bernomor karena memang berurutan), lalu lajur Jelajah yang bisa digeser.</p>
+    <p><b>Interaksi.</b> Langkah kini diperluas dengan satu tombol; langkah lain ringkas. Lajur Jelajah snap horizontal, tepi kanan sengaja terpotong sebagai petunjuk. Bilah tab melayang (standar EDILAKSO mobile).</p>
+    <ul>
+      <li>Mengapa: bobot visual sangat tidak sama, satu pusat perhatian (tujuan), terasa lebih modern tanpa ramai.</li>
+    </ul>
+  </article>
+  <article class="kotak">
+    <h3>C. Playful Companion</h3>
+    <p><b>Komposisi.</b> Maskot putih di lingkaran navy jadi pusat layar; gelembung kata berisi langkah terpilih dan satu tombol. Batu pijakan menjadi penunjuk progres dan pemilih langkah. Jelajah dan Jalur Saya sebagai baris daftar.</p>
+    <p><b>Interaksi.</b> Ketuk batu: gelembung berganti ke langkah itu (selesai, kini, berikutnya). Tab aktif menonjol bulat, gema tombol tengah v1.</p>
+    <ul>
+      <li>Mengapa: paling personal dan menyenangkan. Risiko: gelembung bisa dibaca sebagai maskot yang "berbicara", padahal Ngobrol belum ada di v2.</li>
+    </ul>
+  </article>
+</div>
+
+<h2>Daftar elemen yang dapat dipakai ulang</h2>
+<div class="tabel-geser"><table>
+  <tr><th>Elemen</th><th>Asal</th><th>Catatan penerapan di Expo/React Native</th></tr>
+  <tr><td>Progres tiga segmen (<code>SegmenProgres</code>)</td><td>A</td><td>View sederhana; sudah ada <code>BilahProgres</code>, tinggal varian segmen.</td></tr>
+  <tr><td>Hero navy dengan maskot putih sebagai tekstur</td><td>A, C</td><td>Maskot putih resmi (<code>mascot-white.png</code>), opasitas rendah, dekoratif.</td></tr>
+  <tr><td>Pintu berbobot beda (besar + kecil)</td><td>A</td><td>Pengganti deretan ikon v1 yang setara; dua tombol saja.</td></tr>
+  <tr><td>Sampul bersudut besar + garis rute bertitik (<code>GarisRute</code>)</td><td>B</td><td>Memakai <code>react-native-svg</code> (sudah menjadi dependensi Phosphor). Posisi titik dihitung dari panjang path.</td></tr>
+  <tr><td>Peta langkah vertikal</td><td>B</td><td>Daftar View dengan garis rel; status = warna + ikon + teks.</td></tr>
+  <tr><td>Lajur Jelajah snap horizontal</td><td>B</td><td><code>FlatList horizontal</code> dengan <code>snapToInterval</code>.</td></tr>
+  <tr><td>Daftar jalur bertipe besar</td><td>B</td><td>Baris tanpa kartu, garis pemisah tipis.</td></tr>
+  <tr><td>Bilah tab melayang</td><td>B</td><td>Sesuai standar EDILAKSO; perlu aturan safe area.</td></tr>
+  <tr><td>Lingkaran maskot navy + gelembung kata</td><td>C</td><td>Ekor gelembung perlu View yang diputar; uji di Android.</td></tr>
+  <tr><td>Batu pijakan (pemilih langkah)</td><td>C</td><td>State lokal; <code>accessibilityState.selected</code>.</td></tr>
+  <tr><td>Tab aktif menonjol</td><td>C</td><td>Mengubah <code>TabBarV2</code> (baseline); perlu uji sentuh.</td></tr>
+</table></div>
+
+<h2>Peta tombol: setiap CTA punya fungsi nyata</h2>
+<div class="tabel-geser"><table>
+  <tr><th>Tombol di prototipe</th><th>Alternatif</th><th>Fungsi di v2</th></tr>
+  <tr><td>Tulis tujuan</td><td>A, B, C</td><td><code>/jalur-tujuan-tulis</code> (ada)</td></tr>
+  <tr><td>Kenali jalur; baris jalur Melanjutkan Pendidikan, Bekerja, Wirausaha; batu Pilih jalur</td><td>A, B, C</td><td><code>/jalur-tujuan</code> (ada)</td></tr>
+  <tr><td>Chip Pilih arahmu; Ubah</td><td>A</td><td>Lembar Pilih arahmu di Arah Saya (ada)</td></tr>
+  <tr><td>Buka langkah; Semua langkah; baris langkah</td><td>A, B, C</td><td><code>/langkah-saya</code> (ada)</td></tr>
+  <tr><td>Jelajah; tab Jelajah</td><td>A, B, C</td><td><code>/discover</code> (ada, saklar DISCOVER)</td></tr>
+  <tr><td>Kuliner (lajur)</td><td>B</td><td>Bidang Kuliner dari Jelajah 02 (ada)</td></tr>
+  <tr><td>Jalur Saya; tab Jalur Saya</td><td>A, C</td><td><code>/jalur-tujuan</code> (ada)</td></tr>
+  <tr><td>Profil bulat</td><td>A, B, C</td><td><code>/akun</code>, nama "Akun &amp; Privasi" (ada)</td></tr>
+  <tr><td>Tab Arah Saya, Langkah Saya, Jejak Waktu</td><td>A, B, C</td><td>Rute tab v2 (ada)</td></tr>
+  <tr><td>Ketuk batu pijakan</td><td>C</td><td>Hanya mengganti isi gelembung (perilaku baru, belum ada di app)</td></tr>
+  <tr><td>Batu "Tambah langkah" saat belum ada tujuan</td><td>C</td><td>Nonaktif dengan alasan terbaca (butuh tujuan lebih dulu)</td></tr>
+</table></div>
+<p class="sub" style="margin-top:8px">Sengaja tidak ada: tombol Ngobrol (fitur belum ada di v2), Rekam Jejak (saklar PORTOFOLIO mati), angka atau streak (tidak ada datanya).</p>
+
+<h2>Kontras yang diukur</h2>
+<div class="tabel-geser"><table>
+  <tr><th>Pasangan (peran token)</th><th>Rasio</th><th>Syarat</th></tr>
+  <tr><td>Putih di aksen #3B5F80 (tombol, hero)</td><td>6,70</td><td>4,5 lulus</td></tr>
+  <tr><td>Biru100 #E4F3F7 di aksen (teks hero A)</td><td>5,89</td><td>4,5 lulus</td></tr>
+  <tr><td>Teks #0C1B33 di biruSedang #95BDD7 (ujung gradasi A)</td><td>8,64</td><td>4,5 lulus</td></tr>
+  <tr><td>Teks sekunder #5B6B82 di putih / permukaan / biru100</td><td>5,43 / 5,05 / 4,77</td><td>4,5 lulus</td></tr>
+  <tr><td>biruMalam #2F5273 di biruMuda (meta sampul B)</td><td>5,79</td><td>4,5 lulus</td></tr>
+  <tr><td>Putih / biru100 di biruMalam (ubin Kuliner B, maskot C)</td><td>8,15 / 7,17</td><td>4,5 lulus</td></tr>
+  <tr><td>Sukses #276749 di permukaan (status Selesai)</td><td>6,26</td><td>4,5 lulus</td></tr>
+  <tr><td>Batu putus-putus dan cincin aksen terhadap latar</td><td>5,43 / 6,24</td><td>3 lulus</td></tr>
+  <tr><td>Maskot biru #78A4CB di biruMuda (dekoratif, sampul B)</td><td>1,87</td><td>pengecualian: dekoratif, sama seperti baseline</td></tr>
+</table></div>
+<p class="sub" style="margin-top:8px">Hanya mode terang yang dieksplorasi. Mode gelap belum dirancang untuk ketiganya; keadaan memuat dan galat belum digambar ulang per alternatif.</p>
+
+<h2>Rekomendasi berdasarkan kriteria desain</h2>
+<p class="sub">Ini penilaian agen, bukan persetujuan Product Owner. Penilaian: kuat, sedang, lemah.</p>
+<div class="tabel-geser"><table>
+  <tr><th>Kriteria</th><th>A</th><th>B</th><th>C</th></tr>
+  <tr><td>Kebaruan dibanding v2 saat ini (tidak kaku, tidak monoton)</td><td>sedang: hierarki lebih tegas, kerangka sama</td><td>kuat: komposisi berbeda</td><td>kuat: pusat layar berbeda</td></tr>
+  <tr><td>Kedekatan ke v1 (yang PO nilai nyaman)</td><td>kuat</td><td>sedang: gradasi dan lembar dilepas, warna dan huruf sama</td><td>lemah: tampil paling jauh</td></tr>
+  <tr><td>Satu pusat perhatian per layar</td><td>kuat: hero navy</td><td>kuat: judul tujuan</td><td>sedang: gelembung, kartu tujuan, dan batu bersaing</td></tr>
+  <tr><td>Hindari kartu berlebihan</td><td>sedang: tiga kotak berbobot beda</td><td>kuat: satu kartu, sisanya tipografi dan garis</td><td>lemah: gelembung, kartu tujuan, dua baris kartu</td></tr>
+  <tr><td>Aksi utama terlihat di layar pertama (390 x 844)</td><td>ya</td><td>ya (setelah sampul dipendekkan)</td><td>ya</td></tr>
+  <tr><td>Keadaan belum punya tujuan</td><td>sedang: jelas, mirip v1</td><td>kuat: pertanyaan besar plus tiga jalur</td><td>kuat: tiga batu, satu terkunci dengan alasan</td></tr>
+  <tr><td>Biaya implementasi di Expo/RN</td><td>rendah: memakai komponen Restore v1</td><td>sedang: SVG rute, lajur snap, tab melayang</td><td>sedang sampai tinggi: gelembung, batu, tab menonjol</td></tr>
+  <tr><td>Risiko makna produk</td><td>rendah</td><td>rendah</td><td>sedang: maskot "berbicara" bisa dikira Ngobrol; metafora batu perlu uji siswa</td></tr>
+</table></div>
+<div class="rek">
+  <p><b>Rekomendasi agen:</b> B sebagai arah utama bila PO ingin perubahan yang terlihat jelas, dengan A sebagai cadangan berisiko rendah. C paling cocok dipakai sebagian saja (batu pijakan sebagai penunjuk progres) setelah ada keputusan tentang peran maskot.</p>
+  <ul>
+    <li>Alasan B: bobot visual paling tidak seragam dan paling sedikit kartu, tetap memakai warna, Poppins, wordmark, dan maskot resmi.</li>
+    <li>Yang perlu diputuskan PO bila memilih B: sudut sampul 64 (standar EDILAKSO memberi 28 untuk hero), motif garis rute sebagai identitas baru, dan bilah tab melayang.</li>
+    <li>Yang belum terbukti untuk ketiganya: Android/Expo Go, mode gelap, keadaan memuat dan galat, teks panjang dan nama panjang, keterbacaan oleh siswa nyata.</li>
+  </ul>
+</div>
+
+<h2>Teks baru (DRAF)</h2>
+<p class="sub">Belum melewati persetujuan teks rilis. Teks yang sudah ada di aplikasi dipakai apa adanya (Belum ada tujuan., Masih eksplorasi, itu wajar., Tulis tujuan, Kenali jalur, Pilih arahmu, Langkah berikutnya, Semua langkah, Jelajah, Lihat bidang dan profesi., Jalur Saya, Atur tujuanmu.).</p>
+<ul style="margin-top:8px;padding-left:20px">
+  <li>A: "Satu langkah kecil cukup untuk hari ini.", "Mulai dari mana saja, pelan-pelan.", "Mulai dari sini", "Tulis satu tujuan, lalu pilih langkahnya."</li>
+  <li>B: "Ke mana setelah lulus?", "Pilih satu untuk mulai, boleh diganti nanti.", "Belum dimulai", "Bidang lain dan profesinya.", "Semua bidang", "Buka bidang", "Buka Jelajah"</li>
+  <li>C: "Hari ini cukup satu langkah:", "Langkah ini sudah selesai:", "Setelah itu:", "Langkahmu", "Ketuk batu untuk melihat langkahnya.", "Mulai dari sini", "Tiga hal yang dibuka berurutan.", "Mau lihat-lihat?", "Lihat langkah"</li>
+</ul>
+
+<h2>Berkas</h2>
+<ul style="padding-left:20px;margin-top:8px">
+  <li><a href="a.html?keadaan=sudah">a.html</a>, <a href="b.html?keadaan=sudah">b.html</a>, <a href="c.html?keadaan=sudah">c.html</a>: tiap alternatif, tambahkan <code>?keadaan=kosong</code> untuk keadaan belum punya tujuan.</li>
+  <li>gambar/: tangkapan layar 390 px (layar pertama dan versi panjang) dan gambar perbandingan.</li>
+</ul>
+</main>
+</body>
+</html>

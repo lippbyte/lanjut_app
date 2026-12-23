@@ -1,0 +1,74 @@
+[
+ {
+  "kontrol": "baris-pintasan (baris, isi meredup)",
+  "bingkai": 17,
+  "umpanPertamaMs": 32.3,
+  "umpanPertama": {
+   "maksOpasitas": 0.086,
+   "maksSkala": 0
+  },
+  "di100ms": {
+   "maksOpasitas": 0.26,
+   "maksSkala": 0
+  },
+  "akhir": {
+   "t": 265.6,
+   "maksOpasitas": 0.26,
+   "maksSkala": 0
+  }
+ },
+ {
+  "kontrol": "zona-langkah-berikutnya (kartu, lapisan)",
+  "bingkai": 18,
+  "umpanPertamaMs": 37.2,
+  "umpanPertama": {
+   "maksOpasitas": 0.032,
+   "maksSkala": 0
+  },
+  "di100ms": {
+   "maksOpasitas": 0.06,
+   "maksSkala": 0
+  },
+  "akhir": {
+   "t": 270.5,
+   "maksOpasitas": 0.06,
+   "maksSkala": 0
+  }
+ },
+ {
+  "kontrol": "tab-langkah-saya (kapsul ikon dan ikon mengecil)",
+  "bingkai": 17,
+  "umpanPertamaMs": 34,
+  "umpanPertama": {
+   "maksOpasitas": 0.024,
+   "maksSkala": 0.0406
+  },
+  "di100ms": {
+   "maksOpasitas": 0.06,
+   "maksSkala": 0.0997
+  },
+  "akhir": {
+   "t": 267.5,
+   "maksOpasitas": 0.06,
+   "maksSkala": 0.1
+  }
+ },
+ {
+  "kontrol": "tombol-tambah-langkah (tombol, lapisan dan skala)",
+  "bingkai": 17,
+  "umpanPertamaMs": 27.4,
+  "umpanPertama": {
+   "maksOpasitas": 0.007,
+   "maksSkala": 0.0025
+  },
+  "di100ms": {
+   "maksOpasitas": 0.06,
+   "maksSkala": 0.0211
+  },
+  "akhir": {
+   "t": 261.1,
+   "maksOpasitas": 0.06,
+   "maksSkala": 0.0211
+  }
+ }
+]

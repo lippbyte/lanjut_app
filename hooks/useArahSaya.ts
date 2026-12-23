@@ -17,8 +17,10 @@ import {
 import { untukPersiapanEvent } from '../lib/eventSekolah';
 import { jalurTujuanAktif, navigasiV2Aktif } from '../lib/fiturApp';
 import { untukKelas12 } from '../lib/jenjang';
+import { PESAN_RESPONS_TIDAK_SAH_TUJUAN } from '../lib/responsSah';
 import { opsiArah, type TandaArah } from '../lib/tandaArah';
 import { useSesi } from '../providers/AuthProvider';
+import { ambilJalurTujuanSah } from './ambilResponsSah';
 import { useTandaArah, type ArahV2 } from './useArahV2';
 import { useButirDaftarPeriksa } from './useButirDaftarPeriksa';
 import { useButirPribadi } from './useButirPribadi';
@@ -68,21 +70,21 @@ export function useArahSaya(onTutupModal: () => void): DataArahSaya {
 
   const daftarJalur = useQuery<JalurMinat[], ApiError>({
     queryKey: ['jalur_tujuan', 'jalur'],
-    queryFn: () => apiFetch<JalurMinat[]>('/jalur-minat', { token: token! }),
+    queryFn: () => ambilJalurTujuanSah<JalurMinat[]>('jalur', '/jalur-minat', token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN),
     enabled: aktif,
     retry: false,
   });
 
   const pilihanJalur = useQuery<PilihanJalur[], ApiError>({
     queryKey: ['jalur_tujuan', 'pilihan'],
-    queryFn: () => apiFetch<PilihanJalur[]>('/jalur-minat/saya', { token: token! }),
+    queryFn: () => ambilJalurTujuanSah<PilihanJalur[]>('pilihan', '/jalur-minat/saya', token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN),
     enabled: aktif,
     retry: false,
   });
 
   const tujuanQuery = useQuery<DaftarTujuan, ApiError>({
     queryKey: ['jalur_tujuan', 'tujuan'],
-    queryFn: () => apiFetch<DaftarTujuan>('/tujuan', { token: token! }),
+    queryFn: () => ambilJalurTujuanSah<DaftarTujuan>('tujuan', '/tujuan', token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN),
     enabled: aktif && JALUR_TUJUAN_AKTIF,
     retry: false,
   });

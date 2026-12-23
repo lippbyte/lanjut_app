@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Nav } from '@expo/html-elements';
-import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKurangiGerak } from '../../../hooks/useKurangiGerak';
@@ -12,17 +12,32 @@ import { Ikon, Sentuh, Teks } from '../../v2';
 
 const NATIVE = Platform.OS !== 'web';
 const [x1, y1, x2, y2] = gerak.kurva.standar;
+const KURVA = Easing.bezier(x1, y1, x2, y2);
 const IKON_TAB = ukuran.ikon + ruang.r1 / 2; // 24 pt, sama dengan ikon tab v1
-const SKALA_TEKAN = 0.97;
 
 /**
- * Pil lembut di belakang ikon tab aktif (blue100 di v1). Berpindah dengan memudar dan melebar sebentar;
- * langsung pindah bila "Kurangi gerakan" menyala. Status aktif tetap terbaca dari ikon terisi dan label tebal.
+ * Kapsul lembut di belakang ikon tab (blue100 di v1) dan satu-satunya tempat umpan tab hidup (UX Refinement 02).
+ * Tab aktif: kapsul memudar masuk dan melebar sebentar; langsung pindah bila "Kurangi gerakan" menyala. Status aktif
+ * tetap terbaca dari ikon terisi dan label tebal. Tekan dan hover: kapsul yang sama diwarnai tipis dan ikonnya
+ * mengecil sedikit, jadi umpan duduk di bentuk yang terlihat, bukan di sel 71 x 76 pt (sel penuh dulu membuat
+ * bulatan halo terpusat di antara ikon dan label).
  */
-function PilIkon({ aktif, children }: { aktif: boolean; children: React.ReactNode }) {
+function PilIkon({
+  aktif,
+  ditekan,
+  hover,
+  children,
+}: {
+  aktif: boolean;
+  ditekan: boolean;
+  hover: boolean;
+  children: React.ReactNode;
+}) {
   const { warna } = useTemaV2();
   const kurangiGerak = useKurangiGerak();
   const nilai = useRef(new Animated.Value(aktif ? 1 : 0)).current;
+  const lapis = useRef(new Animated.Value(0)).current;
+  const skala = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!gerakBoleh(kurangiGerak)) {
       nilai.setValue(aktif ? 1 : 0);
@@ -31,12 +46,28 @@ function PilIkon({ aktif, children }: { aktif: boolean; children: React.ReactNod
     const anim = Animated.timing(nilai, {
       toValue: aktif ? 1 : 0,
       duration: gerak.durasi.standar,
-      easing: Easing.bezier(x1, y1, x2, y2),
+      easing: KURVA,
       useNativeDriver: NATIVE,
     });
     anim.start();
     return () => anim.stop();
   }, [aktif, kurangiGerak, nilai]);
+  useEffect(() => {
+    const targetLapis = ditekan ? gerak.tekan.lapisanTekan : hover ? gerak.tekan.lapisanHover : 0;
+    const targetSkala = ditekan ? gerak.tekan.skalaIkon : 1;
+    if (!gerakBoleh(kurangiGerak)) {
+      lapis.setValue(targetLapis);
+      skala.setValue(1);
+      return;
+    }
+    const durasi = ditekan ? gerak.tekan.masuk : gerak.tekan.keluar;
+    const anim = Animated.parallel([
+      Animated.timing(lapis, { toValue: targetLapis, duration: durasi, easing: KURVA, useNativeDriver: NATIVE }),
+      Animated.timing(skala, { toValue: targetSkala, duration: durasi, easing: KURVA, useNativeDriver: NATIVE }),
+    ]);
+    anim.start();
+    return () => anim.stop();
+  }, [ditekan, hover, kurangiGerak, lapis, skala]);
   return (
     <View style={s.pilIkon}>
       <Animated.View
@@ -50,7 +81,8 @@ function PilIkon({ aktif, children }: { aktif: boolean; children: React.ReactNod
           },
         ]}
       />
-      {children}
+      <Animated.View pointerEvents="none" style={[s.pilLatar, { backgroundColor: warna.aksen, opacity: lapis }]} />
+      <Animated.View style={{ transform: [{ scale: skala }] }}>{children}</Animated.View>
     </View>
   );
 }
@@ -91,6 +123,7 @@ export function TabBarV2({
 }) {
   const { mode, warna } = useTemaV2();
   const { bottom } = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
   const kurangiGerak = useKurangiGerak();
   return (
     <GayaHurufV1>
@@ -116,23 +149,25 @@ export function TabBarV2({
                 label={t.label}
                 saatIni={sedang}
                 onPress={() => onPilih(t.href)}
-                gaya={({ ditekan }) => [
-                  s.tab,
-                  ditekan && { opacity: 0.9, transform: gerakBoleh(kurangiGerak) ? [{ scale: SKALA_TEKAN }] : [] },
-                ]}
+                tekan="tanpa"
+                gaya={() => [s.tab, width / fontScale < 390 && t.id === 'langkah_saya' && s.tabPanjang]}
               >
-                <PilIkon aktif={sedang}>
-                  <IkonTab nama={t.ikon} terisi={sedang} warnaIkon={warnaIkon} />
-                </PilIkon>
-                <Teks
-                  varian="keterangan"
-                  warna={sedang ? 'aksen' : 'teksSekunder'}
-                  rata="center"
-                  baris={2}
-                  gaya={sedang ? [s.labelTab, s.labelAktif] : s.labelTab}
-                >
-                  {t.label}
-                </Teks>
+                {({ ditekan, hover }) => (
+                  <>
+                    <PilIkon aktif={sedang} ditekan={ditekan} hover={hover}>
+                      <IkonTab nama={t.ikon} terisi={sedang} warnaIkon={warnaIkon} />
+                    </PilIkon>
+                    <Teks
+                      varian="keterangan"
+                      warna={sedang ? 'aksen' : 'teksSekunder'}
+                      rata="center"
+                      baris={2}
+                      gaya={sedang ? [s.labelTab, s.labelAktif] : s.labelTab}
+                    >
+                      {t.label}
+                    </Teks>
+                  </>
+                )}
               </Sentuh>
             );
           })}
@@ -165,6 +200,7 @@ const s = StyleSheet.create({
     gap: ruang.r1 / 2,
     paddingVertical: ruang.r1 / 2,
   },
+  tabPanjang: { flex: 1.23 },
   pilIkon: {
     width: ukuran.lingkaranIkon - ruang.r1,
     height: ukuran.ikonBesar,

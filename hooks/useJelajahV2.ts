@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { useCallback } from 'react';
 
-import { type ApiError, apiFetch } from '../api/client';
+import { ApiError, apiFetch } from '../api/client';
 import type { KartuDiscover, ProfilEksplorasi, ProfilEksplorasiSaya, RefleksiDiscover } from '../api/types';
 import { discoverAktif, navigasiV2Aktif } from '../lib/fiturApp';
 import { keadaanData, type BadanRefleksi, type KeadaanData } from '../lib/jelajahV2';
@@ -18,7 +18,16 @@ function useAmbilV2<T>(subkunci: string, ruteApi: string, aktif = true) {
   const { token } = useSesi();
   return useQuery<T, ApiError>({
     queryKey: [...KUNCI, subkunci],
-    queryFn: () => apiFetch<T>(ruteApi, { token: token! }),
+    queryFn: async () => {
+      const data = await apiFetch<T>(ruteApi, { token: token! });
+      // Daftar dari server harus bisa dibaca sebelum masuk ke komponen.
+      if (subkunci === 'kartu' || subkunci === 'refleksi') {
+        if (!Array.isArray(data) || data.some((item) => !item || typeof item !== 'object' || Array.isArray(item))) {
+          throw new ApiError(502, 'Data Jelajah belum bisa dibaca. Coba lagi.', 'RESPONS_TIDAK_SAH');
+        }
+      }
+      return data;
+    },
     enabled: FITUR_AKTIF && !!token && aktif,
     retry: false,
   });

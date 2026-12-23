@@ -1,0 +1,311 @@
+[
+ {
+  "rute": "/arah-saya",
+  "label": "Akun & Privasi",
+  "peran": "link",
+  "w": 48,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Kenali jalur",
+  "peran": "button",
+  "w": 125,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Ubah",
+  "peran": "button",
+  "w": 77,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": false,
+   "bawah": false,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [
+   "atas",
+   "bawah"
+  ],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Jelajah",
+  "peran": "button",
+  "w": 350,
+  "h": 66,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Arah Saya",
+  "peran": "link",
+  "w": 71,
+  "h": 76,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Jelajah",
+  "peran": "link",
+  "w": 71,
+  "h": 76,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Langkah Saya",
+  "peran": "link",
+  "w": 71,
+  "h": 76,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Jejak Waktu",
+  "peran": "link",
+  "w": 71,
+  "h": 76,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/arah-saya",
+  "label": "Jalur Saya",
+  "peran": "link",
+  "w": 71,
+  "h": 76,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Kembali",
+  "peran": "button",
+  "w": 48,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Akun & Privasi",
+  "peran": "link",
+  "w": 48,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Buka Daftar Periksa",
+  "peran": "link",
+  "w": 358,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": false
+  },
+  "hilang": [
+   "kanan"
+  ],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Baca kebijakan privasi",
+  "peran": "link",
+  "w": 358,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Keluar",
+  "peran": "button",
+  "w": 358,
+  "h": 48,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Arah Saya",
+  "peran": "link",
+  "w": 71,
+  "h": 76,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Jelajah",
+  "peran": "link",
+  "w": 71,
+  "h": 76,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Langkah Saya",
+  "peran": "link",
+  "w": 71,
+  "h": 76,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Jejak Waktu",
+  "peran": "link",
+  "w": 71,
+  "h": 76,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ },
+ {
+  "rute": "/akun",
+  "label": "Jalur Saya",
+  "peran": "link",
+  "w": 71,
+  "h": 76,
+  "outline": "solid 2px",
+  "sisi": {
+   "atas": true,
+   "bawah": true,
+   "kiri": true,
+   "kanan": true
+  },
+  "hilang": [],
+  "cincinTerhitung": true
+ }
+]

@@ -2,7 +2,7 @@
 //   1. 18 rute v1 di dalam AppShellV2 pada mode gelap terbaca (kontras >= 4,5:1) tanpa mereskin layar v1
 //   2. Modal kebijakan DaftarV2, /kebijakan-privasi, /terima-kebijakan, dan LayarMemuat ikut mode dua warna
 //      tanpa mengubah satu karakter pun isi teks kebijakan
-//   3. Lingkaran maskot PengantarV2 memakai warna.latarMaskot (#B4E1EB) di kedua mode
+//   3. Pengantar memakai ilustrasi langit dua mode pada 03.
 //   4. Label TabBarV2 turun dua baris (tidak terpotong pada 1,3x dan 2,0x), target >= 44 pt & label lengkap
 //   5. Tiga istilah v1 "Data Akun" di teks v2 -> "Akun & Privasi"; kalimat persetujuan v1 utuh
 
@@ -114,8 +114,11 @@ describe('Kontras >= 4,5:1 untuk 18 rute v1 di shell gelap, ModalKebijakanV2, da
     ]) {
       assert.equal(navV2.butuhWadahTerangV1(ruteV2, SAKLAR_PENUH), false, `${ruteV2} adalah layar v2 gelap`);
     }
-    // Jika saklar kelolaDataAkun mati, /akun merender AkunScreen v1 -> wajib wadah terang
-    assert.equal(navV2.butuhWadahTerangV1('/akun', { ...SAKLAR_PENUH, kelolaDataAkun: false }), true);
+    // Presentasi pilot mengikuti tema. Rute lama lain harus tetap terlindung.
+    const pilot = { ...SAKLAR_PENUH, kelolaDataAkun: false };
+    assert.equal(navV2.butuhWadahTerangV1('/akun', pilot), false);
+    assert.equal(navV2.butuhWadahTerangV1('/hapus-akun', pilot), true);
+    assert.match(baca('components/screens/v2/TampilanAkunV2.tsx'), /useTemaV2\(\)/);
 
     // AppShellV2 sungguh membungkus ScrollView dan kolomPenuh (/ngobrol) dengan warnaTerang.halaman saat gelap
     const shell = baca('components/screens/v2/AppShellV2.tsx');
@@ -124,8 +127,8 @@ describe('Kontras >= 4,5:1 untuk 18 rute v1 di shell gelap, ModalKebijakanV2, da
     assert.match(shell, /const latarPenuh = ruteV1Terang \? warnaTerang\.halaman : warna\.permukaan;/);
     assert.match(shell, /<Main\s+id="konten-utama"[\s\S]*StyleSheet\.flatten\(\[s\.main,\s*\{\s*backgroundColor:\s*latarIsi\s*\}/);
     assert.match(shell, /backgroundColor: latarPenuh/);
-    // Baris 031b yang dikunci tetap utuh
-    assert.match(shell, /const tampilPilihMode = modeGelap && pathname === '\/akun';/);
+    assert.match(baca('components/screens/v2/TampilanAkunV2.tsx'), /<PilihModeTampilanV2 \/>/);
+    assert.match(baca('components/screens/v2/PilihModeTampilanV2.tsx'), /if \(!saklarAktif\) return null;/);
 
     // Semua tinta v1 di atas warnaTerang.halaman (#FFFFFF) lolos >= 4,5:1
     for (const [nama, hex] of TINTA_V1) {
@@ -144,7 +147,8 @@ describe('Kontras >= 4,5:1 untuk 18 rute v1 di shell gelap, ModalKebijakanV2, da
   test('ModalKebijakanV2, /kebijakan-privasi, dan /terima-kebijakan lolos kontras >= 4,5:1 di terang dan gelap', () => {
     const daftar = baca('components/screens/v2/DaftarV2.tsx');
     assert.match(daftar, /import \{ IsiKebijakanV2 \} from '\.\/KebijakanV2';/);
-    assert.match(daftar, /\{mode === 'gelap' \? <IsiKebijakanV2 \/> : <IsiKebijakan \/>\}/);
+    assert.match(daftar, /<IsiKebijakanV2 \/>/);
+    assert.doesNotMatch(daftar, /<IsiKebijakan \/>/);
 
     const kebV2 = baca('components/screens/v2/KebijakanV2.tsx');
     assert.match(kebV2, /backgroundColor: warna\.halaman/);
@@ -201,13 +205,17 @@ describe('Isi teks kebijakan identik tanpa perubahan satu karakter pun (sabotase
 
 // ---------------------------------------------------------------------------------------------
 describe('Maskot PengantarV2, label TabBarV2 font besar, dan kebocoran istilah v1 (sabotase #4, #5, #6, #7)', () => {
-  test('Lingkaran maskot PengantarV2 memakai warna.latarMaskot (#B4E1EB) di kedua mode', () => {
+  test('Pengantar memakai langit adaptif dan satu pendamping berwarna tanpa lingkaran lama', () => {
     const pengantar = baca('components/screens/v2/PengantarV2.tsx');
-    assert.match(pengantar, /s\.maskotWadah,\s*\{\s*backgroundColor:\s*warna\.latarMaskot\s*\}/);
-    assert.doesNotMatch(pengantar, /s\.maskotWadah,\s*\{\s*backgroundColor:\s*warna\.brand\s*\}/);
+    const langit = baca('components/screens/v2/LangitMasukV2.tsx');
+    assert.equal((pengantar.match(/<LangitMasukV2 /g) ?? []).length, 1);
+    assert.match(langit, /warna\.kepalaBerandaAtas, warna\.kepalaBerandaBawah/);
+    assert.match(langit, /KELINCI\[pose\]/);
+    assert.match(langit, /gelap && s\.redup/);
+    assert.doesNotMatch(pengantar + langit, /mascot-blue|warna\.latarMaskot/);
     assert.equal(warnaTerang.latarMaskot.toUpperCase(), '#B4E1EB');
     assert.equal(warnaGelap.latarMaskot.toUpperCase(), '#B4E1EB');
-    assert.equal(audit.auditKontras().maskotPengantarPakaiLatarMaskot, true);
+    assert.equal(audit.auditKontras().maskotPengantarPakaiLatarMaskot, false);
   });
 
   test('TabBarV2 tidak memotong label 1 baris (baris={2}), paddingHorizontal 0, target >= 44 pt, nama aksesibel lengkap', () => {
@@ -268,6 +276,7 @@ describe('Kebersihan token (0 HEX, 0 ungu EDILAKSO), gerbang rilis, dan kompatib
       'components/screens/v2/AppShellV2.tsx',
       'components/screens/v2/DaftarV2.tsx',
       'components/screens/v2/PengantarV2.tsx',
+      'components/screens/v2/LangitMasukV2.tsx',
       'components/screens/v2/TabBarV2.tsx',
       'components/screens/v2/TemaV2Provider.tsx',
     ];
@@ -296,7 +305,13 @@ describe('Kebersihan token (0 HEX, 0 ungu EDILAKSO), gerbang rilis, dan kompatib
       'eas.json',
       'app.config.ts',
     ]) {
-      const st = execFileSync('git', ['status', '--porcelain', rel], { cwd: AKAR_APP, encoding: 'utf8' }).trim();
+      // Task 05D.2 (REAL05-02, keputusan PO): perluasan aditif GET /tujuan/perjalanan mengubah tepat dua berkas server;
+      // hanya keduanya yang dikecualikan, selebihnya server/src tetap tidak boleh berubah.
+      const kecuali =
+        rel === 'server/src'
+          ? [':(exclude)server/src/modul/tujuan/tujuan.layanan.js', ':(exclude)server/src/modul/butir-pribadi/butir-pribadi.repo.js']
+          : [];
+      const st = execFileSync('git', ['status', '--porcelain', '--', rel, ...kecuali], { cwd: AKAR_APP, encoding: 'utf8' }).trim();
       assert.equal(st, '', `${rel} tidak boleh diubah oleh LANJUT_039`);
     }
   });

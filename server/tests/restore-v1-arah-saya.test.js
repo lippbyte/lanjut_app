@@ -61,7 +61,7 @@ test('skala Poppins mencakup semua varian, memakai huruf yang dimuat, dan tidak 
   }
 });
 
-test('Poppins hanya berlaku di dalam GayaHurufV1 dan hanya dipasang di layar acuan dan navigasi utama', () => {
+test('Poppins hanya berlaku di dalam GayaHurufV1 pada acuan, navigasi dan empat kelompok redesign', () => {
   assert.match(baca('components/v2/Teks.tsx'), /\(hurufV1 \? tipografiPoppins : tipografi\)\[varian\]/);
   const pemakai = [];
   const telusuri = (dir) => {
@@ -74,12 +74,22 @@ test('Poppins hanya berlaku di dalam GayaHurufV1 dan hanya dipasang di layar acu
   ['components', 'app'].forEach(telusuri);
   assert.deepEqual(pemakai.sort(), [
     'components/screens/v2/AppBarV2.tsx',
+    'components/screens/v2/AppShellV2.tsx',
     'components/screens/v2/ArahSayaV2.tsx',
+    'components/screens/v2/BidangV2.tsx',
+    // Redesain 02 kelompok 1: Langkah Saya, Jalur Saya, Tulis Tujuan, Jejak Waktu lewat kerangka HalamanLangit.
+    'components/screens/v2/HalamanLangit.tsx',
+    'components/screens/v2/KebijakanV2.tsx',
+    'components/screens/v2/KerangkaV2.tsx',
+    'components/screens/v2/PengantarV2.tsx',
+    'components/screens/v2/ProfilEksplorasiV2.tsx',
+    'components/screens/v2/SidebarV2.tsx',
     'components/screens/v2/TabBarV2.tsx',
+    'components/screens/v2/TampilanAkunV2.tsx',
   ]);
 });
 
-test('dialog "Pilih arahmu" berada di luar GayaHurufV1 (layar kecenderungan tidak ikut berganti huruf)', () => {
+test('dialog "Pilih arahmu" tetap di luar konteks beranda dan memakai tipografi KerangkaV2 sendiri', () => {
   const layar = baca('components/screens/v2/ArahSayaV2.tsx');
   const tutup = layar.indexOf('</GayaHurufV1>');
   assert.ok(tutup > 0);
@@ -128,7 +138,11 @@ test('app bar: banner, label akun dari prop, wordmark berlabel LANJUT, tanpa mas
   assert.match(bar, /label=\{TEKS_ARAH_SAYA\.kembali\}/);
   const shell = baca('components/screens/v2/AppShellV2.tsx');
   assert.match(shell, /labelAkun=\{TEKS_NAVIGASI_V2\.tombolAkunLabel\}/);
-  assert.match(shell, /menyatu=\{pathname === '\/arah-saya' && !judulAnak\}/);
+  assert.match(shell, /menyatu=\{RUTE_LANGIT\.has\(pathname\)\}/);
+  // Halaman anak berlangit: kembali menjadi tombol bundar di bar melayang, baris judul putih tidak dipasang.
+  assert.match(bar, /const satuBaris = menyatu \|\| ringkas;/);
+  assert.match(bar, /\{satuBaris && judulAnak \? \([\s\S]*?onPress=\{onKembali\}/);
+  assert.match(bar, /\{judulAnak && !satuBaris \? \(/);
 });
 
 test('tab bar: landmark nav, aria-current lewat saatIni, ikon terisi saat aktif, label minimal 12', () => {
@@ -166,12 +180,15 @@ test('keadaan memuat, kosong, dan galat tetap ada di layar acuan', () => {
   assert.match(ui, /accessibilityElementsHidden/);
 });
 
-test('wordmark putih di app bar mobile berada di bidang navy badgeLogo (aset resmi tidak punya varian gelap) dan mode gelap tanpa warna baru', () => {
+test('wordmark di app bar mobile transparan tanpa kapsul (UX Refinement 02) dan mode gelap tanpa warna baru', () => {
+  // Versi restore v1 menuntut wordmark putih di dalam kapsul navy `badgeLogo`. Kapsul dihapus atas arahan PO (UX-02, bagian 6):
+  // mode terang memakai varian transparan, mode gelap tetap aset resmi putih; kedua set warna tidak lagi punya `badgeLogo`.
   const { warna } = muatTema();
   const bar = baca('components/screens/v2/AppBarV2.tsx');
-  assert.match(bar, /backgroundColor: warna\.badgeLogo \}\]\}>\s*<Image\s+source=\{require\('\.\.\/\.\.\/\.\.\/assets\/lanjut-wordmark\.png'\)\}/);
-  assert.equal(warna.warnaTerang.badgeLogo.toLowerCase(), warna.palet.biruMalam.toLowerCase());
-  assert.equal(warna.warnaGelap.badgeLogo, 'transparent');
+  assert.match(bar, /<Image\s+source=\{wordmarkUntukMode\(mode\)\}/);
+  assert.doesNotMatch(bar, /badgeLogo/);
+  assert.equal(warna.warnaTerang.badgeLogo, undefined);
+  assert.equal(warna.warnaGelap.badgeLogo, undefined);
   // Kepala gelap memakai nilai yang sudah ada di set gelap, bukan hex baru.
   assert.equal(warna.warnaGelap.kepalaAtas, warna.warnaGelap.permukaanLembut);
   assert.equal(warna.warnaGelap.kepalaBawah, warna.warnaGelap.permukaan);

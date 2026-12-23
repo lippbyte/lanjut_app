@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternatif C: Playful Companion (Arah Saya)</title>
+<link rel="stylesheet" href="aset/dasar.css">
+<style>
+/* C: maskot jadi pusat layar. Gelembung kata menampilkan langkah yang dipilih; batu pijakan = langkah
+   sebagai pemilih (ketuk batu, gelembung berganti). Bilah tab: item aktif menonjol bulat (gema tombol tengah v1). */
+html[data-keadaan=sudah] .k-kosong,html[data-keadaan=kosong] .k-sudah{display:none}
+.layar{background:var(--permukaan)}
+.bar{justify-content:space-between}
+.pulau{position:relative;padding:4px 20px 0;display:grid;grid-template-columns:132px 1fr;align-items:center;gap:10px;min-height:236px}
+.lingkar{position:relative;width:132px;height:132px;display:grid;place-items:center;margin-left:6px}
+.lingkar::before,.lingkar::after{content:"";position:absolute;border-radius:50%;z-index:0}
+.lingkar::before{inset:-10px;background:var(--lembut)}
+.lingkar::after{inset:-20px;border:2px dashed var(--sedang);opacity:.8}
+.lingkar .bola{position:relative;z-index:1;width:132px;height:132px;border-radius:50%;background:var(--tekan);display:grid;place-items:center;overflow:hidden}
+.lingkar img{position:absolute;left:50%;top:50%;width:196px;height:196px;max-width:none;transform:translate(-50%,-50%)}
+.gelembung{position:relative;background:#fff;border:1px solid var(--garis);border-radius:24px 24px 24px 6px;padding:14px 14px 10px 16px;box-shadow:0 6px 20px rgba(12,27,51,.1);min-height:176px;display:flex;flex-direction:column;gap:2px;margin-left:20px}
+.gelembung::before{content:"";position:absolute;left:-9px;bottom:22px;width:16px;height:16px;background:#fff;border-left:1px solid var(--garis);border-bottom:1px solid var(--garis);transform:rotate(45deg) skew(8deg,8deg);border-radius:0 0 0 4px}
+.gelembung .sapa{font-size:16px;line-height:24px;font-weight:600}
+.gelembung .awal{font-size:14px;line-height:20px;color:var(--sekunder)}
+.gelembung .isi{font-size:16px;line-height:24px;font-weight:600;color:var(--teks);margin-top:2px}
+.gelembung .btn{align-self:flex-start;margin-top:auto;padding:0 16px;font-size:14px;white-space:nowrap}
+.gelembung .tautan{align-self:flex-start;padding:0}
+.sticker{margin:20px 20px 0;background:#fff;border:1px solid var(--garis);border-radius:24px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.sticker .tile{width:48px;height:48px;border-radius:16px;background:var(--lembut);color:var(--tekan);display:flex;align-items:center;justify-content:center;flex:none}
+.sticker .t1{font-size:14px;line-height:20px;color:var(--sekunder)}
+.sticker .t2{font-size:16px;line-height:22px;font-weight:600}
+.sticker .t3{font-size:14px;line-height:20px;color:var(--sekunder)}
+.sticker .tautan{margin-left:auto}
+.bagian{padding:28px 20px 0}
+.bagian h2{font-size:20px;line-height:28px;font-weight:600}
+.bagian .sub{font-size:14px;line-height:20px;color:var(--sekunder)}
+.batu-baris{position:relative;display:grid;grid-template-columns:repeat(3,1fr) 56px;gap:4px;margin-top:16px;align-items:start;min-height:150px}
+.batu-baris svg.jalan{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.sel{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:48px;border-radius:16px;font-size:14px;line-height:18px;color:var(--teks)}
+.sel:nth-child(1){padding-top:20px}.sel:nth-child(2){padding-top:0}.sel:nth-child(3){padding-top:26px}.sel.bendera{padding-top:6px}
+.batu{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:18px;transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.sel:active .batu{transform:scale(.97)}
+.batu.selesai{background:var(--aksen);color:#fff}
+.batu.kini{background:#fff;color:var(--tekan);border:4px solid var(--aksen)}
+.batu.nanti{background:#fff;color:var(--sekunder);border:2px dashed var(--sekunder)}
+.batu.kosong1{background:#fff;color:var(--tekan);border:4px solid var(--aksen)}
+.sel[aria-pressed=true] .batu{box-shadow:0 0 0 6px var(--brand)}
+.sel .lab{max-width:92px}
+.sel[aria-pressed=true] .lab{font-weight:600}
+.sel:disabled{color:var(--sekunder);opacity:1}
+.tujuan-b{width:56px;height:56px;border-radius:50%;background:var(--tekan);color:#fff;display:grid;place-items:center}
+.baris{display:flex;align-items:center;gap:12px;width:calc(100% - 0px);min-height:72px;background:#fff;border:1px solid var(--garis);border-radius:24px 24px 24px 8px;padding:12px 16px;text-align:left;margin-top:12px;transition:transform .2s var(--ease)}
+.baris .tile{width:48px;height:48px;border-radius:50%;background:var(--lembut);color:var(--tekan);display:flex;align-items:center;justify-content:center;flex:none}
+.baris .t1{font-size:16px;line-height:22px;font-weight:600;display:block}
+.baris .t2{font-size:14px;line-height:20px;color:var(--sekunder);display:block}
+.baris .caret{margin-left:auto;color:var(--tekan)}
+/* bilah tab: aktif = bulatan menonjol */
+.tabs{border-radius:24px 24px 0 0;border-top:1px solid var(--garis);box-shadow:0 -6px 20px rgba(12,27,51,.06);padding-top:10px}
+.tab[aria-current=page] .pil{width:56px;height:56px;margin-top:-26px;background:var(--aksen);color:#fff;box-shadow:0 6px 16px rgba(12,27,51,.22);border:4px solid #fff}
+.tab[aria-current=page]{gap:0}
+</style>
+</head>
+<body>
+<div class="layar">
+  <header>
+    <div class="bar">
+      <button class="ikon-btn" style="visibility:hidden" tabindex="-1" aria-hidden="true"></button>
+      <span class="kapsul"><img src="aset/lanjut-wordmark.png" alt="LANJUT"></span>
+      <button class="ikon-btn" style="background:#fff;box-shadow:0 0 0 1px var(--garis)" data-rute="/akun (Akun &amp; Privasi)" aria-label="Akun &amp; Privasi"><svg class="ik"><use href="#i-user"/></svg></button>
+    </div>
+    <div class="pulau">
+      <div class="lingkar"><div class="bola"><img src="aset/mascot-white.png" alt=""></div></div>
+      <!-- gelembung: berisi teks langkah terpilih; satu aksi nyata di dalamnya -->
+      <div class="gelembung" role="status" aria-live="polite">
+        <p class="sapa">Halo, Rani!</p>
+        <p class="awal k-sudah" id="c-awal">Hari ini cukup satu langkah:</p>
+        <p class="isi k-sudah" id="c-isi">Tanya kakak kelas tentang biaya kuliah</p>
+        <button class="btn btn-utama k-sudah" id="c-btn" data-rute="/langkah-saya">Buka langkah</button>
+        <p class="awal k-kosong">Belum ada tujuan. Masih eksplorasi, itu wajar.</p>
+        <button class="btn btn-utama k-kosong" data-rute="/jalur-tujuan-tulis">Tulis tujuan</button>
+        <button class="tautan k-kosong" data-rute="/jalur-tujuan">Kenali jalur</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="sticker k-sudah" aria-label="Tujuanmu">
+      <span class="tile"><svg class="ik"><use href="#i-bendera"/></svg></span>
+      <div><p class="t1">Tujuanmu</p><p class="t2">Kuliah di jurusan Keperawatan</p><p class="t3">Target 30 Juni 2027</p></div>
+    </section>
+
+    <section class="bagian" aria-labelledby="c-peta">
+      <div class="k-sudah"><h2 id="c-peta">Langkahmu</h2><p class="sub">1 dari 3 langkah selesai. Ketuk batu untuk melihat langkahnya.</p></div>
+      <div class="k-kosong"><h2 id="c-peta2">Mulai dari sini</h2><p class="sub">Tiga hal yang dibuka berurutan.</p></div>
+
+      <div class="batu-baris">
+        <svg class="jalan" viewBox="0 0 350 120" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><path d="M47 52 C 90 52, 100 32, 145 32 S 200 58, 243 58 S 290 34, 322 34" fill="none" stroke="#78A4CB" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 10"/></svg>
+        <!-- sudah punya tujuan -->
+        <button class="sel k-sudah" aria-pressed="false" data-i="0"><span class="batu selesai"><svg class="ik"><use href="#i-centang-bold"/></svg></span><span class="lab">Baca syarat</span></button>
+        <button class="sel k-sudah" aria-pressed="true" data-i="1"><span class="batu kini">2</span><span class="lab">Tanya kakak kelas</span></button>
+        <button class="sel k-sudah" aria-pressed="false" data-i="2"><span class="batu nanti">3</span><span class="lab">Catat kampus</span></button>
+        <span class="sel bendera k-sudah"><span class="tujuan-b"><svg class="ik"><use href="#i-bendera-fill"/></svg></span><span class="sr">Tujuan</span></span>
+        <!-- belum punya tujuan -->
+        <button class="sel k-kosong" data-rute="/jalur-tujuan-tulis"><span class="batu kosong1"><svg class="ik"><use href="#i-buku"/></svg></span><span class="lab">Tulis tujuan</span></button>
+        <button class="sel k-kosong" data-rute="/jalur-tujuan"><span class="batu nanti"><svg class="ik"><use href="#i-jalur"/></svg></span><span class="lab">Pilih jalur</span></button>
+        <button class="sel k-kosong" disabled aria-disabled="true"><span class="batu nanti"><svg class="ik"><use href="#i-kunci"/></svg></span><span class="lab">Tambah langkah<span class="sr"> (terbuka setelah ada tujuan)</span></span></button>
+        <span class="sel bendera k-kosong"><span class="tujuan-b" style="background:#fff;color:var(--tekan);border:2px dashed var(--sekunder)"><svg class="ik"><use href="#i-bendera"/></svg></span></span>
+      </div>
+      <div style="text-align:right" class="k-sudah"><button class="tautan" data-rute="/langkah-saya">Semua langkah</button></div>
+    </section>
+
+    <section class="bagian" aria-labelledby="c-lihat">
+      <h2 id="c-lihat">Mau lihat-lihat?</h2>
+      <button class="baris" data-rute="/discover" style="margin-top:12px">
+        <span class="tile"><svg class="ik"><use href="#i-cari"/></svg></span>
+        <span><span class="t1">Jelajah</span><span class="t2">Lihat bidang dan profesi.</span></span>
+        <svg class="ik caret"><use href="#i-caret"/></svg>
+      </button>
+      <button class="baris" data-rute="/jalur-tujuan">
+        <span class="tile"><svg class="ik"><use href="#i-jalur"/></svg></span>
+        <span><span class="t1">Jalur Saya</span><span class="t2">Atur tujuanmu.</span></span>
+        <svg class="ik caret"><use href="#i-caret"/></svg>
+      </button>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Navigasi utama">
+    <button class="tab" aria-current="page" data-rute="/arah-saya"><span class="pil"><svg class="ik"><use href="#i-compass-fill"/></svg></span>Arah Saya</button>
+    <button class="tab" data-rute="/discover"><span class="pil"><svg class="ik"><use href="#i-cari"/></svg></span>Jelajah</button>
+    <button class="tab" data-rute="/langkah-saya"><span class="pil"><svg class="ik"><use href="#i-langkah"/></svg></span>Langkah Saya</button>
+    <button class="tab" data-rute="/jejak-waktu"><span class="pil"><svg class="ik"><use href="#i-kalender"/></svg></span>Jejak Waktu</button>
+    <button class="tab" data-rute="/jalur-tujuan"><span class="pil"><svg class="ik"><use href="#i-jalur"/></svg></span>Jalur Saya</button>
+  </nav>
+</div>
+<script src="aset/ikon.js"></script>
+<script src="aset/dasar.js"></script>
+<script>
+// Batu pijakan sebagai pemilih langkah: gelembung maskot mengikuti batu yang dipilih.
+(function () {
+  var langkah = [
+    { awal: 'Langkah ini sudah selesai:', isi: 'Baca syarat jurusan Keperawatan', btn: 'Lihat langkah' },
+    { awal: 'Hari ini cukup satu langkah:', isi: 'Tanya kakak kelas tentang biaya kuliah', btn: 'Buka langkah' },
+    { awal: 'Setelah itu:', isi: 'Catat pilihan kampus', btn: 'Buka langkah' }
+  ];
+  var batu = document.querySelectorAll('.sel[data-i]');
+  batu.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var l = langkah[+b.dataset.i];
+      batu.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.getElementById('c-awal').textContent = l.awal;
+      document.getElementById('c-isi').textContent = l.isi;
+      document.getElementById('c-btn').textContent = l.btn;
+    });
+  });
+})();
+</script>
+</body>
+</html>

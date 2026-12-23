@@ -67,10 +67,14 @@ export function Tombol({
         onPress={onPress}
         nonaktif={nonaktif}
         sibuk={memuat}
-        gaya={({ ditekan, hover }) => [
+        // UX Refinement 02: tombol teks (tautan) tidak punya permukaan, jadi umpannya meredupkan teksnya, bukan kapsul berwarna.
+        tekan={varian === 'teks' ? 'baris' : 'tombol'}
+        lapisan={varian === 'utama' || varian === 'destruktif' ? 'padaAksen' : 'aksen'}
+        // Tekan dijawab lapisan keadaan + skala di Sentuh; warna latar hanya berganti saat disorot (web), dan tidak untuk tautan.
+        gaya={({ hover }) => [
           s.tombol,
           varian === 'teks' && s.tombolTeks,
-          { backgroundColor: warna[ditekan || hover ? rupa.latarTekan : rupa.latar], borderColor: warna[rupa.garis] },
+          { backgroundColor: warna[hover && varian !== 'teks' ? rupa.latarTekan : rupa.latar], borderColor: warna[rupa.garis] },
           !!galat && !nonaktif && varian !== 'teks' && { borderColor: warna.galat, borderWidth: garis.fokus },
         ]}
       >

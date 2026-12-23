@@ -1,0 +1,267 @@
+[
+ {
+  "nama": "kartu-langkah-utama",
+  "ada": true,
+  "sebelum": {
+   "latar": "rgba(0, 0, 0, 0)",
+   "outline": "none 3px rgb(0, 0, 0) off 0px",
+   "radius": "28px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "hidden"
+  },
+  "hover": {
+   "latar": "rgba(0, 0, 0, 0)",
+   "outline": "none 3px rgb(0, 0, 0) off 0px",
+   "radius": "28px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "hidden"
+  },
+  "tekan": {
+   "latar": "rgba(0, 0, 0, 0)",
+   "outline": "solid 2px rgb(59, 95, 128) off 2px",
+   "radius": "28px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)",
+   "opacity": "0.9",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "hidden"
+  },
+  "sesudahBatal": {
+   "latar": "rgba(0, 0, 0, 0)",
+   "outline": "solid 2px rgb(59, 95, 128) off 2px",
+   "radius": "28px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "hidden"
+  },
+  "fokusAktif": "Langkah berikutnya: Kenali 3 jalur setelah lulus"
+ },
+ {
+  "nama": "ubin-jelajah",
+  "ada": true,
+  "sebelum": {
+   "latar": "rgb(255, 255, 255)",
+   "outline": "none 3px rgb(0, 0, 0) off 0px",
+   "radius": "24px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "hover": {
+   "latar": "rgb(244, 247, 251)",
+   "outline": "none 3px rgb(0, 0, 0) off 0px",
+   "radius": "24px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "tekan": {
+   "latar": "rgb(244, 247, 251)",
+   "outline": "solid 2px rgb(59, 95, 128) off 2px",
+   "radius": "24px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)",
+   "opacity": "0.9",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "sesudahBatal": {
+   "latar": "rgb(255, 255, 255)",
+   "outline": "solid 2px rgb(59, 95, 128) off 2px",
+   "radius": "24px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "fokusAktif": "Jelajah"
+ },
+ {
+  "nama": "chip-atau-tombol-ubah",
+  "ada": true,
+  "sebelum": {
+   "latar": "rgba(0, 0, 0, 0)",
+   "outline": "none 3px rgb(0, 0, 0) off 0px",
+   "radius": "999px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "hover": {
+   "latar": "rgb(228, 243, 247)",
+   "outline": "none 3px rgb(0, 0, 0) off 0px",
+   "radius": "999px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "tekan": {
+   "latar": "rgb(228, 243, 247)",
+   "outline": "solid 2px rgb(59, 95, 128) off 2px",
+   "radius": "999px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "sesudahBatal": {
+   "latar": "rgba(0, 0, 0, 0)",
+   "outline": "solid 2px rgb(59, 95, 128) off 2px",
+   "radius": "999px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "fokusAktif": "Ubah"
+ },
+ {
+  "nama": "baris-daftar-akun",
+  "ada": true,
+  "sebelum": {
+   "latar": "rgb(228, 243, 247)",
+   "outline": "none 3px rgb(0, 0, 0) off 0px",
+   "radius": "16px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "hover": {
+   "latar": "rgb(228, 243, 247)",
+   "outline": "none 3px rgb(0, 0, 0) off 0px",
+   "radius": "16px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "tekan": {
+   "latar": "rgb(228, 243, 247)",
+   "outline": "solid 2px rgb(59, 95, 128) off 2px",
+   "radius": "16px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "sesudahBatal": {
+   "latar": "rgb(228, 243, 247)",
+   "outline": "solid 2px rgb(59, 95, 128) off 2px",
+   "radius": "16px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "fokusAktif": "Akun & Privasi"
+ },
+ {
+  "nama": "kartu-bidang",
+  "ada": true,
+  "sebelum": {
+   "latar": "rgb(244, 247, 251)",
+   "outline": "none 3px rgb(0, 0, 0) off 0px",
+   "radius": "24px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "hover": {
+   "latar": "rgb(244, 247, 251)",
+   "outline": "none 3px rgb(0, 0, 0) off 0px",
+   "radius": "24px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "tekan": {
+   "latar": "rgb(244, 247, 251)",
+   "outline": "solid 2px rgb(59, 95, 128) off 2px",
+   "radius": "24px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "sesudahBatal": {
+   "latar": "rgb(244, 247, 251)",
+   "outline": "solid 2px rgb(59, 95, 128) off 2px",
+   "radius": "24px",
+   "transisi": "all 0s",
+   "tapHighlight": "rgba(0, 0, 0, 0)",
+   "transform": "none",
+   "opacity": "1",
+   "kursor": "pointer",
+   "tabindex": "0",
+   "overflow": "visible"
+  },
+  "fokusAktif": "Kuliner"
+ }
+]

@@ -230,6 +230,15 @@ export function nilaiJalurAwalFormV2(
 }
 
 /**
+ * Nilai awal radio jalur untuk TUJUAN BARU (mis. dari Jelajah). Hanya id yang ada di `daftarJalur`
+ * (sudah disaring ke jalur disetujui) yang dipakai; selain itu `null` ("Belum terkait jalur"), sehingga
+ * jalur draf atau tidak dikenal tidak bisa dipaksakan ke payload. Pengguna tetap bebas mengubahnya.
+ */
+export function jalurAwalSah(jalurAwal: string | null | undefined, daftarJalur: readonly JalurMinat[]): string | null {
+  return jalurAwal && daftarJalur.some((j) => j.id === jalurAwal) ? jalurAwal : null;
+}
+
+/**
  * Menyusun payload `POST /tujuan` atau `POST /tujuan/:id/versi` dengan menghormati penyamaran
  * jalur draf dari server (`jalur_minat_id: null, jalur_belum_tersedia: true`):
  * - Bila pilihan jalur dibiarkan di `NILAI_JALUR_DRAF_TETAP`, `jalur_minat_id` tidak dikirim agar

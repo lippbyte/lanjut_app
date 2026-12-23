@@ -1,0 +1,108 @@
+{
+ "no-preference": {
+  "reduce": "no-preference",
+  "dititik": {
+   "dalamKontrol": true,
+   "tinggiViewport": 844,
+   "y": 676
+  },
+  "tekan": {
+   "diam": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "lapisan": 0.06
+   },
+   "t40": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "lapisan": 0.069
+   },
+   "t300": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "lapisan": 0.12
+   },
+   "lepas60": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "lapisan": 0.029
+   },
+   "lepas460": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "lapisan": 0
+   }
+  },
+  "lipat": {
+   "sebelum": null,
+   "t30": 0,
+   "t90": 38,
+   "t450": 48,
+   "ariaExpanded": "true",
+   "tutup": null
+  },
+  "centang": {
+   "sebelum": {
+    "ariaHidden": 5,
+    "checked": "false"
+   },
+   "t120": {
+    "ariaHidden": 5,
+    "checked": "true"
+   },
+   "t820": {
+    "ariaHidden": 5,
+    "checked": "true"
+   }
+  },
+  "pageerror": 0
+ },
+ "reduce": {
+  "reduce": "reduce",
+  "dititik": {
+   "dalamKontrol": true,
+   "tinggiViewport": 844,
+   "y": 709
+  },
+  "tekan": {
+   "diam": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "lapisan": 0.06
+   },
+   "t40": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "lapisan": 0.12
+   },
+   "t300": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "lapisan": 0.12
+   },
+   "lepas60": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "lapisan": 0
+   },
+   "lepas460": {
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "lapisan": 0
+   }
+  },
+  "lipat": {
+   "sebelum": null,
+   "t30": 48,
+   "t90": 48,
+   "t450": 48,
+   "ariaExpanded": "true",
+   "tutup": null
+  },
+  "centang": {
+   "sebelum": {
+    "ariaHidden": 4,
+    "checked": "false"
+   },
+   "t120": {
+    "ariaHidden": 4,
+    "checked": "true"
+   },
+   "t820": {
+    "ariaHidden": 4,
+    "checked": "true"
+   }
+  },
+  "pageerror": 0
+ }
+}

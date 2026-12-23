@@ -104,14 +104,13 @@ test('kartu aksi utama: teks pada aksen lolos 4,5:1 di kedua ujung gradasi, dua 
   }
 });
 
-test('maskot pendamping: garis putih resmi di lingkaran navy terbaca (3:1 grafis) di dua mode', () => {
-  const { warna, kontras } = tema();
-  assert.ok(kontras.rasioKontras('#FFFFFF', warna.warnaTerang.aksen) >= 3, 'terang: putih di aksen');
-  assert.ok(kontras.rasioKontras('#FFFFFF', warna.warnaGelap.permukaan) >= 3, 'gelap: putih di permukaan');
+// Redesain 01D mengganti maskot garis putih di lingkaran navy dengan kelinci berwarna dari paket aset resmi.
+test('maskot pendamping: kelinci berwarna dari registri aset, posenya dari data', () => {
   const kode = tanpaKomentar(baca('components/screens/v2/ArahSayaUI.tsx'));
-  const badan = kode.slice(kode.indexOf('export function MaskotPendamping'), kode.indexOf('export function KosongBeranda'));
-  assert.match(badan, /mascot-white\.png/);
-  assert.match(badan, /mode === 'gelap' \? warna\.permukaan : warna\.aksen/);
+  const badan = kode.slice(kode.indexOf('export function MaskotPendamping'), kode.indexOf('export function PanelMaskot'));
+  assert.match(badan, /source=\{KELINCI\[pose\]\.sumber\}/);
+  assert.doesNotMatch(badan, /mascot-(white|blue)\.png/, 'satu maskot saja di kepala');
+  assert.match(tanpaKomentar(baca('components/screens/v2/ArahSayaV2.tsx')), /pose=\{pilihPose\(konteksMaskot\)\}/);
 });
 
 test('maskot pendamping: bukan obrolan, gerak dapat dimatikan dan hanya sekali, target sentuh 48, nama aksesibel', () => {
@@ -119,8 +118,9 @@ test('maskot pendamping: bukan obrolan, gerak dapat dimatikan dan hanya sekali, 
   const kode = tanpaKomentar(ui);
   assert.doesNotMatch(kode, /TextInput|onChangeText/, 'maskot tidak boleh punya kolom ketik');
   assert.doesNotMatch(kode, /Animated\.loop/);
-  assert.match(kode, /SUDAH_BERDENYUT/);
-  assert.match(kode, /useDenyutSekali\(tampilPesan, gerakBoleh\(kurangiGerak\)\)/);
+  // Lambaian sekali per sesi, lompatan hanya saat diketuk atau saat pose menjadi piala; semua lewat izin gerak.
+  assert.match(kode, /SUDAH_MELAMBAI/);
+  assert.match(kode, /const boleh = gerakBoleh\(kurangiGerak\);[\s\S]*useGerakKelinci\(boleh, pose\)/);
   assert.match(kode, /tutupPesan: \{\s*width: ukuran\.sentuhMin,\s*height: ukuran\.sentuhMin/);
   assert.match(kode, /label=\{TEKS_MASKOT\.tutupPetunjuk\}/);
   assert.match(kode, /label=\{TEKS_MASKOT\.labelMaskot\}/);

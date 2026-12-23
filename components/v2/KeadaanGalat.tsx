@@ -1,8 +1,8 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { garis, radius, ruang, ukuran } from '../../theme/v2';
-import { useTemaV2 } from '../../theme/v2/konteks';
+import { garis, radius, ruang, tipografi, ukuran } from '../../theme/v2';
+import { useHurufV1, useTemaV2 } from '../../theme/v2/konteks';
 import { Ikon } from './IkonV2';
 import { Teks } from './Teks';
 import { Tombol } from './Tombol';
@@ -26,6 +26,7 @@ export function KeadaanGalat({
   mencobaLagi?: boolean;
 }) {
   const { warna } = useTemaV2();
+  const poppins = useHurufV1();
   return (
     <View
       style={StyleSheet.flatten([s.wadah, { borderColor: warna.galat, backgroundColor: warna.galatLatar }])}
@@ -35,7 +36,7 @@ export function KeadaanGalat({
       <View style={s.kepala}>
         <Ikon nama="waspada" ukuran={ukuran.ikon} warna={warna.galat} />
         <View style={s.isi}>
-          <Teks varian="label" warna="galat">
+          <Teks varian="label" warna="galat" gaya={poppins ? tipografi.h2 : undefined}>
             {judul}
           </Teks>
         </View>

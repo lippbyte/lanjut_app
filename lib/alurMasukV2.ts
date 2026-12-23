@@ -28,7 +28,7 @@ export const BELUM_PRODI = 'belum';
 
 export const TEKS_PENGANTAR = {
   kartu: [
-    { judul: 'Selamat datang di LANJUT', isi: 'Teman menyusun langkah sesudah lulus, sedikit demi sedikit, sesuai keadaanmu.' },
+    { judul: 'Selamat datang di LANJUT', isi: 'Kenali pilihan setelah lulus dan temukan langkah pertamamu.' },
     { judul: 'Tiga jalur', isi: 'Melanjutkan Pendidikan, Bekerja, atau Wirausaha. Boleh lebih dari satu. Belum tahu juga tidak apa-apa.' },
     { judul: 'Pilihanmu', isi: 'Email boleh kosong. Kebijakan privasi bisa dibaca lengkap. Tetap masuk di perangkat ini, kamu yang memilih.' },
   ],
@@ -44,7 +44,7 @@ export const TEKS_PENGANTAR = {
 
 export const TEKS_MASUK = {
   judul: 'Masuk',
-  ringkasanSandi: 'Lanjutkan dengan akun yang sudah kamu buat.',
+  ringkasanSandi: 'Gunakan akun LANJUT-mu.',
   ringkasanKode: 'Kami kirim kode masuk ke email akunmu.',
   namaPengguna: 'Nama pengguna',
   kataSandi: 'Kata sandi',

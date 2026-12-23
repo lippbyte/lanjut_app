@@ -1,0 +1,118 @@
+{
+ "no-preference": {
+  "reduce": "no-preference",
+  "dititik": {
+   "dalamKontrol": true,
+   "tinggiViewport": 844,
+   "y": 681
+  },
+  "tekan": {
+   "diam": {
+    "transform": "none",
+    "opasitasKontrol": 0.86,
+    "lapisan": 1
+   },
+   "t40": {
+    "transform": "none",
+    "opasitasKontrol": 0.625,
+    "lapisan": 1
+   },
+   "t300": {
+    "transform": "none",
+    "opasitasKontrol": 0.6,
+    "lapisan": 1
+   },
+   "lepas60": {
+    "transform": "none",
+    "opasitasKontrol": 0.856,
+    "lapisan": 1
+   },
+   "lepas460": {
+    "transform": "none",
+    "opasitasKontrol": 1,
+    "lapisan": 1
+   }
+  },
+  "lipat": {
+   "sebelum": null,
+   "t30": 0,
+   "t90": 42,
+   "t450": 48,
+   "ariaExpanded": "true",
+   "tutup": null
+  },
+  "centang": {
+   "sebelum": {
+    "ariaHidden": 4,
+    "checked": "false"
+   },
+   "t120": {
+    "ariaHidden": 4,
+    "checked": "true"
+   },
+   "t820": {
+    "ariaHidden": 4,
+    "checked": "true"
+   }
+  },
+  "pageerror": 0
+ },
+ "reduce": {
+  "reduce": "reduce",
+  "dititik": {
+   "dalamKontrol": true,
+   "tinggiViewport": 844,
+   "y": 681
+  },
+  "tekan": {
+   "diam": {
+    "transform": "none",
+    "opasitasKontrol": 0.86,
+    "lapisan": 1
+   },
+   "t40": {
+    "transform": "none",
+    "opasitasKontrol": 0.6,
+    "lapisan": 1
+   },
+   "t300": {
+    "transform": "none",
+    "opasitasKontrol": 0.6,
+    "lapisan": 1
+   },
+   "lepas60": {
+    "transform": "none",
+    "opasitasKontrol": 1,
+    "lapisan": 1
+   },
+   "lepas460": {
+    "transform": "none",
+    "opasitasKontrol": 1,
+    "lapisan": 1
+   }
+  },
+  "lipat": {
+   "sebelum": null,
+   "t30": 48,
+   "t90": 48,
+   "t450": 48,
+   "ariaExpanded": "true",
+   "tutup": null
+  },
+  "centang": {
+   "sebelum": {
+    "ariaHidden": 3,
+    "checked": "false"
+   },
+   "t120": {
+    "ariaHidden": 3,
+    "checked": "true"
+   },
+   "t820": {
+    "ariaHidden": 3,
+    "checked": "true"
+   }
+  },
+  "pageerror": 0
+ }
+}

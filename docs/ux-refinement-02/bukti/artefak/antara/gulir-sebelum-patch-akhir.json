@@ -1,0 +1,144 @@
+[
+ {
+  "label": "Latih satu resep sampai hasilnya konsist",
+  "titik": [
+   {
+    "t": 40,
+    "fase": "diam",
+    "skrolTop": 0,
+    "lapisan": null,
+    "opasitasKontrol": 1,
+    "transform": "none"
+   },
+   {
+    "t": 100,
+    "fase": "diam",
+    "skrolTop": 0,
+    "lapisan": null,
+    "opasitasKontrol": 0.991321,
+    "transform": "none"
+   },
+   {
+    "t": 160,
+    "fase": "diam",
+    "skrolTop": 0,
+    "lapisan": null,
+    "opasitasKontrol": 0.600151,
+    "transform": "none"
+   },
+   {
+    "t": 2,
+    "fase": "geser",
+    "skrolTop": 13,
+    "lapisan": null,
+    "opasitasKontrol": 0.600071,
+    "transform": "none"
+   },
+   {
+    "t": 5,
+    "fase": "geser",
+    "skrolTop": 55,
+    "lapisan": null,
+    "opasitasKontrol": 0.997304,
+    "transform": "none"
+   },
+   {
+    "t": 8,
+    "fase": "geser",
+    "skrolTop": 67,
+    "lapisan": null,
+    "opasitasKontrol": 1,
+    "transform": "none"
+   }
+  ],
+  "awal": {
+   "skrolTop": 0,
+   "lapisan": null,
+   "opasitasKontrol": 1,
+   "transform": "none"
+  },
+  "sesudahGeser": {
+   "skrolTop": 67,
+   "lapisan": null,
+   "opasitasKontrol": 1,
+   "transform": "none"
+  },
+  "sesudahLepas": {
+   "skrolTop": 67,
+   "lapisan": null,
+   "opasitasKontrol": 1,
+   "transform": "none"
+  }
+ },
+ {
+  "label": "Persiapan seleksi PTN (opsional)",
+  "titik": [
+   {
+    "t": 40,
+    "fase": "diam",
+    "skrolTop": 67,
+    "lapisan": null,
+    "opasitasKontrol": 1,
+    "transform": "none"
+   },
+   {
+    "t": 100,
+    "fase": "diam",
+    "skrolTop": 67,
+    "lapisan": null,
+    "opasitasKontrol": 0.867772,
+    "transform": "none"
+   },
+   {
+    "t": 160,
+    "fase": "diam",
+    "skrolTop": 67,
+    "lapisan": null,
+    "opasitasKontrol": 0.6,
+    "transform": "none"
+   },
+   {
+    "t": 2,
+    "fase": "geser",
+    "skrolTop": 67,
+    "lapisan": null,
+    "opasitasKontrol": 0.6,
+    "transform": "none"
+   },
+   {
+    "t": 5,
+    "fase": "geser",
+    "skrolTop": 67,
+    "lapisan": null,
+    "opasitasKontrol": 0.6,
+    "transform": "none"
+   },
+   {
+    "t": 8,
+    "fase": "geser",
+    "skrolTop": 67,
+    "lapisan": null,
+    "opasitasKontrol": 0.6,
+    "transform": "none"
+   }
+  ],
+  "awal": {
+   "skrolTop": 67,
+   "lapisan": null,
+   "opasitasKontrol": 1,
+   "transform": "none"
+  },
+  "sesudahGeser": {
+   "skrolTop": 67,
+   "lapisan": null,
+   "opasitasKontrol": 0.6,
+   "transform": "none"
+  },
+  "sesudahLepas": {
+   "skrolTop": 67,
+   "lapisan": null,
+   "opasitasKontrol": 1,
+   "transform": "none"
+  }
+ }
+]

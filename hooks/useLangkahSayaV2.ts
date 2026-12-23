@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { ApiError, apiFetch } from '../api/client';
+import { ApiError } from '../api/client';
 import type {
   ButirDaftarPeriksa,
   ButirPribadi,
@@ -32,7 +32,9 @@ import {
   type TampilanBagianPtn,
 } from '../lib/langkahSayaV2';
 import { daftarSaranLangkahUntukKonteks, type SaranLangkahJalur } from '../lib/panduanJalurV2';
+import { PESAN_RESPONS_TIDAK_SAH_TUJUAN } from '../lib/responsSah';
 import { useSesi } from '../providers/AuthProvider';
+import { ambilJalurTujuanSah } from './ambilResponsSah';
 import {
   useButirPribadi,
   useHapusButirPribadi,
@@ -143,19 +145,19 @@ export function useLangkahSayaV2(konteksAwal?: FilterKonteksLangkah): DataLangka
 
   const jalurQuery = useQuery<JalurMinat[], ApiError>({
     queryKey: ['jalur_tujuan', 'jalur'],
-    queryFn: () => apiFetch<JalurMinat[]>('/jalur-minat', { token: token! }),
+    queryFn: () => ambilJalurTujuanSah<JalurMinat[]>('jalur', '/jalur-minat', token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN),
     enabled: aktif && JALUR_TUJUAN_AKTIF,
     retry: false,
   });
   const pilihanQuery = useQuery<PilihanJalur[], ApiError>({
     queryKey: ['jalur_tujuan', 'pilihan'],
-    queryFn: () => apiFetch<PilihanJalur[]>('/jalur-minat/saya', { token: token! }),
+    queryFn: () => ambilJalurTujuanSah<PilihanJalur[]>('pilihan', '/jalur-minat/saya', token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN),
     enabled: aktif && JALUR_TUJUAN_AKTIF,
     retry: false,
   });
   const tujuanQuery = useQuery<DaftarTujuan, ApiError>({
     queryKey: ['jalur_tujuan', 'tujuan'],
-    queryFn: () => apiFetch<DaftarTujuan>('/tujuan', { token: token! }),
+    queryFn: () => ambilJalurTujuanSah<DaftarTujuan>('tujuan', '/tujuan', token!, PESAN_RESPONS_TIDAK_SAH_TUJUAN),
     enabled: aktif && JALUR_TUJUAN_AKTIF,
     retry: false,
   });
@@ -363,6 +365,8 @@ export function useLangkahSayaV2(konteksAwal?: FilterKonteksLangkah): DataLangka
   const muatUlang = useCallback(() => {
     void pribadiQuery.refetch();
     void kemajuanQuery.refetch();
+    // Checklist kelas 12 (GET /konten/checklist) ikut diulang; tanpa ini galatnya tidak pernah pulih (Task 05C.1).
+    if (mode === 'kelas12') hasilKelas12.muatUlang();
     if (JALUR_TUJUAN_AKTIF) {
       void jalurQuery.refetch();
       void pilihanQuery.refetch();
@@ -373,7 +377,7 @@ export function useLangkahSayaV2(konteksAwal?: FilterKonteksLangkah): DataLangka
       void eventQuery.refetch();
       void mapelQuery.refetch();
     }
-  }, [pribadiQuery, kemajuanQuery, jalurQuery, pilihanQuery, tujuanQuery, prodiQuery, eventQuery, mapelQuery, mode, untukSmp]);
+  }, [pribadiQuery, kemajuanQuery, hasilKelas12, jalurQuery, pilihanQuery, tujuanQuery, prodiQuery, eventQuery, mapelQuery, mode, untukSmp]);
 
   const prodiSudahTersimpanIds = useMemo(
     () =>
@@ -422,14 +426,17 @@ export function useLangkahSayaV2(konteksAwal?: FilterKonteksLangkah): DataLangka
     return err instanceof ApiError ? { status: err.status, kode: err.kode } : {};
   }, [simpanPribadi.error, ubahPribadi.error]);
 
+  // Centang (/kemajuan) ikut menentukan status tiap langkah: selama memuat atau bila gagal, daftar
+  // tidak boleh tampil seolah belum ada yang dicentang (Task 05C.1, REV05C-02).
   const memuat =
     mode === 'kelas12'
-      ? Boolean(saring.isPending) || (tampilanPtn === 'terbuka' && !butuhJalurSeleksi && hasilKelas12.isPending) || pribadiQuery.isPending
-      : pribadiQuery.isPending || (untukSmp && eventQuery.isPending);
+      ? Boolean(saring.isPending) || (tampilanPtn === 'terbuka' && !butuhJalurSeleksi && hasilKelas12.isPending) || pribadiQuery.isPending || kemajuanQuery.isPending
+      : pribadiQuery.isPending || kemajuanQuery.isPending || (untukSmp && eventQuery.isPending);
 
   const galatJaringan =
     (mode === 'kelas12' && !butuhJalurSeleksi && hasilKelas12.isError) ||
     (pribadiQuery.isError && !bukanGalatJaringan(pribadiQuery.error)) ||
+    kemajuanQuery.isError ||
     (untukSmp && eventQuery.isError && !bukanGalatJaringan(eventQuery.error));
 
   const adaCatatanSnpmb =

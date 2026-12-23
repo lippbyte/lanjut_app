@@ -174,8 +174,10 @@ describe('LANJUT_049 — Semantik WCAG Web, Focus Trap DialogV2 & Responsif', ()
   test('Perbaikan visual & responsif: HeaderLayar tanpaTepi transparan, JalurSaya/LangkahSaya ada H1 desktop, KerangkaV2 VK & scroll vertikal', () => {
     const header = baca('components/v2/HeaderLayar.tsx');
     assert.match(header, /backgroundColor:\s*tanpaTepi \? warna\.transparan : warna\.halaman/);
-    assert.match(baca('components/screens/v2/JalurSayaV2.tsx'), /<HeaderLayar tanpaTepi judul=\{T\.judul\} ringkasan=\{T\.ringkasan\} \/>/);
-    assert.match(baca('components/screens/v2/LangkahSayaV2.tsx'), /<HeaderLayar tanpaTepi judul=\{TEKS_LANGKAH_SAYA\.judul\} ringkasan=\{TEKS_LANGKAH_SAYA\.ringkasan\} \/>/);
+    // Redesain 02: judul H1 kini dari kerangka HalamanLangit (kepala langit) di mobile maupun desktop.
+    assert.match(baca('components/screens/v2/JalurSayaV2.tsx'), /<HalamanLangit judul=\{T\.judul\} ringkasan=\{T\.ringkasan\}/);
+    assert.match(baca('components/screens/v2/LangkahSayaV2.tsx'), /judul=\{TEKS_LANGKAH_SAYA\.judul\}\s+ringkasan=\{TEKS_LANGKAH_SAYA\.ringkasan\}/);
+    assert.match(baca('components/screens/v2/HalamanLangit.tsx'), /<Teks varian="h1">\{judul\}<\/Teks>/);
     assert.match(baca('components/screens/v2/SidebarV2.tsx'), /useSafeAreaInsets/);
     assert.match(baca('components/screens/v2/KerangkaV2.tsx'), /layarPendek = !kartuDesktop && tinggi > 0 && tinggi < 580/);
     assert.match(baca('components/screens/v2/PengantarV2.tsx'), /<ScrollView/);

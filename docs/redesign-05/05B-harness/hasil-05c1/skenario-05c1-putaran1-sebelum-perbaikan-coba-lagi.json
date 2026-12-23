@@ -1,0 +1,332 @@
+[
+ {
+  "nama": "checklist-arah-saya-kosong-array",
+  "rute": "/arah-saya",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Belum bisa memuat Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Satu langkah kecil dulu. Tujuan Menjadi juru masak pemula yang siap kerja di dapur"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 2,
+   "GET /konten/checklist": 3
+  }
+ },
+ {
+  "nama": "checklist-arah-saya-objek",
+  "rute": "/arah-saya",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Belum bisa memuat Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Satu langkah kecil dulu. Tujuan Menjadi juru masak pemula yang siap kerja di dapur"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 2,
+   "GET /konten/checklist": 3
+  }
+ },
+ {
+  "nama": "checklist-daftar-periksa-array",
+  "rute": "/daftar-periksa",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Belum bisa memuat langkah Periksa sambunganmu, lalu"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Belum bisa memuat langkah Periksa sambunganmu, lalu"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 2,
+   "GET /konten/checklist": 2
+  }
+ },
+ {
+  "nama": "checklist-daftar-periksa-objek",
+  "rute": "/daftar-periksa",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Belum bisa memuat langkah Periksa sambunganmu, lalu"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Belum bisa memuat langkah Periksa sambunganmu, lalu"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 2,
+   "GET /konten/checklist": 2
+  }
+ },
+ {
+  "nama": "checklist-akun-array",
+  "rute": "/akun",
+  "awal": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Akun & Privasi — LANJUT Lewati ke konten utama Akun & Privasi Siswa Uji Kelas 12 · SMA Target prodi Belum diisi Gaya belajar Belum diisi Len"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 1,
+   "GET /konten/checklist": 2
+  }
+ },
+ {
+  "nama": "checklist-akun-objek",
+  "rute": "/akun",
+  "awal": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Akun & Privasi — LANJUT Lewati ke konten utama Akun & Privasi Siswa Uji Kelas 12 · SMA Target prodi Belum diisi Gaya belajar Belum diisi Len"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 1,
+   "GET /konten/checklist": 2
+  }
+ },
+ {
+  "nama": "checklist-cek-posisi-array",
+  "rute": "/cek-posisi",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Belum bisa memuat Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Satu langkah kecil dulu. Tujuan Menjadi juru masak pemula yang siap kerja di dapur"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 2,
+   "GET /konten/checklist": 3
+  }
+ },
+ {
+  "nama": "checklist-cek-posisi-objek",
+  "rute": "/cek-posisi",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Belum bisa memuat Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Satu langkah kecil dulu. Tujuan Menjadi juru masak pemula yang siap kerja di dapur"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 2,
+   "GET /konten/checklist": 3
+  }
+ },
+ {
+  "nama": "kemajuan-langkah-objek",
+  "rute": "/langkah-saya",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Belum bisa memuat langkah Periksa sambunganmu, lalu"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Tambah langkah Semua Bekerja Menjadi juru masak pem"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 3,
+   "GET /konten/checklist": 1
+  }
+ },
+ {
+  "nama": "kemajuan-langkah-null",
+  "rute": "/langkah-saya",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Belum bisa memuat langkah Periksa sambunganmu, lalu"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Tambah langkah Semua Bekerja Menjadi juru masak pem"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 3,
+   "GET /konten/checklist": 1
+  }
+ },
+ {
+  "nama": "kemajuan-linimasa-objek",
+  "rute": "/linimasa",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Belum bisa memuat Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Satu langkah kecil dulu. Tujuan Menjadi juru masak pemula yang siap kerja di dapur"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 3,
+   "GET /konten/checklist": 2
+  }
+ },
+ {
+  "nama": "kemajuan-linimasa-null",
+  "rute": "/linimasa",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Belum bisa memuat Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Satu langkah kecil dulu. Tujuan Menjadi juru masak pemula yang siap kerja di dapur"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 3,
+   "GET /konten/checklist": 2
+  }
+ },
+ {
+  "nama": "kemajuan-daftar-periksa-null",
+  "rute": "/daftar-periksa",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Belum bisa memuat langkah Periksa sambunganmu, lalu"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Tambah langkah Semua Bekerja Menjadi juru masak pem"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 3,
+   "GET /konten/checklist": 1
+  }
+ },
+ {
+  "nama": "kemajuan-akun-objek",
+  "rute": "/akun",
+  "awal": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Akun & Privasi — LANJUT Lewati ke konten utama Akun & Privasi Siswa Uji Kelas 12 · SMA Target prodi Belum diisi Gaya belajar Belum diisi Len"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 2,
+   "GET /konten/checklist": 1
+  }
+ },
+ {
+  "nama": "kemajuan-cek-posisi-null",
+  "rute": "/cek-posisi",
+  "awal": {
+   "cobaLagi": 1,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Belum bisa memuat Periksa sambunganmu, lalu coba lagi. Coba lagi Arah Saya Jelajah"
+  },
+  "setelahCobaLagi": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Satu langkah kecil dulu. Tujuan Menjadi juru masak pemula yang siap kerja di dapur"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 3,
+   "GET /konten/checklist": 2
+  }
+ },
+ {
+  "nama": "valid-arah-saya",
+  "rute": "/arah-saya",
+  "awal": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Satu langkah kecil dulu. Tujuan Menjadi juru masak pemula yang siap kerja di dapur"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 1,
+   "GET /konten/checklist": 1
+  }
+ },
+ {
+  "nama": "valid-langkah-saya-kosong",
+  "rute": "/langkah-saya",
+  "awal": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Langkah Saya — LANJUT Lewati ke konten utama Langkah Saya Satu per satu, sesuai ritmemu. Tambah langkah Semua Bekerja Menjadi juru masak pem"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 1,
+   "GET /konten/checklist": 1
+  }
+ },
+ {
+  "nama": "valid-linimasa",
+  "rute": "/linimasa",
+  "awal": {
+   "cobaLagi": 0,
+   "adaStatusPalsu": false,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Satu langkah kecil dulu. Tujuan Menjadi juru masak pemula yang siap kerja di dapur"
+  },
+  "pageerror": 0,
+  "galatHalaman": [],
+  "hitung": {
+   "GET /kemajuan": 1,
+   "GET /konten/checklist": 1
+  }
+ }
+]

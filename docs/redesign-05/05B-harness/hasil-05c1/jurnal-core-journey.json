@@ -1,0 +1,42 @@
+{
+ "langkah": [
+  {
+   "nama": "Jelajah menampilkan Kuliner",
+   "ok": true
+  },
+  {
+   "nama": "Bidang Kuliner terbuka dengan 3 jalur",
+   "ok": true,
+   "jalur": [
+    "Melanjutkan",
+    "Bekerja",
+    "Wirausaha"
+   ]
+  },
+  {
+   "nama": "Jalur Bekerja menampilkan Jadikan tujuan",
+   "ok": true
+  },
+  {
+   "nama": "Simpan tujuan (POST /tujuan)",
+   "ok": true,
+   "postTujuan": 1
+  },
+  {
+   "nama": "Centang saran langkah dan tambahkan",
+   "ok": true,
+   "cekbok": 3,
+   "postButir": 2
+  },
+  {
+   "nama": "Lihat di Arah Saya",
+   "ok": true,
+   "url": "/arah-saya",
+   "tujuanTampil": true,
+   "langkahBerikutnya": true,
+   "cuplikan": "Arah Saya — LANJUT Lewati ke konten utama Halo, Siswa Uji Satu langkah kecil dulu. Tujuan Bekerja di dapur 0/2 langkah Arahku Bekerja Langkah berikutnya Latih satu resep sampai hasilnya konsisten, lalu catat takarannya S"
+  }
+ ],
+ "galatHalaman": [],
+ "tidakDitangani": []
+}

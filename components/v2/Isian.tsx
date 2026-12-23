@@ -1,8 +1,8 @@
 import React, { useId, useState } from 'react';
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { garis, radius, ruang, tipografi, ukuran } from '../../theme/v2';
-import { useTemaV2 } from '../../theme/v2/konteks';
+import { garis, radius, ruang, tipografi, tipografiPoppins, ukuran } from '../../theme/v2';
+import { useHurufV1, useTemaV2 } from '../../theme/v2/konteks';
 import { Ikon } from './IkonV2';
 import { PesanStatus } from './PesanStatus';
 import { Sentuh } from './Sentuh';
@@ -57,6 +57,7 @@ export function Isian({
   inputRef?: React.RefObject<TextInput | null>;
 }) {
   const { mode, warna } = useTemaV2();
+  const hurufV1 = useHurufV1();
   const [fokus, setFokus] = useState(false);
   const [sandiTerlihat, setSandiTerlihat] = useState(false);
   const idDasar = useId();
@@ -114,6 +115,7 @@ export function Isian({
           selectionColor={warna.aksen}
           style={StyleSheet.flatten([
             s.kolom,
+            hurufV1 && tipografiPoppins.badan,
             barisGanda && s.kolomGanda,
             { color: nonaktif ? warna.nonaktifTeks : warna.teks },
           ])}

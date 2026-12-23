@@ -134,9 +134,14 @@ describe('Jelajah 02: tujuan dan langkah', () => {
     assert.deepEqual(J.langkahUntukDisimpan([{ teks: '  ', dipilih: true }], 'A', new Set()), { badan: [], galat: 'teks_kosong' });
   });
 
-  test('Layar tidak memilih jalur atau prioritas sendiri, dan memakai kunci anti ketukan ganda', () => {
+  test('Layar tidak memilih jalur atau prioritas lewat API, dan memakai kunci anti ketukan ganda', () => {
     const layar = baca('components', 'screens', 'v2', 'BidangV2.tsx');
-    assert.ok(!layar.includes('jalurAwal'), 'jalur tidak boleh terpilih otomatis');
+    // Task 05D.2 (REAL05-01), keputusan PO: jalur yang dipilih pengguna di Jelajah kini mengisi radio jalur di form
+    // tujuan (jalurAwal). Itu hanya nilai awal form dari daftar jalur disetujui; pengguna tetap bisa mengganti atau
+    // mengosongkannya, dan layar tidak pernah memilih jalur (POST /jalur-minat/saya) atau prioritas sendiri.
+    assert.match(layar, /jalurAwal=\{namaJalur\?\.id \?\? null\}/, 'jalur bidang mengisi awal form tujuan');
+    assert.ok(layar.includes('const namaJalur = daftarJalur.find((j) => j.id === jalur.id)'), 'hanya dari daftar jalur disetujui');
+    assert.ok(!layar.includes('prioritas'), 'prioritas tidak diatur layar');
     assert.ok(!layar.includes('jalur-minat/saya') && !layar.includes('usePilihJalurV2'));
     assert.ok(layar.includes('if (kunci.current) return;'));
     assert.ok(baca('components', 'screens', 'v2', 'JalurSayaV2.tsx').includes('if (sedangKirim.current) return;'));

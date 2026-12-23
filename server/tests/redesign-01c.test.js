@@ -64,7 +64,7 @@ test('hero 01C: ujung bawah terang memakai token BARU, token lama dan mode gelap
 
 test('hero 01C: KepalaBeranda memakai token baru dan tidak lagi membaca kepalaBawah; struktur data dan CTA tetap', () => {
   const ui = tanpaKomentar(baca('components/screens/v2/ArahSayaUI.tsx'));
-  assert.match(ui, /colors=\{\[warna\.kepalaAtas, warna\.kepalaBerandaBawah\]\}/);
+  assert.match(ui, /colors=\{\[warna\.kepalaBerandaAtas, warna\.kepalaBerandaBawah\]\}/);
   assert.doesNotMatch(ui, /warna\.kepalaBawah\b/);
   const v2 = baca('components/screens/v2/ArahSayaV2.tsx');
   assert.match(v2, /varian="utama"/, 'kartu aksi utama tetap ada');

@@ -91,14 +91,15 @@ export function Kartu({
       tidakSah={!!galat}
       onPress={onPress}
       nonaktif={nonaktif}
-      gaya={({ ditekan, hover }) => [
+      tekan="kartu"
+      gaya={({ hover }) => [
         s.kartu,
         s.baris,
         bayangan,
         sorot && !nonaktif ? { borderWidth: garis.fokus } : null,
         {
           borderColor: (hover || sorot) && !nonaktif ? warna.aksen : warna.garisHalus,
-          backgroundColor: (ditekan || hover) && !nonaktif ? (varian === 'lembut' ? warna.permukaan : warna.permukaanLembut) : latar,
+          backgroundColor: hover && !nonaktif ? (varian === 'lembut' ? warna.permukaan : warna.permukaanLembut) : latar,
         },
       ]}
     >

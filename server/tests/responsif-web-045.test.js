@@ -124,11 +124,13 @@ describe('LANJUT_045 — SidebarV2: saklar fitur, rute aktual, status aktif, dan
 });
 
 describe('LANJUT_045 — Integrasi shell, modal DialogV2, aksesibilitas, dan token', () => {
-  test('SidebarV2 & AppShellV2 menjaga status aktif non-warna, mobile bottom TabBarV2, dan token badgeLogo', () => {
+  test('SidebarV2 & AppShellV2 menjaga status aktif non-warna, mobile bottom TabBarV2, dan wordmark transparan tanpa kapsul', () => {
     const sidebar = baca('components/screens/v2/SidebarV2.tsx');
     assert.match(sidebar, /saatIni=\{sedang\}/);
     assert.match(sidebar, /bobot=\{sedang \? 'fill' : 'regular'\}/);
-    assert.match(sidebar, /\[PERLU DIKONFIRMASI\][\s\S]*mode === 'terang' \? \{ backgroundColor: warna\.badgeLogo \} : null/);
+    // UX Refinement 02: kapsul `badgeLogo` dihapus; wordmark mengikuti mode lewat registry aset.
+    assert.match(sidebar, /source=\{wordmarkUntukMode\(mode\)\}/);
+    assert.doesNotMatch(sidebar, /badgeLogo/);
     assert.doesNotMatch(sidebar, /\b(Pressable|Touchable\w*)\b/);
 
     const shell = baca('components/screens/v2/AppShellV2.tsx');

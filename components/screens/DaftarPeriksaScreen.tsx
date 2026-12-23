@@ -13,7 +13,7 @@ import { CATATAN_KATEGORI, gabungButirPribadi, perluCatatanSnpmb, type Progres }
 import { teksDaftarPeriksaBukanKelas12 } from '../../lib/jenjangSaya';
 import { useSesi } from '../../providers/AuthProvider';
 import { color, font, radius, spacing, teks } from '../../theme/tokens';
-import { BilahProgres, Ikon, Kartu, KeadaanGalat, Kepala, Kosong, Memuat, SeksiJudul, Sumber, gaya } from '../ui';
+import { BilahProgres, Ikon, Kartu, KeadaanGalat, Kepala, Kosong, Memuat, SeksiJudul, Sumber, Tombol, gaya } from '../ui';
 import { BukanKelas12, useUntukKelas12 } from './KhususKelas12';
 import { PersiapanEvent } from './PersiapanEvent';
 
@@ -165,7 +165,14 @@ function Checklist({ saring }: { saring: SaringanDaftarPeriksa }) {
   const kosong = new Set<string>();
   const aksi = useAksiButir(hasil.data?.pribadiIds ?? kosong, hasil.data?.selesai ?? kosong);
 
-  if (hasil.isError) return <KeadaanGalat />;
+  if (hasil.isError) {
+    return (
+      <>
+        <KeadaanGalat />
+        <Tombol label="Coba lagi" varian="sekunder" kecil onPress={hasil.muatUlang} />
+      </>
+    );
+  }
   if (!hasil.data) return <Memuat />;
 
   const { kategori, selesai, pribadiIds, progres } = hasil.data;

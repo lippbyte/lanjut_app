@@ -68,8 +68,9 @@ describe('LANJUT_051 — Primitif Aksesibilitas, Papan Ketik & Gerak Terkurangi'
     assert.match(teksSrc, /'bahaya'/);
     assert.match(teksSrc, /angkaTabular\?: boolean/);
     assert.match(teksSrc, /fontVariant:\s*\['tabular-nums'\]/);
-    assert.match(teksSrc, /if \(varian === 'h1'\)/);
-    assert.match(teksSrc, /if \(varian === 'h2'\)/);
+    assert.match(teksSrc, /const adalahH1 = varian === 'h1' \|\| varian === 'hero';/);
+    assert.match(teksSrc, /if \(adalahH1\) \{\s*return \(\s*<H1\b[^>]*aria-level=\{web \? 1 : undefined\}/);
+    assert.match(teksSrc, /if \(varian === 'h2'\) \{\s*return \(\s*<H2\b[^>]*aria-level=\{web \? 2 : undefined\}/);
   });
 
   test('PesanStatus memancarkan role="status" (sukses) dan role="alert" (galat) dengan ikon non-warna', () => {
@@ -240,7 +241,11 @@ describe('LANJUT_051 — Aksesibilitas & Interaksi Layar Inti serta Konsistensi 
     assert.match(jalur, /T\.konfirmasiSelesai/);
     assert.match(jalur, /T\.konfirmasiHentikan/);
     assert.match(jalur, /RefTeksIsian/);
-    assert.doesNotMatch(jalur, /kartuJalurWrapper:\s*\{[^}]*overflow:\s*'hidden'/);
+    for (const nama of ['ubin', 'ubinTegak', 'ubinSentuhTegak', 'ubinSentuhMendatar', 'panduanUbin']) {
+      const blok = jalur.match(new RegExp('\\b' + nama + ':\\s*\\{([^}]*)\\}'));
+      assert.ok(blok, 'Gaya ubin wajib ditemukan sebelum memeriksa cincin fokus: ' + nama);
+      assert.doesNotMatch(blok[1], /overflow:\s*['"]hidden['"]/);
+    }
 
     assert.match(akun, /nativeID="status-akun-privasi"/);
     assert.match(akun, /RefTeksIsian/);

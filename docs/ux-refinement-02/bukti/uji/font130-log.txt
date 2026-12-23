@@ -1,0 +1,19 @@
+sisa 67 < 150; tidur 445 dtk
+jatah cukup: sisa 299 >= 150
+font130 arah-saya-segar 360x640 luapan=1
+font130 jelajah 360x640 luapan=0
+font130 bidang-kuliner 360x640 luapan=0
+font130 tulis-tujuan 360x640 luapan=0
+font130 akun 360x640 luapan=0
+font130 arah-saya-data 360x640 luapan=0
+font130 langkah-saya 360x640 luapan=0
+font130 jalur-saya 360x640 luapan=0
+font130 jejak-waktu 360x640 luapan=0
+font130 arah-saya-segar 390x844 luapan=0
+font130 jelajah 390x844 luapan=0
+font130 bidang-kuliner 390x844 luapan=0
+font130 arah-saya-data 390x844 luapan=0
+font130 langkah-saya 390x844 luapan=0
+font130 jalur-saya 390x844 luapan=0
+font130 jejak-waktu 390x844 luapan=0
+font130 selesai 16 pengukuran; luapan>0: 1 ; galat 0

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { A, Main } from '@expo/html-elements';
 import { useRouter } from 'expo-router';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError } from '../../../api/client';
@@ -20,8 +20,8 @@ import {
 import { TEKS_NAVIGASI_V2, judulHalamanWebV2 } from '../../../lib/navigasiV2';
 import { useSesi } from '../../../providers/AuthProvider';
 import { garis, radius, ruang, tataLetak } from '../../../theme/v2';
-import { useTemaV2 } from '../../../theme/v2/konteks';
-import { HeaderLayar, Kartu, KeadaanGalat, PesanStatus, PlaceholderMemuat, Teks, Tombol } from '../../v2';
+import { GayaHurufV1, useHurufV1, useTemaV2 } from '../../../theme/v2/konteks';
+import { Ikon, KeadaanGalat, PesanStatus, PlaceholderMemuat, Sentuh, Teks, Tombol } from '../../v2';
 import { DialogV2 } from './DialogV2';
 
 const TEKS = {
@@ -56,8 +56,11 @@ const TEKS = {
  */
 export function IsiKebijakanV2({ varianSubjudul = 'h2' }: { varianSubjudul?: 'h2' | 'judulKecil' } = {}) {
   const { warna } = useTemaV2();
+  // Pemanggil dari pendaftaran tetap memakai skala aslinya.
+  const bacaan = useHurufV1();
+  const ukuranIsi = bacaan ? 'badan' : 'badanKecil';
   return (
-    <View style={s.isi}>
+    <View style={[s.isi, bacaan && s.artikel]}>
       <View
         style={StyleSheet.flatten([
           s.kotakStatus,
@@ -71,17 +74,17 @@ export function IsiKebijakanV2({ varianSubjudul = 'h2' }: { varianSubjudul?: 'h2
         {`${TEKS.versiAwalan} ${VERSI_KEBIJAKAN}`}
       </Teks>
       {ISI_KEBIJAKAN.map((b) => (
-        <View key={b.judul} style={s.bagian}>
+        <View key={b.judul} style={[s.bagian, bacaan && s.bagianBaca]}>
           <Teks varian={varianSubjudul}>{b.judul}</Teks>
           {(b.paragraf ?? []).map((p) => (
-            <Teks key={p} varian="badanKecil">
+            <Teks key={p} varian={ukuranIsi}>
               {p}
             </Teks>
           ))}
           {(b.butir ?? []).map((p) => (
             <View key={p} style={s.butir}>
-              <Teks varian="badanKecil">{TEKS.butirSimbol}</Teks>
-              <Teks varian="badanKecil" gaya={s.flex}>
+              <Teks varian={ukuranIsi} warna={bacaan ? 'aksen' : 'teks'}>{TEKS.butirSimbol}</Teks>
+              <Teks varian={ukuranIsi} gaya={s.flex}>
                 {p}
               </Teks>
             </View>
@@ -111,8 +114,11 @@ export function KebijakanPrivasiV2() {
   }, []);
 
   const kembali = () => {
-    if (router.canGoBack()) router.back();
-    else router.replace(status === 'masuk' ? '/akun' : '/daftar');
+    // Keluar dari rute publik memasang ulang Navigator (app) di tab awal.
+    // Pintu baca untuk sesi yang sudah masuk berada di halaman akun.
+    if (status === 'masuk') router.replace('/akun');
+    else if (router.canGoBack()) router.back();
+    else router.replace('/daftar');
   };
   const fokusUtama = () => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
@@ -157,217 +163,198 @@ export function KebijakanPrivasiV2() {
           ])}
           keyboardShouldPersistTaps="handled"
         >
-          <HeaderLayar
-            tanpaTepi
-            judul={TEKS.judulHalaman}
-            ringkasan={TEKS.pengantarHalaman}
-            onKembali={kembali}
-          />
-          <IsiKebijakanV2 varianSubjudul="h2" />
-          <Tombol label={TEKS.kembali} penuh onPress={kembali} />
+          <GayaHurufV1>
+            <Kembali onPress={kembali} />
+            <View style={s.bagian}>
+              <Teks varian="h1">{TEKS.judulHalaman}</Teks>
+              <Teks warna="teksSekunder">{TEKS.pengantarHalaman}</Teks>
+            </View>
+            <IsiKebijakanV2 varianSubjudul="h2" />
+            <Tombol label={TEKS.kembali} penuh onPress={kembali} />
+          </GayaHurufV1>
         </ScrollView>
       </Main>
     </View>
   );
 }
 
-/**
- * Halaman /terima-kebijakan versi dua mode (LANJUT_039, diperbarui LANJUT_051).
- */
-export function TerimaKebijakanV2() {
-  const router = useRouter();
+function Kembali({ onPress }: { onPress: () => void }) {
   const { warna } = useTemaV2();
-  const { pakaiSidebar } = useResponsifV2();
-  const persetujuan = usePersetujuan();
-  const terima = useTerimaKebijakan();
-  const [lengkap, setLengkap] = useState(false);
-  const kembali = () => (router.canGoBack() ? router.back() : router.replace('/akun'));
-  const gayaWadah = pakaiSidebar ? s.wadahDalamDesktop : s.wadahDalam;
-
-  if (persetujuan.isPending) {
-    return (
-      <View style={gayaWadah}>
-        <HeaderLayar tanpaTepi judul={TEKS.judulTerima} memuat />
-        <PlaceholderMemuat baris={3} label={TEKS.memuat} />
-      </View>
-    );
-  }
-  if (persetujuan.isError || !persetujuan.data) {
-    return (
-      <View style={gayaWadah}>
-        <HeaderLayar tanpaTepi judul={TEKS.judulTerima} />
-        <KeadaanGalat judul={TEKS.galatJudul} pesan={TEKS.galatPesan} onCobaLagi={() => void persetujuan.refetch()} />
-      </View>
-    );
-  }
-
-  const data = persetujuan.data;
-  const keadaan = keadaanKebijakan(data);
-  const berlaku = data.versi_kebijakan_berlaku ?? 0;
-  const galat = terima.isError ? (terima.error instanceof ApiError ? terima.error.message : TEKS.galatSimpan) : null;
-
   return (
-    <View style={gayaWadah}>
-      <HeaderLayar tanpaTepi judul={TEKS.judulTerima} />
-      <Kartu>
-        <View style={s.isi}>
-          {keadaan === 'diterima' || keadaan === 'tidak_tersedia' ? (
-            <Teks varian="badanKecil">
-              {keadaan === 'diterima' ? TEKS.sudahDiterima(data.kebijakan_privasi?.versi ?? berlaku) : TEKS.belumTersedia}
-            </Teks>
-          ) : keadaan === 'versi_app_berbeda' ? (
-            <Teks varian="badanKecil">{TEKS.versiAppBerbeda(berlaku)}</Teks>
-          ) : (
-            <>
-              <Teks varian="badanKecil">
-                {perluTerimaUlang(data) ? TEKS.pengantarUlang(berlaku) : TEKS.pengantarBaru}
-              </Teks>
-              {PENANDA_STATUS_SINGKAT_KEBIJAKAN ? (
-                <View
-                  style={StyleSheet.flatten([
-                    s.kotakStatus,
-                    { backgroundColor: warna.permukaanLembut, borderColor: warna.garisHalus },
-                  ])}
-                  role="note"
-                >
-                  <Teks varian="keterangan" warna="aksen">
-                    {PENANDA_STATUS_SINGKAT_KEBIJAKAN}
-                  </Teks>
-                </View>
-              ) : null}
-              <View style={s.ringkasan}>
-                {RINGKASAN_KEBIJAKAN.map((t) => (
-                  <View key={t} style={s.butir}>
-                    <Teks varian="badanKecil">{TEKS.butirSimbol}</Teks>
-                    <Teks varian="badanKecil" gaya={s.flex}>
-                      {t}
-                    </Teks>
-                  </View>
-                ))}
-              </View>
-              <Tombol
-                varian="teks"
-                label={lengkap ? TEKS.sembunyikanLengkap : TEKS.bacaLengkap}
-                terbuka={lengkap}
-                kontrole="kebijakan-lengkap-v2"
-                onPress={() => setLengkap((v) => !v)}
-              />
-              {lengkap ? (
-                <View nativeID="kebijakan-lengkap-v2">
-                  <IsiKebijakanV2 varianSubjudul="h2" />
-                </View>
-              ) : null}
-              {galat ? (
-                <PesanStatus jenis="galat" berlatar>
-                  {galat}
-                </PesanStatus>
-              ) : null}
-              <Tombol
-                label={terima.isPending ? TEKS.menyimpan : TEKS.terima}
-                penuh
-                memuat={terima.isPending}
-                onPress={() => terima.mutate()}
-              />
-            </>
-          )}
-          <Tombol varian="sekunder" label={TEKS.kembali} penuh onPress={kembali} />
-        </View>
-      </Kartu>
+    <Sentuh peran="button" label={TEKS.kembali} onPress={onPress}
+      gaya={({ ditekan, hover }) => [s.kembali, (ditekan || hover) && { backgroundColor: warna.permukaanLembut }]}>
+      <Ikon nama="kembali" />
+      <Teks varian="badanTebal" warna="aksen">{TEKS.kembali}</Teks>
+    </Sentuh>
+  );
+}
+
+function JudulPersetujuan() {
+  const { warna } = useTemaV2();
+  return (
+    <View style={s.judul}>
+      <View style={[s.ikon, { backgroundColor: warna.permukaanLembut }]}>
+        <Ikon nama="akun" ukuran={ruang.r3} />
+      </View>
+      <Teks varian="h1" gaya={s.flex}>{TEKS.judulTerima}</Teks>
     </View>
   );
 }
 
-/**
- * Prompt kebijakan privasi dalam mode v2 / Mode Gelap (LANJUT_051).
- * Menggunakan DialogV2 tunggal agar bebas nested dialog, mendukung Dark Mode,
- * focus trap, Escape, dan tombol Nanti saja tetap terjangkau di dasar jendela.
- */
-export function PromptKebijakanV2() {
-  const { warna } = useTemaV2();
-  const { data } = usePersetujuan();
-  const terima = useTerimaKebijakan();
-  const { siap, ditunda, tunda } = useTundaKebijakan();
-  const [lengkap, setLengkap] = useState(false);
+type DataPersetujuan = NonNullable<ReturnType<typeof usePersetujuan>['data']>;
 
-  if (!data || !siap) return null;
+/** Halaman dan dialog menyajikan versi, ringkasan, dan isi lengkap dari sumber yang sama. */
+function BacaanPersetujuan({ data, prompt = false }: { data: DataPersetujuan; prompt?: boolean }) {
+  const { warna } = useTemaV2();
+  const [lengkap, setLengkap] = useState(false);
   const keadaan = keadaanKebijakan(data);
   const berlaku = data.versi_kebijakan_berlaku ?? 0;
-  const tampil = !ditunda && (keadaan === 'bisa_diterima' || keadaan === 'versi_app_berbeda');
-  const galat = terima.isError ? (terima.error instanceof ApiError ? terima.error.message : TEKS.galatSimpan) : null;
+
+  if (keadaan !== 'bisa_diterima') {
+    const diterima = keadaan === 'diterima';
+    const pesan = diterima ? TEKS.sudahDiterima(data.kebijakan_privasi?.versi ?? berlaku)
+      : keadaan === 'versi_app_berbeda' ? TEKS.versiAppBerbeda(berlaku) : TEKS.belumTersedia;
+    return (
+      <View style={[s.status, { backgroundColor: warna.permukaan, borderColor: warna.garisHalus }]}
+        accessibilityLiveRegion="polite" role="status">
+        <Ikon nama={diterima ? 'centang' : 'info'} warna={diterima ? warna.sukses : warna.aksen} />
+        <Teks gaya={s.flex}>{pesan}</Teks>
+      </View>
+    );
+  }
+
+  const pengantar = <Teks>{perluTerimaUlang(data) ? TEKS.pengantarUlang(berlaku) : TEKS.pengantarBaru}</Teks>;
+  return (
+    <View style={s.isi}>
+      {!prompt && pengantar}
+      <View style={[s.kotakStatus, s.bagian, { backgroundColor: warna.permukaanLembut, borderColor: warna.garisHalus }]} role="note">
+        <Teks varian="badanTebal" warna="aksen">{`${TEKS.versiAwalan} ${VERSI_KEBIJAKAN}`}</Teks>
+        {PENANDA_STATUS_SINGKAT_KEBIJAKAN ? (
+          <Teks varian="badanKecil">{PENANDA_STATUS_SINGKAT_KEBIJAKAN}</Teks>
+        ) : null}
+      </View>
+      {prompt && pengantar}
+      {RINGKASAN_KEBIJAKAN.map((t) => (
+        <View key={t} style={s.butir}>
+          <Teks warna="aksen">{TEKS.butirSimbol}</Teks>
+          <Teks gaya={s.flex}>{t}</Teks>
+        </View>
+      ))}
+      <Tombol
+        varian="sekunder"
+        penuh
+        label={lengkap ? TEKS.sembunyikanLengkap : TEKS.bacaLengkap}
+        terbuka={lengkap}
+        kontrole="kebijakan-lengkap-v2"
+        onPress={() => setLengkap((v) => !v)}
+      />
+      {lengkap ? (
+        <View nativeID="kebijakan-lengkap-v2">
+          <IsiKebijakanV2 varianSubjudul="h2" />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function AksiPersetujuan({ data, terima, kembali, prompt = false }: {
+  data: DataPersetujuan;
+  terima: ReturnType<typeof useTerimaKebijakan>;
+  kembali: () => void;
+  prompt?: boolean;
+}) {
+  const { width, height, fontScale } = useWindowDimensions();
+  const boleh = keadaanKebijakan(data) === 'bisa_diterima';
+  const galat = terima.isError
+    ? terima.error instanceof ApiError && terima.error.kode !== 'JARINGAN' ? terima.error.message : TEKS.galatSimpan
+    : null;
+  const sejajar = boleh && (width / fontScale >= 350 || height < 440);
+
+  // Di halaman bergulir, galat baru bisa mendorong tombol yang masih fokus di balik tab.
+  useEffect(() => {
+    if (!galat || prompt || Platform.OS !== 'web') return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('aksi-persetujuan')?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [galat, prompt]);
 
   return (
-    <DialogV2
-      terbuka={tampil}
-      onTutup={tunda}
-      label={TEKS.judulTerima}
-      amanTutup={!terima.isPending}
-      tinggiOtomatis
-    >
-      <View style={StyleSheet.flatten([s.promptWadah, { backgroundColor: warna.halaman }])}>
-        <ScrollView style={s.promptGulir} contentContainerStyle={s.promptIsi} keyboardShouldPersistTaps="handled">
-          <HeaderLayar tanpaTepi judul={TEKS.judulTerima} />
-          {keadaan === 'versi_app_berbeda' ? (
-            <Teks varian="badanKecil">{TEKS.versiAppBerbeda(berlaku)}</Teks>
-          ) : (
-            <View style={s.isi}>
-              <Teks varian="badanKecil">
-                {perluTerimaUlang(data) ? TEKS.pengantarUlang(berlaku) : TEKS.pengantarBaru}
-              </Teks>
-              {PENANDA_STATUS_SINGKAT_KEBIJAKAN ? (
-                <View
-                  style={StyleSheet.flatten([
-                    s.kotakStatus,
-                    { backgroundColor: warna.permukaanLembut, borderColor: warna.garisHalus },
-                  ])}
-                  role="note"
-                >
-                  <Teks varian="keterangan" warna="aksen">
-                    {PENANDA_STATUS_SINGKAT_KEBIJAKAN}
-                  </Teks>
-                </View>
-              ) : null}
-              <View style={s.ringkasan}>
-                {RINGKASAN_KEBIJAKAN.map((t) => (
-                  <View key={t} style={s.butir}>
-                    <Teks varian="badanKecil">{TEKS.butirSimbol}</Teks>
-                    <Teks varian="badanKecil" gaya={s.flex}>
-                      {t}
-                    </Teks>
-                  </View>
-                ))}
-              </View>
-              <Tombol
-                varian="teks"
-                label={lengkap ? TEKS.sembunyikanLengkap : TEKS.bacaLengkap}
-                terbuka={lengkap}
-                kontrole="prompt-kebijakan-lengkap-v2"
-                onPress={() => setLengkap((v) => !v)}
-              />
-              {lengkap ? (
-                <View nativeID="prompt-kebijakan-lengkap-v2">
-                  <IsiKebijakanV2 varianSubjudul="h2" />
-                </View>
-              ) : null}
-              {galat ? (
-                <PesanStatus jenis="galat" berlatar>
-                  {galat}
-                </PesanStatus>
-              ) : null}
-            </View>
-          )}
-        </ScrollView>
-        <View style={StyleSheet.flatten([s.promptKaki, { borderTopColor: warna.garisHalus, backgroundColor: warna.halaman }])}>
-          {keadaan === 'bisa_diterima' ? (
+    <View style={s.bagian} nativeID={prompt ? undefined : 'aksi-persetujuan'}>
+      {galat ? <PesanStatus jenis="galat" berlatar>{galat}</PesanStatus> : null}
+      <View style={[s.bagian, sejajar && s.sejajar]}>
+        {boleh ? (
+          <View style={sejajar && s.flex}>
             <Tombol
               label={terima.isPending ? TEKS.menyimpan : TEKS.terima}
               penuh
               memuat={terima.isPending}
               onPress={() => terima.mutate()}
             />
-          ) : null}
-          <Tombol varian="sekunder" label={TEKS.nantiSaja} penuh nonaktif={terima.isPending} onPress={tunda} />
+          </View>
+        ) : null}
+        <View style={sejajar && s.flex}>
+          <Tombol varian="sekunder" label={prompt ? TEKS.nantiSaja : TEKS.kembali} penuh nonaktif={terima.isPending} onPress={kembali} />
         </View>
       </View>
+    </View>
+  );
+}
+
+export function TerimaKebijakanV2() {
+  const router = useRouter();
+  const { pakaiSidebar } = useResponsifV2();
+  const persetujuan = usePersetujuan();
+  const terima = useTerimaKebijakan();
+  const kembali = () => (router.canGoBack() ? router.back() : router.replace('/akun'));
+
+  return (
+    <GayaHurufV1>
+      <View style={pakaiSidebar ? s.wadahDalamDesktop : s.wadahDalam}>
+        {pakaiSidebar && (!persetujuan.data || keadaanKebijakan(persetujuan.data) !== 'diterima') ? (
+          <Kembali onPress={kembali} />
+        ) : null}
+        <JudulPersetujuan />
+        {persetujuan.isPending ? (
+          <PlaceholderMemuat baris={3} label={TEKS.memuat} />
+        ) : persetujuan.isError || !persetujuan.data ? (
+          <KeadaanGalat judul={TEKS.galatJudul} pesan={TEKS.galatPesan} onCobaLagi={() => void persetujuan.refetch()} />
+        ) : (
+          <>
+            <BacaanPersetujuan data={persetujuan.data} />
+            <AksiPersetujuan data={persetujuan.data} terima={terima} kembali={kembali} />
+          </>
+        )}
+      </View>
+    </GayaHurufV1>
+  );
+}
+
+export function PromptKebijakanV2() {
+  const { warna } = useTemaV2();
+  const { data } = usePersetujuan();
+  const terima = useTerimaKebijakan();
+  const { siap, ditunda, tunda } = useTundaKebijakan();
+
+  if (!data || !siap) return null;
+  const keadaan = keadaanKebijakan(data);
+  const tampil = !ditunda && (keadaan === 'bisa_diterima' || keadaan === 'versi_app_berbeda');
+
+  return (
+    <DialogV2 terbuka={tampil} cegahGulirAwal onTutup={tunda} label={TEKS.judulTerima} amanTutup={!terima.isPending}
+      tinggiOtomatis={keadaan === 'versi_app_berbeda'}>
+      <GayaHurufV1>
+        {/* Fokus pertama RN Web jatuh pada bacaan agar PageDown dan panah bisa langsung menggulir. */}
+        <ScrollView style={s.promptGulir} contentContainerStyle={s.promptIsi}
+          {...(Platform.OS === 'web' ? { tabIndex: 0 as const, 'aria-label': TEKS.judulTerima } : {})}
+          keyboardShouldPersistTaps="handled">
+          <JudulPersetujuan />
+          <BacaanPersetujuan data={data} prompt />
+        </ScrollView>
+        <View style={[s.promptKaki, { borderTopColor: warna.garisHalus, backgroundColor: warna.halaman }]}>
+          <AksiPersetujuan data={data} terima={terima} kembali={tunda} prompt />
+        </View>
+      </GayaHurufV1>
     </DialogV2>
   );
 }
@@ -410,16 +397,21 @@ const s = StyleSheet.create({
     gap: ruang.r2,
   },
   isi: { gap: ruang.r2 },
+  artikel: { gap: ruang.r3 },
+  bagianBaca: { gap: ruang.r1 + ruang.r1 / 2 },
+  kembali: { alignSelf: 'flex-start', alignItems: 'center', flexDirection: 'row', gap: ruang.r1, borderRadius: radius.pil, paddingRight: ruang.r2 },
+  judul: { flexDirection: 'row', gap: ruang.r1 + ruang.r1 / 2, alignItems: 'center' },
+  ikon: { width: ruang.r6, height: ruang.r6, borderRadius: radius.sedang, alignItems: 'center', justifyContent: 'center' },
+  status: { padding: ruang.r2, flexDirection: 'row', alignItems: 'center', gap: ruang.r2, borderRadius: radius.sedang, borderWidth: garis.tipis },
+  sejajar: { flexDirection: 'row', alignItems: 'center' },
   kotakStatus: { padding: ruang.r2, borderRadius: radius.sedang, borderWidth: garis.tipis },
   bagian: { gap: ruang.r1 },
-  ringkasan: { gap: ruang.r1 },
   butir: { flexDirection: 'row', gap: ruang.r1 },
   flex: { flex: 1, minWidth: 0 },
-  promptWadah: { flex: 1 },
   promptGulir: { flexShrink: 1 },
-  promptIsi: { padding: ruang.r3, gap: ruang.r2 },
+  promptIsi: { padding: ruang.tepi, gap: ruang.r2 },
   promptKaki: {
-    paddingHorizontal: ruang.r3,
+    paddingHorizontal: ruang.tepi,
     paddingVertical: ruang.r2,
     gap: ruang.r1,
     borderTopWidth: garis.tipis,

@@ -412,7 +412,9 @@ export function butuhWadahTerangV1(pathname: string, saklar: SaklarNavigasiV2): 
   if (bersih === '/portofolio' || bersih === '/portofolio-tulis' || bersih === '/portofolio-butir') {
     return !saklar.portofolio;
   }
-  if (bersih === '/akun' || bersih === '/hapus-akun') return !saklar.kelolaDataAkun;
+  // Di dalam shell v2, kedua presentasi /akun sudah mengikuti tema perangkat.
+  if (bersih === '/akun') return false;
+  if (bersih === '/hapus-akun') return !saklar.kelolaDataAkun;
   return true;
 }
 

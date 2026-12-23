@@ -156,7 +156,11 @@ describe('Target sentuh dan aksesibilitas bawaan', () => {
     assert.match(s, /accessibilityState=\{\{ disabled: mati, busy: sibuk, selected: ariaSelected, checked: ariaChecked, expanded: terbuka \}\}/);
     // react-native-web 0.21 tidak membaca accessibilityState; keadaan harus juga lewat aria-* yang sah per peran WAI-ARIA.
     for (const a of ['aria-disabled={mati}', 'aria-busy={sibuk}', 'aria-selected={ariaSelected}', 'aria-checked={ariaChecked}', 'aria-expanded={terbuka}']) assert.ok(s.includes(a), a);
-    assert.match(s, /onFocus=\{\(\) => setFokus\(true\)\}/);
+    // UX Refinement 01: cincin fokus hanya untuk fokus papan ketik/pembaca layar (`:focus-visible` di web), bukan klik atau
+    // ketukan. Bentuk lama `onFocus={() => setFokus(true)}` memasang bingkai 2 pt yang menempel setelah disentuh (terbaca
+    // sebagai kotak seleksi statis); perilaku untuk papan ketik tidak berubah dan diuji di ux-refinement-01.test.js.
+    assert.match(s, /onFocus=\{\(e: unknown\) => setFokus\(fokusTerlihat\(e as /);
+    assert.match(s, /onBlur=\{\(\) => setFokus\(false\)\}/);
   });
 
   test('Setiap pemakaian Sentuh memberi peran dan label', () => {
@@ -184,7 +188,9 @@ describe('Target sentuh dan aksesibilitas bawaan', () => {
     const ps = baca('components/v2/PesanStatus.tsx');
     assert.match(ps, /nama=\{galat \? 'waspada' : 'centang'\}/, 'galat dan sukses dibedakan bentuk ikon');
     const pil = baca('components/v2/Pilihan.tsx');
-    assert.match(pil, /\{pilih \? <Ikon nama="centang"/, 'terpilih ditandai centang, bukan hanya warna');
+    // Tanda centang kini digambar `KotakCentang` (UX Refinement 01: tanda hidup); Pilihan hanya meneruskan keadaan `pilih`.
+    assert.match(pil, /<KotakCentang dicentang=\{pilih\}/, 'terpilih ditandai centang, bukan hanya warna');
+    assert.match(baca('components/v2/KotakCentang.tsx'), /<Ikon nama="centang"/, 'terpilih ditandai centang, bukan hanya warna');
     assert.match(pil, /teksStatusPilihan\(terpilih\.length, mode\)/, 'jumlah terpilih juga ditulis');
   });
 });

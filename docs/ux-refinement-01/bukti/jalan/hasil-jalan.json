@@ -1,0 +1,114 @@
+{
+ "zona": "Asia/Jakarta",
+ "matriks": [
+  {
+   "no": 1,
+   "nama": "Masuk (UI) dan onboarding",
+   "hasil": "LULUS",
+   "url": "/arah-saya",
+   "langkahBerikutnya": true
+  },
+  {
+   "no": 2,
+   "nama": "Jelajah: kartu bidang (sampul) -> Detail Bidang: tiga jalur setara",
+   "hasil": "LULUS",
+   "tigaJalurTampil": true
+  },
+  {
+   "no": 3,
+   "nama": "Pilih jalur Bekerja -> \"Jadikan tujuan\" -> radio Bekerja terisi otomatis",
+   "hasil": "LULUS",
+   "awal": {
+    "bekerja": "true",
+    "tanpaJalur": "false"
+   }
+  },
+  {
+   "no": 4,
+   "nama": "Simpan tujuan (payload jalur = bekerja)",
+   "hasil": "LULUS",
+   "payloadJalur": "bekerja",
+   "payloadJudul": "Bekerja di dapur"
+  },
+  {
+   "no": 5,
+   "nama": "Tambahkan dua langkah",
+   "hasil": "LULUS",
+   "pesan": "2 langkah ditambahkan"
+  },
+  {
+   "no": 6,
+   "nama": "Arah Saya: tujuan dan langkah berikutnya dalam satu panel",
+   "hasil": "LULUS",
+   "tujuanDanLangkahBerikutnya": true,
+   "jumlahLangkah": "0/2 langkah"
+  },
+  {
+   "no": 7,
+   "nama": "Langkah Saya: opsi lipat, lalu selesaikan satu langkah (umpan penyelesaian)",
+   "hasil": "LULUS",
+   "aksiTampilSaatDibuka": true,
+   "sebelum": "false",
+   "sesudah": "true",
+   "progres": "1 dari 2 selesai"
+  },
+  {
+   "no": 8,
+   "nama": "Jejak Waktu: penyelesaian tampil dengan tanggal lokal yang benar",
+   "hasil": "LULUS",
+   "kalimat": true,
+   "labelTanggalLokal": "22 Desember 2026",
+   "jumlah": 1,
+   "tujuanDitulis": true
+  },
+  {
+   "no": 9,
+   "nama": "Muat ulang: penyelesaian dan Jejak Waktu tetap",
+   "hasil": "LULUS",
+   "jumlah": 1
+  },
+  {
+   "no": 10,
+   "nama": "Batalkan penyelesaian: peristiwa hilang; selesaikan ulang: tepat satu entri",
+   "hasil": "LULUS",
+   "setelahBatal": {
+    "checkbox": "false",
+    "penyelesaian": 0
+   },
+   "setelahUlang": {
+    "penyelesaian": 1
+   }
+  }
+ ],
+ "pageerror": [],
+ "api": [
+  "POST /auth/masuk 200",
+  "GET /jalur-minat 200",
+  "GET /konten/linimasa 200",
+  "GET /butir-pribadi 200",
+  "GET /kemajuan 200",
+  "GET /tujuan 200",
+  "GET /jalur-minat/saya 200",
+  "GET /konten/checklist 200",
+  "GET /persetujuan/saya 200",
+  "GET /discover/refleksi 200",
+  "GET /discover/kartu 200",
+  "POST /tujuan 201",
+  "POST /butir-pribadi 201",
+  "GET /konten/prodi 200",
+  "GET /konten/mapel 200",
+  "PUT /butir-pribadi/a0db6760-bbb1-4d59-9802-11a9ad86b52a/selesai 200",
+  "GET /tujuan/perjalanan 200",
+  "GET /auth/saya 200",
+  "DELETE /butir-pribadi/a0db6760-bbb1-4d59-9802-11a9ad86b52a/selesai 200"
+ ],
+ "mutasi": [
+  "POST /auth/masuk",
+  "POST /tujuan",
+  "POST /butir-pribadi",
+  "POST /butir-pribadi",
+  "PUT /butir-pribadi/a0db6760-bbb1-4d59-9802-11a9ad86b52a/selesai",
+  "DELETE /butir-pribadi/a0db6760-bbb1-4d59-9802-11a9ad86b52a/selesai",
+  "PUT /butir-pribadi/a0db6760-bbb1-4d59-9802-11a9ad86b52a/selesai"
+ ]
+}

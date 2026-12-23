@@ -31,11 +31,10 @@ import { RINGKASAN_KEBIJAKAN, VERSI_KEBIJAKAN } from '../../../lib/kebijakanPriv
 import { PENANDA_STATUS_SINGKAT_KEBIJAKAN } from '../../../lib/kebijakanPrivasi';
 import { garis, ruang, tataLetak } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
-import { Centang, HeaderLayar, IndikatorLangkah, Isian, Kartu, PesanStatus, Pilihan, Teks, Tombol, type RefTeksIsian } from '../../v2';
-import { IsiKebijakan } from '../KebijakanPrivasiScreen';
+import { Centang, HeaderLayar, Ikon, Sentuh, IndikatorLangkah, Isian, Kartu, PesanStatus, Pilihan, Teks, Tombol, type RefTeksIsian } from '../../v2';
 import { DialogV2 } from './DialogV2';
 import { IsiKebijakanV2 } from './KebijakanV2';
-import { KerangkaV2 } from './KerangkaV2';
+import { KerangkaV2, useKembaliMasuk } from './KerangkaV2';
 
 /**
  * Daftar v2 (LANJUT_030): formulir Daftar v1 dipecah per langkah, satu keputusan per layar.
@@ -85,6 +84,7 @@ export function DaftarV2() {
   const nomorLangkah = nomorLangkahDaftar(langkah);
   const ubah = (sebagian: Partial<IsianDaftar>) => {
     if (error || Object.keys(medan).length > 0) resetGalat();
+    setGalatKirim(null);
     setIsian((i) => ({ ...i, ...sebagian }));
   };
 
@@ -135,6 +135,7 @@ export function DaftarV2() {
 
   const kembali = () => {
     resetGalat();
+    setGalatKirim(null);
     setGalatLangkah({});
     setIndeks(Math.max(0, indeksAktif - 1));
   };
@@ -161,6 +162,7 @@ export function DaftarV2() {
   };
 
   const buatAkun = () => {
+    if (loading || mengirimKode) return;
     const g = periksaLangkah('siap', isian);
     setGalatLangkah(g);
     if (Object.keys(g).length) {
@@ -175,16 +177,26 @@ export function DaftarV2() {
   };
 
   const verifikasiKode = () => {
-    if (!kiriman) return;
+    if (!kiriman || loading || mengirimKode) return;
+    setInfoKode(null);
     if (!/^\d{6}$/.test(kode.trim())) {
       setGalatKode(TEKS_MASUK.kodeEnamAngka);
       kodeRef.current?.focus();
       return;
     }
     setGalatKode(null);
-    setInfoKode(null);
     registerKode(kiriman.email, kode.trim(), { tetapMasuk });
   };
+
+  const ubahData = () => {
+    resetGalat();
+    setGalatKirim(null);
+    setGalatKode(null);
+    setKiriman(null);
+  };
+  const sibuk = loading || mengirimKode;
+  const kembaliTahap = kiriman ? ubahData : indeksAktif > 0 ? kembali : undefined;
+  useKembaliMasuk(bukaKebijakan ? undefined : kembaliTahap, sibuk);
 
   // ---------- Tahap kode ----------
   if (kiriman) {
@@ -196,19 +208,15 @@ export function DaftarV2() {
         aksi={
           <>
             {galatTampil ? <PesanStatus jenis="galat">{galatTampil}</PesanStatus> : null}
-            {infoKode ? <PesanStatus jenis="sukses">{infoKode}</PesanStatus> : null}
-            <Tombol label={TEKS_DAFTAR.kode.buatAkun} penuh memuat={loading} onPress={verifikasiKode} />
-            <Tombol varian="sekunder" label={TEKS_DAFTAR.kode.kirimUlang} penuh memuat={mengirimKode} onPress={() => kirimKode(kiriman, true)} />
+            {infoKode && !galatTampil ? <PesanStatus jenis="sukses">{infoKode}</PesanStatus> : null}
+            <Tombol label={TEKS_DAFTAR.kode.buatAkun} nonaktif={mengirimKode} penuh memuat={loading} onPress={verifikasiKode} />
+            <Tombol varian="sekunder" label={TEKS_DAFTAR.kode.kirimUlang} nonaktif={loading} penuh memuat={mengirimKode} onPress={() => kirimKode(kiriman, true)} />
             <Tombol
               varian="teks"
               label={TEKS_DAFTAR.kode.ubahData}
               penuh
-              onPress={() => {
-                resetGalat();
-                setGalatKirim(null);
-                setGalatKode(null);
-                setKiriman(null);
-              }}
+              nonaktif={loading || mengirimKode}
+              onPress={ubahData}
             />
           </>
         }
@@ -219,6 +227,7 @@ export function DaftarV2() {
           nilai={kode}
           onUbah={(t) => {
             setKode(t.replace(/\D/g, '').slice(0, 6));
+            setInfoKode(null);
             setGalatKode(null);
             if (error || medan.kode) resetGalat();
           }}
@@ -239,10 +248,12 @@ export function DaftarV2() {
   const terakhir = langkah === 'siap';
   const tombolLanjutNonaktif =
     (langkah === 'usia' && !isian.usia) || (langkah === 'orang_tua' && !isian.orangTuaSetuju);
-  const galatUmum = terakhir ? galatKirim ?? error : null;
+  const galatUmum = galatKirim ?? (terakhir ? error : null);
   return (
     <KerangkaV2
+      pose={langkah === 'usia' ? 'menyapa' : langkah === 'persetujuan' ? 'membaca' : 'folder'}
       kunciLangkah={langkah}
+      padatAksi={langkah === 'persetujuan' || terakhir}
       aksi={
         <>
           {galatUmum ? <PesanStatus jenis="galat">{galatUmum}</PesanStatus> : null}
@@ -260,7 +271,17 @@ export function DaftarV2() {
       }
     >
       <View ref={wadahLangkahRef} style={s.langkahWadah} {...(Platform.OS === 'web' ? ({ tabIndex: -1 } as any) : null)}>
-        <IndikatorLangkah ke={nomorLangkah.ke} total={nomorLangkah.total} teks={TEKS_DAFTAR.langkahKe(nomorLangkah.ke, nomorLangkah.total)} />
+        <View style={s.kemajuan}>
+          {!pertama ? (
+            <Sentuh peran="button" label={TEKS_DAFTAR.kembali} onPress={kembali} nonaktif={sibuk}
+              gaya={() => s.kembali}>
+              <Ikon nama="kembali" />
+            </Sentuh>
+          ) : null}
+          <View style={s.flexJudul}>
+            <IndikatorLangkah ke={nomorLangkah.ke} total={nomorLangkah.total} teks={TEKS_DAFTAR.langkahKe(nomorLangkah.ke, nomorLangkah.total)} />
+          </View>
+        </View>
         <IsiLangkah
           langkah={langkah}
           isian={isian}
@@ -273,7 +294,6 @@ export function DaftarV2() {
           namaRef={namaRef}
           sandiRef={sandiRef}
           emailRef={emailRef}
-          onKembali={pertama ? undefined : kembali}
           onBacaLengkap={() => setBukaKebijakan(true)}
           onLanjut={lanjut}
         />
@@ -295,7 +315,6 @@ function IsiLangkah({
   namaRef,
   sandiRef,
   emailRef,
-  onKembali,
   onBacaLengkap,
   onLanjut,
 }: {
@@ -310,7 +329,6 @@ function IsiLangkah({
   namaRef: React.RefObject<RefTeksIsian | null>;
   sandiRef: React.RefObject<RefTeksIsian | null>;
   emailRef: React.RefObject<RefTeksIsian | null>;
-  onKembali?: () => void;
   onBacaLengkap: () => void;
   onLanjut: () => void;
 }) {
@@ -337,7 +355,7 @@ function IsiLangkah({
     case 'orang_tua':
       return (
         <>
-          <HeaderLayar tanpaTepi judul={t.orangTua.judul} ringkasan={t.orangTua.ringkasan} onKembali={onKembali} />
+          <HeaderLayar tanpaTepi judul={t.orangTua.judul} ringkasan={t.orangTua.ringkasan} />
           <Centang
             label={t.orangTua.setuju}
             dicentang={isian.orangTuaSetuju}
@@ -349,7 +367,7 @@ function IsiLangkah({
     case 'akun':
       return (
         <>
-          <HeaderLayar tanpaTepi judul={t.akun.judul} ringkasan={t.akun.ringkasan} onKembali={onKembali} />
+          <HeaderLayar tanpaTepi judul={t.akun.judul} ringkasan={t.akun.ringkasan} />
           <Isian
             label={t.akun.namaPengguna}
             petunjuk={t.akun.namaKet}
@@ -381,7 +399,7 @@ function IsiLangkah({
     case 'email':
       return (
         <>
-          <HeaderLayar tanpaTepi judul={t.email.judul} ringkasan={t.email.ringkasan} onKembali={onKembali} />
+          <HeaderLayar tanpaTepi judul={t.email.judul} ringkasan={t.email.ringkasan} />
           <Isian
             label={t.email.label}
             petunjuk={TEKS_V1.petunjukEmail}
@@ -399,7 +417,7 @@ function IsiLangkah({
     case 'persetujuan':
       return (
         <>
-          <HeaderLayar tanpaTepi judul={t.persetujuan.judul} onKembali={onKembali} />
+          <HeaderLayar tanpaTepi judul={t.persetujuan.judul} />
           {PENANDA_STATUS_SINGKAT_KEBIJAKAN ? (
             <Kartu>
               <Teks varian="keterangan" warna="aksen">
@@ -428,7 +446,7 @@ function IsiLangkah({
     case 'jenjang':
       return (
         <>
-          <HeaderLayar tanpaTepi judul={t.jenjang.judul} onKembali={onKembali} />
+          <HeaderLayar tanpaTepi judul={t.jenjang.judul} />
           <Pilihan
             judul={t.jenjang.judul}
             mode="satu"
@@ -447,7 +465,7 @@ function IsiLangkah({
     case 'kelas':
       return (
         <>
-          <HeaderLayar tanpaTepi judul={t.kelas.judul} onKembali={onKembali} />
+          <HeaderLayar tanpaTepi judul={t.kelas.judul} />
           <Pilihan
             judul={t.kelas.judul}
             mode="satu"
@@ -462,7 +480,7 @@ function IsiLangkah({
     case 'jenis':
       return (
         <>
-          <HeaderLayar tanpaTepi judul={t.jenis.judul} onKembali={onKembali} />
+          <HeaderLayar tanpaTepi judul={t.jenis.judul} />
           <Pilihan
             judul={t.jenis.judul}
             mode="satu"
@@ -475,11 +493,11 @@ function IsiLangkah({
         </>
       );
     case 'prodi':
-      return <LangkahProdi isian={isian} ubah={ubah} galat={galat.prodi_impian} onKembali={onKembali} />;
+      return <LangkahProdi isian={isian} ubah={ubah} galat={galat.prodi_impian} />;
     case 'siap':
       return (
         <>
-          <HeaderLayar tanpaTepi judul={t.siap.judul} ringkasan={t.siap.ringkasan} onKembali={onKembali} />
+          <HeaderLayar tanpaTepi judul={t.siap.judul} ringkasan={t.siap.ringkasan} />
           <RingkasanIsian isian={isian} />
           <Centang label={TEKS_MASUK.tetapMasuk} keterangan={TEKS_MASUK.tetapMasukKet} dicentang={tetapMasuk} onUbah={setTetapMasuk} />
           {Object.keys(galat).length ? <PesanStatus jenis="galat">{t.siap.pilihDulu}</PesanStatus> : null}
@@ -515,7 +533,7 @@ function RingkasanIsian({ isian }: { isian: IsianDaftar }) {
   );
 }
 
-function LangkahProdi({ isian, ubah, galat, onKembali }: { isian: IsianDaftar; ubah: (s: Partial<IsianDaftar>) => void; galat?: string; onKembali?: () => void }) {
+function LangkahProdi({ isian, ubah, galat }: { isian: IsianDaftar; ubah: (s: Partial<IsianDaftar>) => void; galat?: string }) {
   const prodi = useProdi();
   const opsi = useMemo(
     () => [{ nilai: BELUM_PRODI, label: TEKS_V1.belumProdi }, ...(prodi.data ?? []).map((p) => ({ nilai: p.id, label: p.nama }))],
@@ -523,7 +541,7 @@ function LangkahProdi({ isian, ubah, galat, onKembali }: { isian: IsianDaftar; u
   );
   return (
     <>
-      <HeaderLayar tanpaTepi judul={TEKS_DAFTAR.prodi.judul} ringkasan={TEKS_DAFTAR.prodi.ringkasan} onKembali={onKembali} />
+      <HeaderLayar tanpaTepi judul={TEKS_DAFTAR.prodi.judul} ringkasan={TEKS_DAFTAR.prodi.ringkasan} />
       {prodi.isError ? <PesanStatus jenis="galat">{TEKS_DAFTAR.prodi.gagal}</PesanStatus> : null}
       <Pilihan
         judul={TEKS_DAFTAR.prodi.judul}
@@ -541,7 +559,7 @@ function LangkahProdi({ isian, ubah, galat, onKembali }: { isian: IsianDaftar; u
 
 /** Teks kebijakan lengkap dari lib/kebijakan-privasi.json tanpa perubahan; mode gelap memakai token v2 (LANJUT_039, UX-047-014). */
 function ModalKebijakanV2({ buka, onTutup }: { buka: boolean; onTutup: () => void }) {
-  const { mode, warna } = useTemaV2();
+  const { warna } = useTemaV2();
   const { pakaiSidebar, lebarKonten } = useResponsifV2();
   const kurangiGerak = useKurangiGerak();
   return (
@@ -572,7 +590,7 @@ function ModalKebijakanV2({ buka, onTutup }: { buka: boolean; onTutup: () => voi
             pakaiSidebar && { maxWidth: lebarKonten('modal') },
           ])}
         >
-          {mode === 'gelap' ? <IsiKebijakanV2 /> : <IsiKebijakan />}
+          <IsiKebijakanV2 />
           <Tombol label={TEKS_DAFTAR.persetujuan.tutup} penuh onPress={onTutup} />
         </ScrollView>
       </View>
@@ -581,7 +599,9 @@ function ModalKebijakanV2({ buka, onTutup }: { buka: boolean; onTutup: () => voi
 }
 
 const s = StyleSheet.create({
-  langkahWadah: { gap: ruang.r3 },
+  langkahWadah: { gap: ruang.r2 },
+  kemajuan: { flexDirection: 'row', alignItems: 'center', gap: ruang.r1 },
+  kembali: { alignItems: 'center', justifyContent: 'center', borderRadius: ruang.r3 },
   butirBaris: { flexDirection: 'row', gap: ruang.r1 },
   modal: { flex: 1 },
   modalHeader: { borderBottomWidth: garis.tipis, paddingHorizontal: ruang.tepi, paddingVertical: ruang.r1 },

@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import type { DaftarTujuan, JalurMinat, PilihanJalur, Tujuan } from '../../../api/types';
 import { useButirPribadi, useSimpanButirPribadi } from '../../../hooks/useButirPribadi';
@@ -29,6 +29,7 @@ import {
   jalurTujuanBelumDipilih,
   kelompokTujuanV2,
   labelJalur,
+  jalurAwalSah,
   nilaiJalurAwalFormV2,
   periksaIsianTujuan,
   pesanGalatJalurTujuan,
@@ -43,17 +44,19 @@ import {
   type KartuJalurDisetujuiV2,
   type KeadaanData,
 } from '../../../lib/jalurSayaV2';
-import { formatTanggal } from '../../../lib/linimasa';
+import { formatTanggal, formatTanggalInstan } from '../../../lib/linimasa';
 import { TEKS_PANDUAN_JALUR_V2 as TP, ambilPanduanJalur } from '../../../lib/panduanJalurV2';
+import { IKON_JALUR_V2 } from '../../../lib/riwayatPerjalanan';
 import { elevasi, garis, keluargaHuruf, radius, ruang, tataLetak, ukuran } from '../../../theme/v2';
 import { useTemaV2 } from '../../../theme/v2/konteks';
 import {
-  HeaderLayar,
   Ikon,
   Isian,
   Kartu,
   KeadaanGalat,
   KeadaanKosong,
+  Lipat,
+  PanahLipat,
   PemilihTanggal,
   PesanStatus,
   PlaceholderMemuat,
@@ -64,26 +67,40 @@ import {
   type RefTeksIsian,
 } from '../../v2';
 import { DialogV2 } from './DialogV2';
+import { GarisWaktuV2 } from './GarisWaktuV2';
 import { GridResponsifV2 } from './GridResponsifV2';
+import { JejakProgres } from './JejakProgres';
+import { OBJEK, type AsetGambar } from '../../v2/aset';
+import { HalamanLangit, IlustrasiKosong } from './HalamanLangit';
 
 const UKURAN_KOTAK_PILIH = ukuran.ikon + garis.fokus * 2;
 const PERILAKU_PAPAN_KETIK = Platform.OS === 'ios' ? 'padding' : undefined;
-const IKON_PER_JALUR: Readonly<Record<string, NamaIkonV2>> = {
-  bekerja: 'karier',
-  melanjutkan: 'pendidikan',
-  wirausaha: 'usaha',
+/** Satu ikon per jalur (sumber bersama dengan garis waktu); dipakai pada form tujuan dan baris tujuan. */
+const IKON_PER_JALUR: Readonly<Record<string, NamaIkonV2>> = IKON_JALUR_V2;
+/** Benda pendidikan per jalur (set Objek-B). Jalur lain jatuh ke ikon. */
+const OBJEK_PER_JALUR: Readonly<Record<string, AsetGambar>> = {
+  melanjutkan: OBJEK.buku,
+  bekerja: OBJEK.laptopKode,
+  wirausaha: OBJEK.tokoDigital,
 };
+/**
+ * Lebar layar (dibagi skala huruf) minimum untuk tiga ubin sejajar: di bawahnya judul seperti "Melanjutkan"
+ * tidak muat di sepertiga lebar, jadi ubin disusun mendatar satu per baris.
+ */
+const LEBAR_MIN_TIGA_UBIN = 360;
 
 /**
  * Layar Jalur Saya v2 (`/jalur-tujuan`, LANJUT_033, di balik EXPO_PUBLIC_JALUR_TUJUAN & EXPO_PUBLIC_NAVIGASI_V2).
- * - Kartu besar interaktif untuk setiap jalur disetujui (boleh memilih lebih dari satu, penanda tertulis "Dipilih").
+ * - Ubin untuk setiap jalur disetujui (boleh memilih lebih dari satu, penanda tertulis "Dipilih").
  * - Jalur yang kembali draf tampil netral ("Jalur belum tersedia") dengan tombol "Jeda", tanpa id mentah atau teks draf.
  * - Kartu "Tujuanmu" dengan tombol "Ubah", batas panjang tetap, dan riwayat versi bernomor & berjam ("Lihat perubahan").
- * - Keadaan kosong jalur menampilkan maskot kelinci di dalam lingkaran `warna.latarMaskot` di kedua mode.
+ * - Ilustrasi keadaan kosong mendampingi satu kelinci di kepala halaman.
  */
 export function JalurSayaV2() {
   const { warna } = useTemaV2();
   const { pakaiSidebar, lebarKonten } = useResponsifV2();
+  const { width: lebarLayar, fontScale } = useWindowDimensions();
+  const [lebarTidakMuat, setLebarTidakMuat] = useState<number | null>(null);
   const kurangiGerak = useKurangiGerak();
   const { jalur, pilihan, tujuan, keadaan, muatUlang } = useDataJalurSayaV2();
   const butirPribadi = useButirPribadi();
@@ -91,7 +108,6 @@ export function JalurSayaV2() {
   const jedaJalur = useJedaJalurV2();
 
   const [pesanSukses, setPesanSukses] = useState<string | null>(null);
-  const [pengumumanStatus, setPengumumanStatus] = useState('');
   const [modalTujuan, setModalTujuan] = useState<{ awal?: Tujuan; jalurAwal?: string | null } | null>(null);
   const [sedangSimpanModal, setSedangSimpanModal] = useState(false);
   const [modalPanduanJalurId, setModalPanduanJalurId] = useState<string | null>(null);
@@ -110,17 +126,24 @@ export function JalurSayaV2() {
   }, [pesanSukses]);
 
   if (keadaan !== 'siap') {
-    return <KeadaanNonSiapV2 keadaan={keadaan} onCobaLagi={muatUlang} />;
+    return (
+      <HalamanLangit judul={T.judul} ringkasan={T.ringkasan} pose="eksplorasi">
+        <KeadaanNonSiapV2 keadaan={keadaan} onCobaLagi={muatUlang} dalamLembar />
+      </HalamanLangit>
+    );
   }
 
   const daftarJalurSah = jalurDisetujuiSaja(jalur.data);
   const kartuJalur = susunKartuJalurV2(daftarJalurSah, pilihan.data);
+  const ubinMendatar =
+    lebarLayar / fontScale < LEBAR_MIN_TIGA_UBIN ||
+    kartuJalur.disetujui.length > 3 ||
+    lebarTidakMuat === lebarLayar;
   const galatMutasiJalur = pilihJalur.error ?? jedaJalur.error;
 
   const beriFeedback = (pesan: string, fokusKeStatus = false) => {
     fokusStatusBerikutnyaRef.current = fokusKeStatus;
     setPesanSukses(pesan);
-    setPengumumanStatus(pesan);
   };
 
   const alihKartuJalur = (k: KartuJalurDisetujuiV2) => {
@@ -144,24 +167,11 @@ export function JalurSayaV2() {
   };
 
   return (
-    <View style={pakaiSidebar ? s.wadahDesktop : s.wadah}>
-      {Platform.OS === 'web' ? (
-        <View
-          nativeID="status-jalur-saya"
-          style={s.srOnlyWeb}
-          accessibilityLiveRegion="polite"
-          {...({ tabIndex: -1, role: 'status', 'aria-live': 'polite' } as any)}
-        >
-          <Teks varian="keterangan">{pengumumanStatus}</Teks>
-        </View>
-      ) : null}
-
-      <HeaderLayar tanpaTepi judul={T.judul} ringkasan={T.ringkasan} />
-
+    <HalamanLangit judul={T.judul} ringkasan={T.ringkasan} pose="eksplorasi">
       {pesanSukses ? (
-        <PesanStatus jenis="sukses" berlatar>
-          {pesanSukses}
-        </PesanStatus>
+        <View nativeID="status-jalur-saya" {...(Platform.OS === 'web' ? { tabIndex: -1 as const } : {})}>
+          <PesanStatus jenis="sukses" berlatar>{pesanSukses}</PesanStatus>
+        </View>
       ) : null}
 
       {galatMutasiJalur ? (
@@ -196,24 +206,33 @@ export function JalurSayaV2() {
         ))}
 
         {kartuJalur.disetujui.length === 0 ? (
-          <KartuMaskotKosongV2 judul={T.kosongJalurJudul} teks={T.kosongJalurTeks} />
+          <KartuKosongJalur judul={T.kosongJalurJudul} teks={T.kosongJalurTeks} />
         ) : (
-          <GridResponsifV2 maksKolom={3} jarak={ruang.r2}>
+          // Satu pita untuk ketiga jalur (bukan tiga kotak): jalur terpilih terangkat dari pita yang sama.
+          <View
+            style={StyleSheet.flatten([
+              ubinMendatar ? s.daftarUbinMendatar : s.barisUbin,
+              s.pita,
+              { backgroundColor: warna.permukaanLembut },
+            ])}
+          >
             {kartuJalur.disetujui.map((k) => {
               const sibuk =
                 (pilihJalur.isPending && pilihJalur.variables === k.idJalur) ||
                 (jedaJalur.isPending && jedaJalur.variables === k.pilihanAktifId);
               return (
-                <KartuPilihanJalurBesarV2
+                <UbinPilihanJalurV2
                   key={k.idJalur}
                   kartu={k}
                   sibuk={sibuk}
+                  mendatar={ubinMendatar}
+                  onTidakMuat={() => setLebarTidakMuat(lebarLayar)}
                   onTekan={() => alihKartuJalur(k)}
                   onLihatPanduan={() => setModalPanduanJalurId(k.idJalur)}
                 />
               );
             })}
-          </GridResponsifV2>
+          </View>
         )}
       </View>
 
@@ -240,32 +259,23 @@ export function JalurSayaV2() {
           terbuka={perjalananTerbuka}
           kontrole="daftar-perjalanan-v2"
           onPress={() => setPerjalananTerbuka((v) => !v)}
-          gaya={({ ditekan, hover }) => [
-            s.lipatTombol,
-            {
-              backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
-              borderColor: warna.garisKontrol,
-            },
-          ]}
+          tekan="baris"
+          gaya={() => [s.lipatTombol, { borderTopColor: warna.garisHalus }]}
         >
           <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
             {T.perjalananJudul}
           </Teks>
-          <Ikon
-            nama={perjalananTerbuka ? 'bawah' : 'panah'}
-            ukuran={ukuran.ikon}
-            warna={warna.teksSekunder}
-          />
+          <PanahLipat terbuka={perjalananTerbuka} />
         </Sentuh>
 
-        {perjalananTerbuka ? (
-          <View nativeID="daftar-perjalanan-v2">
+        <Lipat terbuka={perjalananTerbuka} nativeID="daftar-perjalanan-v2">
+          <View>
             <DaftarPerjalananV2
               daftarJalur={daftarJalurSah}
               jumlahPilihan={(pilihan.data ?? []).length}
             />
           </View>
-        ) : null}
+        </Lipat>
       </View>
 
       <DialogV2
@@ -340,7 +350,7 @@ export function JalurSayaV2() {
           setModalTujuan({ jalurAwal: idJalur });
         }}
       />
-    </View>
+    </HalamanLangit>
   );
 }
 
@@ -350,54 +360,59 @@ export function JalurSayaV2() {
  */
 export function TujuanTulisV2() {
   const router = useRouter();
-  const { pakaiSidebar } = useResponsifV2();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { jalur, tujuan, keadaan, muatUlang } = useDataJalurSayaV2();
-  const gayaWadah = pakaiSidebar ? s.wadahDesktop : s.wadah;
+  // Redesain 02: kepala langit tanpa kelinci (acuan Tulis Tujuan); judul h1 menggantikan baris judul app bar.
+  const judul = id ? T.formJudulUbah : T.formJudulBaru;
 
   if (keadaan !== 'siap') {
-    return <KeadaanNonSiapV2 keadaan={keadaan} onCobaLagi={muatUlang} />;
+    return (
+      <HalamanLangit judul={judul}>
+        <KeadaanNonSiapV2 keadaan={keadaan} onCobaLagi={muatUlang} dalamLembar />
+      </HalamanLangit>
+    );
   }
 
   const daftarJalurSah = jalurDisetujuiSaja(jalur.data);
   const kembali = () => router.replace('/jalur-tujuan' as any);
-
-  if (!id) {
-    return (
-      <KeyboardAvoidingView behavior={PERILAKU_PAPAN_KETIK} style={gayaWadah}>
-        <FormTujuanV2 daftarJalur={daftarJalurSah} onSelesai={kembali} onBatal={kembali} />
-      </KeyboardAvoidingView>
-    );
-  }
-
-  const awal = tujuan.data!.tujuan.find((t) => t.id === id && t.status === 'aktif');
-  if (!awal) {
-    return (
-      <KeadaanKosong
-        judul={T.tidakDitemukanJudul}
-        teks={T.tidakDitemukanTeks}
-        aksi={{ label: T.kembaliKeJalur, onPress: kembali }}
-      />
-    );
-  }
+  const awal = id ? tujuan.data!.tujuan.find((t) => t.id === id && t.status === 'aktif') : undefined;
 
   return (
-    <KeyboardAvoidingView behavior={PERILAKU_PAPAN_KETIK} style={gayaWadah}>
-      <FormTujuanV2
-        key={awal.id}
-        daftarJalur={daftarJalurSah}
-        awal={awal}
-        onSelesai={kembali}
-        onBatal={kembali}
-      />
-    </KeyboardAvoidingView>
+    <HalamanLangit judul={judul}>
+      {id && !awal ? (
+        <KeadaanKosong
+          judul={T.tidakDitemukanJudul}
+          teks={T.tidakDitemukanTeks}
+          aksi={{ label: T.kembaliKeJalur, onPress: kembali }}
+        />
+      ) : (
+        <KeyboardAvoidingView behavior={PERILAKU_PAPAN_KETIK} style={s.isi}>
+          <FormTujuanV2
+            key={awal?.id ?? 'baru'}
+            daftarJalur={daftarJalurSah}
+            awal={awal}
+            onSelesai={kembali}
+            onBatal={kembali}
+          />
+        </KeyboardAvoidingView>
+      )}
+    </HalamanLangit>
   );
 }
 
-export function KeadaanNonSiapV2({ keadaan, onCobaLagi }: { keadaan: KeadaanData; onCobaLagi: () => void }) {
+/** `dalamLembar`: di dalam `HalamanLangit`, lembar sudah memberi tepi; tanpa itu (Detail Bidang) tetap seperti semula. */
+export function KeadaanNonSiapV2({
+  keadaan,
+  onCobaLagi,
+  dalamLembar = false,
+}: {
+  keadaan: KeadaanData;
+  onCobaLagi: () => void;
+  dalamLembar?: boolean;
+}) {
   const router = useRouter();
   const { pakaiSidebar } = useResponsifV2();
-  const gayaWadah = pakaiSidebar ? s.wadahDesktop : s.wadah;
+  const gayaWadah = dalamLembar ? s.isi : pakaiSidebar ? s.wadahDesktop : s.wadah;
   if (keadaan === 'memuat') {
     return (
       <View style={gayaWadah}>
@@ -421,28 +436,11 @@ export function KeadaanNonSiapV2({ keadaan, onCobaLagi }: { keadaan: KeadaanData
   return <KeadaanGalat judul={T.galatJudul} pesan={T.galatPesan} onCobaLagi={onCobaLagi} />;
 }
 
-function KartuMaskotKosongV2({ judul, teks }: { judul: string; teks: string }) {
-  const { warna } = useTemaV2();
+function KartuKosongJalur({ judul, teks }: { judul: string; teks: string }) {
   return (
-    <View
-      style={StyleSheet.flatten([
-        s.kosongKartu,
-        { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-      ])}
-    >
-      <View
-        style={StyleSheet.flatten([s.lingkaranMaskot, { backgroundColor: warna.latarMaskot }])}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Image
-          source={require('../../../assets/mascot-blue.png')}
-          style={s.maskot}
-          resizeMode="contain"
-          accessible={false}
-        />
-      </View>
-      <Teks varian="judulKecil" rata="center">
+    <View style={s.kosongKartu}>
+      <IlustrasiKosong objek="folderDokumen" />
+      <Teks varian="h2" rata="center">
         {judul}
       </Teks>
       <Teks varian="badanKecil" warna="teksSekunder" rata="center">
@@ -452,31 +450,45 @@ function KartuMaskotKosongV2({ judul, teks }: { judul: string; teks: string }) {
   );
 }
 
-function KartuPilihanJalurBesarV2({
+/**
+ * Ubin ringkas satu jalur (Redesign 02B, acuan Living Companion "Jalur Saya"): benda pendidikan, judul, dan
+ * penanda pilihan. Seluruh ubin adalah checkbox; ketuk ulang menjeda. Deskripsi panjang ada di "Panduan".
+ * `mendatar` dipakai di layar sempit atau huruf besar: isi ubin menjadi satu baris penuh dan "Panduan" tetap di
+ * bawahnya, supaya kolom judul cukup lebar dan kata tidak terpecah.
+ */
+function UbinPilihanJalurV2({
   kartu,
   sibuk,
+  mendatar,
+  onTidakMuat,
   onTekan,
   onLihatPanduan,
 }: {
   kartu: KartuJalurDisetujuiV2;
   sibuk: boolean;
+  mendatar: boolean;
+  onTidakMuat: () => void;
   onTekan: () => void;
   onLihatPanduan: () => void;
 }) {
   const { mode, warna } = useTemaV2();
-  const bayangan = mode === 'terang' ? elevasi.angkat : elevasi.datar;
   const petunjuk = kartu.dipilih ? T.petunjukKetukJeda : T.petunjukKetukPilih;
-  const ikonJalur = IKON_PER_JALUR[kartu.idJalur] ?? 'jalur';
+  const objek = OBJEK_PER_JALUR[kartu.idJalur];
+  const isiRef = useRef<View>(null);
+  const tinggiObjek = mendatar ? ukuran.ikonBesar + ruang.r2 : ukuran.lingkaranIkon;
+  const terangkat = kartu.dipilih && mode === 'terang' ? elevasi.angkat : null;
 
   return (
+    // Satu bentuk dengan satu bingkai: pilihan dan Panduan berbagi tepi yang sama. Lebar bingkai tetap di kedua
+    // keadaan (hanya warnanya yang berganti), jadi memilih tidak menggeser isi dan tidak perlu penyeimbang padding.
     <View
       style={StyleSheet.flatten([
-        s.kartuJalurWrapper,
-        bayangan,
+        s.ubin,
+        mendatar ? null : s.ubinTegak,
+        terangkat,
         {
-          backgroundColor: kartu.dipilih ? warna.permukaanLembut : warna.permukaan,
-          borderColor: kartu.dipilih ? warna.aksen : warna.garisKontrol,
-          borderWidth: kartu.dipilih ? garis.fokus : garis.tipis,
+          backgroundColor: kartu.dipilih ? warna.permukaan : warna.transparan,
+          borderColor: kartu.dipilih ? warna.aksen : warna.transparan,
         },
       ])}
     >
@@ -487,61 +499,82 @@ function KartuPilihanJalurBesarV2({
         dicentang={kartu.dipilih}
         sibuk={sibuk}
         onPress={onTekan}
-        gaya={({ ditekan, hover }) => [
-          s.kartuJalurSentuh,
-          (ditekan || hover) && { backgroundColor: warna.permukaanLembut },
-        ]}
+        tekan="kartu"
+        // Belum terpilih = belum punya bentuk saat diam: tekan dan hover memperlihatkan permukaan yang akan ia jadi
+        // (pratinjau), bukan bayangan gelap berbentuk kotak. Sudah terpilih: lapisan tonal di atas permukaannya.
+        lapisan={kartu.dipilih ? 'aksen' : 'permukaan'}
+        gaya={({ fokus }) => [mendatar ? s.ubinSentuhMendatar : s.ubinSentuhTegak, fokus && s.ubinFokus]}
       >
+        {mendatar ? (
+          <View
+            style={StyleSheet.flatten([
+              s.tandaPilih,
+              {
+                borderColor: kartu.dipilih ? warna.aksen : warna.garisKontrol,
+                backgroundColor: kartu.dipilih ? warna.aksen : warna.transparan,
+              },
+            ])}
+          >
+            {kartu.dipilih ? <Ikon nama="centang" ukuran={ukuran.ikonCentang} warna={warna.teksPadaAksen} /> : null}
+          </View>
+        ) : null}
+
         <View
-          style={StyleSheet.flatten([
-            s.kotakPilih,
-            {
-              borderColor: kartu.dipilih ? warna.aksen : warna.garisKontrol,
-              backgroundColor: kartu.dipilih ? warna.aksen : warna.transparan,
-            },
-          ])}
+          style={{ height: tinggiObjek, width: objek ? Math.round((tinggiObjek * objek.lebar) / objek.tinggi) : tinggiObjek }}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden={Platform.OS === 'web' ? true : undefined}
         >
-          {kartu.dipilih ? (
-            <Ikon nama="centang" ukuran={ukuran.ikon} warna={warna.teksPadaAksen} />
-          ) : null}
+          {objek ? (
+            <Image source={objek.sumber} style={s.penuh} resizeMode="contain" fadeDuration={0} accessible={false} />
+          ) : (
+            <View style={s.tengah}>
+              <Ikon nama={IKON_PER_JALUR[kartu.idJalur] ?? 'jalur'} ukuran={ukuran.ikonBesar} warna={warna.aksen} />
+            </View>
+          )}
         </View>
 
-        <View style={s.isiFleks}>
-          <View style={s.barisJudulKartu}>
-            <View style={s.barisIkonJudul}>
-              <Ikon nama={ikonJalur} ukuran={ukuran.ikon} warna={kartu.dipilih ? warna.aksen : warna.teksSekunder} />
-              <Teks varian="judulKecil" gaya={s.fleks}>
-                {kartu.judul}
+        <View
+          ref={isiRef}
+          style={mendatar ? s.isiFleks : s.isiUbinTegak}
+          onLayout={Platform.OS !== 'web' || mendatar ? undefined : () => {
+            // Pembesaran teks saja di browser tidak selalu mengubah fontScale.
+            const isi = isiRef.current as unknown as HTMLElement | null;
+            if (isi && isi.scrollWidth > isi.clientWidth + 1) onTidakMuat();
+          }}
+        >
+          <Teks
+            varian="badanKecil"
+            gaya={s.judulUbin}
+            rata={mendatar ? undefined : 'center'}
+          >
+            {kartu.judul}
+          </Teks>
+          {kartu.dipilih ? (
+            <View style={s.statusUbin}>
+              {!mendatar ? <Ikon nama="centang" ukuran={ukuran.ikonCentang} warna={warna.aksen} /> : null}
+              <Teks varian="keterangan" warna="aksen" gaya={s.teksTebal}>
+                {T.penandaDipilih}
               </Teks>
             </View>
-            {kartu.dipilih ? (
-              <View
-                style={StyleSheet.flatten([
-                  s.lencanaDipilih,
-                  { backgroundColor: warna.halaman, borderColor: warna.aksen },
-                ])}
-              >
-                <Ikon nama="centang" ukuran={ukuran.ikon} warna={warna.aksen} />
-                <Teks varian="keterangan" warna="aksen" gaya={s.teksTebal}>
-                  {T.penandaDipilih}
-                </Teks>
-              </View>
-            ) : null}
-          </View>
-          <Teks varian="badanKecil" warna="teksSekunder">
-            {kartu.ringkasan}
-          </Teks>
+          ) : (
+            // Ruang baris status tetap ada saat belum dipilih: tinggi ubin sama, isi di bawahnya tidak melompat.
+            <View style={s.ruangStatus} />
+          )}
         </View>
       </Sentuh>
 
-      <View style={StyleSheet.flatten([s.barisPanduanKartu, { borderTopColor: warna.garisHalus }])}>
-        <Tombol
-          varian="teks"
-          label={T.lihatPanduan}
-          petunjuk={kartu.judul}
-          onPress={onLihatPanduan}
-        />
-      </View>
+      <Sentuh
+        peran="button"
+        label={`${T.lihatPanduan} ${kartu.judul}`}
+        onPress={onLihatPanduan}
+        tekan="baris"
+        gaya={({ fokus }) => [s.panduanUbin, fokus && s.ubinFokus]}
+      >
+        <Teks varian="keterangan" warna="aksen" garisBawah gaya={s.teksTebal}>
+          {T.lihatPanduan}
+        </Teks>
+      </Sentuh>
     </View>
   );
 }
@@ -570,41 +603,39 @@ function SeksiTujuanV2({
   const { aktif, arsip } = kelompokTujuanV2(data.tujuan);
   const tampilProdi = tampilProdiImpianV2({ prodiImpian: data.prodi_impian, pilihan });
   const namaProdiAman = data.prodi_impian?.nama?.trim() || T.prodiBelumTersedia;
+  const prodiSetelahTujuan = aktif.length > 0 && !data.prodi_impian?.nama?.trim();
+  const kartuProdi = tampilProdi ? (
+    <Kartu
+      varian="lembut"
+      judul={namaProdiAman}
+      keterangan={T.prodiKeterangan}
+      onPress={() => router.push('/akun' as any)}
+    />
+  ) : null;
   const labelLipatArsip = `${T.arsipJudul} (${arsip.length})`;
 
   return (
     <View style={s.seksi}>
       <View style={s.barisJudulSeksi}>
-        <Teks varian="h2" gaya={s.fleks}>
+        <Teks varian="h2">
           {T.tujuanJudul}
         </Teks>
         {aktif.length > 0 ? (
           <Tombol varian="teks" label={T.tambahTujuan} onPress={onTambah} />
-        ) : null}
+        ) : (
+          <Tombol varian="utama" label={T.tulisTujuan} onPress={onTambah} />
+        )}
       </View>
 
-      {tampilProdi ? (
-        <Kartu
-          varian="lembut"
-          judul={namaProdiAman}
-          keterangan={T.prodiKeterangan}
-          onPress={() => router.push('/akun' as any)}
-        />
-      ) : null}
+      {!prodiSetelahTujuan ? kartuProdi : null}
 
       {aktif.length === 0 ? (
-        <View
-          style={StyleSheet.flatten([
-            s.kartuTujuanKosong,
-            { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-          ])}
-        >
+        // Belum ada tujuan: jalan kosong menuju bendera dan satu kalimat, tanpa kotak.
+        <View style={s.kosongTujuan}>
+          <JejakProgres selesai={0} total={0} />
           <Teks varian="badanKecil" warna="teksSekunder">
             {T.kosongTujuanTeks}
           </Teks>
-          <View style={s.barisAksiKiri}>
-            <Tombol varian="utama" label={T.tulisTujuan} onPress={onTambah} />
-          </View>
         </View>
       ) : (
         <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
@@ -622,6 +653,8 @@ function SeksiTujuanV2({
         </GridResponsifV2>
       )}
 
+      {prodiSetelahTujuan ? kartuProdi : null}
+
       {arsip.length > 0 ? (
         <View style={s.seksi}>
           <Sentuh
@@ -630,26 +663,17 @@ function SeksiTujuanV2({
             terbuka={arsipTerbuka}
             kontrole="daftar-arsip-tujuan-v2"
             onPress={() => setArsipTerbuka((v) => !v)}
-            gaya={({ ditekan, hover }) => [
-              s.lipatTombol,
-              {
-                backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
-                borderColor: warna.garisKontrol,
-              },
-            ]}
+            tekan="baris"
+            gaya={() => [s.lipatTombol, { borderTopColor: warna.garisHalus }]}
           >
             <Teks varian="judulKecil" warna="teksSekunder" gaya={s.fleks}>
               {labelLipatArsip}
             </Teks>
-            <Ikon
-              nama={arsipTerbuka ? 'bawah' : 'panah'}
-              ukuran={ukuran.ikon}
-              warna={warna.teksSekunder}
-            />
+            <PanahLipat terbuka={arsipTerbuka} />
           </Sentuh>
 
-          {arsipTerbuka ? (
-            <View nativeID="daftar-arsip-tujuan-v2">
+          <Lipat terbuka={arsipTerbuka} nativeID="daftar-arsip-tujuan-v2">
+            <View>
               <GridResponsifV2 maksKolom={2} jarak={ruang.r2}>
                 {arsip.map((t) => (
                   <KartuSatuTujuanV2
@@ -664,7 +688,7 @@ function SeksiTujuanV2({
                 ))}
               </GridResponsifV2>
             </View>
-          ) : null}
+          </Lipat>
         </View>
       ) : null}
     </View>
@@ -686,17 +710,19 @@ function KartuSatuTujuanV2({
   onUbah: () => void;
   onFeedback: (pesan: string, fokusKeStatus?: boolean) => void;
 }) {
-  const { mode, warna } = useTemaV2();
+  const { warna } = useTemaV2();
   const router = useRouter();
   const tercapai = useTandaiTercapaiV2();
   const hentikan = useHentikanTujuanV2();
   const aktifkan = useAktifkanTujuanV2();
   const aturPrioritas = useAturPrioritasTujuanV2();
   const [bukaRiwayat, setBukaRiwayat] = useState(false);
+  const [aksiLainTerbuka, setAksiLainTerbuka] = useState(false);
   const [konfirmasiAksi, setKonfirmasiAksi] = useState<'tercapai' | 'hentikan' | null>(null);
   const fokusTujuanRef = useRef<'batal' | 'tercapai' | 'hentikan' | null>(null);
   const idDasar = useId();
   const idRiwayat = `${idDasar}-riwayat`;
+  const idAksiLain = `${idDasar}-aksi-lain`;
   const idTercapaiBtn = `${idDasar}-btn-tercapai`;
   const idHentikanBtn = `${idDasar}-btn-hentikan`;
   const idBatalKonf = `${idDasar}-btn-batal-konf`;
@@ -728,93 +754,65 @@ function KartuSatuTujuanV2({
   const labelLangkah =
     ringkasLangkah.total > 0 ? teksRingkasLangkah(ringkasLangkah.selesai, ringkasLangkah.total) : null;
   const meta = [labelJalurTampil, labelTarget, labelLangkah].filter(Boolean).join(' · ');
-  const bayangan = mode === 'terang' ? elevasi.angkat : elevasi.datar;
+  const fokusAktif = Boolean(tujuan.prioritas) && tujuan.status === 'aktif';
+  const ikonJalurTujuan =
+    tujuan.jalur_minat_id && !tujuan.jalur_belum_tersedia ? IKON_PER_JALUR[tujuan.jalur_minat_id] : undefined;
   const labelTombolRiwayat = bukaRiwayat ? T.tutupRiwayat : T.lihatRiwayat;
+  const labelFokus = tujuan.prioritas ? T.lepasFokus : T.aksiFokus;
   const errorMutasi = tercapai.error ?? hentikan.error ?? aktifkan.error ?? aturPrioritas.error ?? pilihJalur.error;
   const sedangMutasiStatus = tercapai.isPending || hentikan.isPending;
 
   return (
-    <View
-      style={StyleSheet.flatten([
-        s.kartuTujuan,
-        bayangan,
-        {
-          backgroundColor: warna.permukaan,
-          borderColor: tujuan.prioritas && tujuan.status === 'aktif' ? warna.aksen : warna.garisHalus,
-          borderWidth: tujuan.prioritas && tujuan.status === 'aktif' ? garis.fokus : garis.tipis,
-        },
-      ])}
-    >
+    // Blok terbuka, bukan kartu: satu garis tipis di atasnya memisahkan tujuan yang satu dari yang lain. Bendera di
+    // depan judul memakai bahasa gambar yang sama dengan jejak langkah di bawahnya (jalan setapak menuju bendera).
+    <View style={StyleSheet.flatten([s.blokTujuan, { borderTopColor: warna.garisHalus }])}>
       <View style={s.barisJudulKartu}>
-        <Teks varian="judulKecil" gaya={s.fleks}>
-          {tujuan.judul}
-        </Teks>
+        <View style={s.judulTujuanBaris}>
+          <Ikon
+            nama="bendera"
+            ukuran={ukuran.ikon}
+            warna={fokusAktif ? warna.aksen : warna.teksSekunder}
+            bobot={fokusAktif ? 'fill' : 'regular'}
+          />
+          <Teks varian="judulKecil" gaya={s.fleks}>
+            {tujuan.judul}
+          </Teks>
+        </View>
         <View style={s.barisLencanaTujuan}>
-          {tujuan.prioritas && tujuan.status === 'aktif' ? (
-            <View
-              style={StyleSheet.flatten([
-                s.lencanaDipilih,
-                { backgroundColor: warna.permukaanLembut, borderColor: warna.aksen },
-              ])}
-            >
-              <Ikon nama="bintang" ukuran={ukuran.ikon} warna={warna.aksen} />
+          {fokusAktif ? (
+            <View style={s.penandaFokus}>
+              <Ikon nama="bintang" ukuran={ukuran.ikonCentang} warna={warna.aksen} bobot="fill" />
               <Teks varian="keterangan" warna="aksen" gaya={s.teksTebal}>
                 {T.lencanaFokus}
               </Teks>
             </View>
           ) : null}
-          <View
-            style={StyleSheet.flatten([
-              s.lencanaStatus,
-              { backgroundColor: warna.permukaanLembut, borderColor: warna.garisHalus },
-            ])}
-          >
-            <Teks varian="keterangan" warna="teksSekunder">
-              {LABEL_STATUS_TUJUAN_V2[tujuan.status]}
-            </Teks>
-          </View>
+          <Teks varian="keterangan" warna="teksSekunder">
+            {LABEL_STATUS_TUJUAN_V2[tujuan.status]}
+          </Teks>
+          {tujuan.status === 'aktif' ? (
+            <Sentuh
+              peran="button"
+              label={`${labelFokus} / ${T.tandaiTercapai} / ${T.hentikanTujuan}: ${tujuan.judul}`}
+              terbuka={aksiLainTerbuka || konfirmasiAksi !== null}
+              kontrole={idAksiLain}
+              onPress={() => setAksiLainTerbuka((v) => !v)}
+              tekan="ikon"
+              gaya={() => s.tombolOpsi}
+            >
+              <Ikon nama="lainnya" ukuran={ukuran.ikon} warna={warna.teksSekunder} />
+            </Sentuh>
+          ) : null}
         </View>
       </View>
 
-      {meta ? (
-        <Teks varian="keterangan" warna="teksSekunder">
-          {meta}
-        </Teks>
-      ) : null}
-
-      {tujuan.uraian ? <Teks varian="badanKecil">{tujuan.uraian}</Teks> : null}
-
-      {errorMutasi ? (
-        <PesanStatus jenis="galat">{pesanGalatJalurTujuan(errorMutasi.kode)}</PesanStatus>
-      ) : null}
-
-      <View style={s.barisAksiTujuan}>
-        {tujuan.status === 'aktif' ? (
-          <>
-            <Tombol
-              varian="sekunder"
-              label={T.ubahTujuan}
-              petunjuk={tujuan.judul}
-              onPress={onUbah}
-            />
+      {/* Menu aksi lain membuka tepat di bawah barisnya (dekat tombol titik tiga), bukan di dasar blok. */}
+      {tujuan.status === 'aktif' ? (
+        <Lipat terbuka={aksiLainTerbuka || konfirmasiAksi !== null} nativeID={idAksiLain}>
+          <View style={s.barisAksiAktif}>
             <Tombol
               varian="teks"
-              label={T.aksiLangkah}
-              petunjuk={tujuan.judul}
-              onPress={() => router.push({ pathname: '/langkah-saya', params: { tujuanId: tujuan.id } } as any)}
-            />
-            {belumDipilih ? (
-              <Tombol
-                varian="sekunder"
-                label={T.pilihJalurIni}
-                petunjuk={belumDipilih.label}
-                memuat={pilihJalur.isPending}
-                onPress={() => pilihJalur.mutate(belumDipilih.id, { onSuccess: () => onFeedback(T.berhasilSimpanJalur) })}
-              />
-            ) : null}
-            <Tombol
-              varian="teks"
-              label={tujuan.prioritas ? T.lepasFokus : T.aksiFokus}
+              label={labelFokus}
               petunjuk={tujuan.judul}
               memuat={aturPrioritas.isPending}
               onPress={() =>
@@ -850,36 +848,13 @@ function KartuSatuTujuanV2({
                 </View>
               </>
             ) : null}
-          </>
-        ) : tujuan.status === 'ditinggalkan' ? (
-          <Tombol
-            varian="sekunder"
-            label={T.lanjutkanLagi}
-            petunjuk={tujuan.judul}
-            memuat={aktifkan.isPending}
-            onPress={() => aktifkan.mutate(tujuan.id, { onSuccess: () => onFeedback(T.berhasilAktifkan, true) })}
-          />
-        ) : null}
-
-        {tujuan.jumlah_versi > 1 ? (
-          <Tombol
-            varian="teks"
-            label={labelTombolRiwayat}
-            petunjuk={tujuan.judul}
-            terbuka={bukaRiwayat}
-            kontrole={idRiwayat}
-            onPress={() => setBukaRiwayat((v) => !v)}
-          />
-        ) : null}
-      </View>
+          </View>
+        </Lipat>
+      ) : null}
 
       {konfirmasiAksi !== null && tujuan.status === 'aktif' ? (
-        <View
-          style={StyleSheet.flatten([
-            s.konfirmasiBox,
-            { backgroundColor: warna.permukaanLembut, borderColor: warna.garisKontrol },
-          ])}
-        >
+        // Pertanyaan konfirmasi terbuka dengan satu garis tipis, bukan kotak di dalam blok.
+        <View style={StyleSheet.flatten([s.konfirmasiBox, { borderTopColor: warna.garisHalus }])}>
           <Teks varian="badanKecil">
             {konfirmasiAksi === 'tercapai' ? T.konfirmasiSelesai : T.konfirmasiHentikan}
           </Teks>
@@ -922,6 +897,76 @@ function KartuSatuTujuanV2({
         </View>
       ) : null}
 
+
+      {meta ? (
+        <View style={s.barisMeta}>
+          {ikonJalurTujuan ? (
+            <Ikon nama={ikonJalurTujuan} ukuran={ukuran.ikonCentang} warna={warna.teksSekunder} />
+          ) : null}
+          <Teks varian="keterangan" warna="teksSekunder" gaya={s.fleks}>
+            {meta}
+          </Teks>
+        </View>
+      ) : null}
+
+      {ringkasLangkah.total > 0 ? (
+        <JejakProgres selesai={ringkasLangkah.selesai} total={ringkasLangkah.total} />
+      ) : null}
+
+      {tujuan.uraian ? <Teks varian="badanKecil">{tujuan.uraian}</Teks> : null}
+
+      {errorMutasi ? (
+        <PesanStatus jenis="galat">{pesanGalatJalurTujuan(errorMutasi.kode)}</PesanStatus>
+      ) : null}
+
+      <View style={tujuan.status === 'aktif' ? s.barisAksiAktif : s.barisAksiTujuan}>
+        {tujuan.status === 'aktif' ? (
+          <>
+            {/* Satu tombol berbingkai per tujuan (jalan ke langkahnya); sisanya tautan teks. */}
+            <Tombol
+              varian="teks"
+              label={T.ubahTujuan}
+              petunjuk={tujuan.judul}
+              onPress={onUbah}
+            />
+            <Tombol
+              varian="sekunder"
+              label={T.aksiLangkah}
+              petunjuk={tujuan.judul}
+              onPress={() => router.push({ pathname: '/langkah-saya', params: { tujuanId: tujuan.id } } as any)}
+            />
+            {belumDipilih ? (
+              <Tombol
+                varian="teks"
+                label={T.pilihJalurIni}
+                petunjuk={belumDipilih.label}
+                memuat={pilihJalur.isPending}
+                onPress={() => pilihJalur.mutate(belumDipilih.id, { onSuccess: () => onFeedback(T.berhasilSimpanJalur) })}
+              />
+            ) : null}
+          </>
+        ) : tujuan.status === 'ditinggalkan' ? (
+          <Tombol
+            varian="sekunder"
+            label={T.lanjutkanLagi}
+            petunjuk={tujuan.judul}
+            memuat={aktifkan.isPending}
+            onPress={() => aktifkan.mutate(tujuan.id, { onSuccess: () => onFeedback(T.berhasilAktifkan, true) })}
+          />
+        ) : null}
+
+        {tujuan.jumlah_versi > 1 ? (
+          <Tombol
+            varian="teks"
+            label={labelTombolRiwayat}
+            petunjuk={tujuan.judul}
+            terbuka={bukaRiwayat}
+            kontrole={idRiwayat}
+            onPress={() => setBukaRiwayat((v) => !v)}
+          />
+        ) : null}
+      </View>
+
       {bukaRiwayat ? (
         <View nativeID={idRiwayat}>
           <DaftarRiwayatVersiV2 tujuanId={tujuan.id} />
@@ -961,7 +1006,6 @@ function DaftarPerjalananV2({
   daftarJalur: readonly JalurMinat[];
   jumlahPilihan: number;
 }) {
-  const { warna } = useTemaV2();
   const perjalanan = usePerjalananV2(true);
 
   if (perjalanan.isPending) {
@@ -978,29 +1022,18 @@ function DaftarPerjalananV2({
     );
   }
 
-  return (
-    <View
-      style={StyleSheet.flatten([
-        s.perjalananWadah,
-        { backgroundColor: warna.permukaan, borderColor: warna.garisHalus },
-      ])}
-    >
-      {[...perjalanan.data].reverse().map((p, indeks) => (
-        <View
-          key={`${p.jenis}-${p.pilihan_id ?? p.tujuan_id}-${indeks}`}
-          style={StyleSheet.flatten([
-            s.peristiwaBaris,
-            indeks > 0 && { borderTopWidth: garis.tipis, borderTopColor: warna.garisHalus },
-          ])}
-        >
-          <Teks varian="keterangan" warna="teksSekunder">
-            {formatTanggal(p.pada)}
-          </Teks>
-          <Teks varian="badanKecil">{teksPeristiwaAmanV2(p, daftarJalur)}</Teks>
-        </View>
-      ))}
-    </View>
-  );
+  // Garis waktu terpadu (sama dengan Jejak Waktu): satu rel dan satu simpul berikon per peristiwa, bukan kotak berbaris.
+  const butir = [...perjalanan.data]
+    .reverse()
+    .map((p, indeks) => ({
+      id: `${p.jenis}-${p.pilihan_id ?? p.tujuan_id}-${indeks}`,
+      tanggal: formatTanggalInstan(p.pada),
+      teks: teksPeristiwaAmanV2(p, daftarJalur),
+      jenis: p.jenis,
+      jalurId: p.jalur_minat_id,
+    }))
+    .filter((b) => Boolean(b.teks));
+  return <GarisWaktuV2 butir={butir} />;
 }
 
 export function FormTujuanV2({
@@ -1030,7 +1063,7 @@ export function FormTujuanV2({
   const awalJalurDraf = tujuanPunyaJalurDraf(awal, daftarJalur);
   const nilaiDrafAwal = awalJalurDraf ? nilaiJalurAwalFormV2(awal, daftarJalur) : null;
   const [jalurId, setJalurId] = useState<string | null>(() =>
-    awal ? nilaiJalurAwalFormV2(awal, daftarJalur) : (jalurAwal ?? null)
+    awal ? nilaiJalurAwalFormV2(awal, daftarJalur) : jalurAwalSah(jalurAwal, daftarJalur)
   );
   const [galat, setGalat] = useState<GalatIsianTujuan>({});
   const judulRef = useRef<RefTeksIsian | null>(null);
@@ -1106,10 +1139,11 @@ export function FormTujuanV2({
       />
 
       <View style={s.seksiPil}>
-        <Teks varian="judulKecil">{T.labelJalur}</Teks>
+        <Teks varian="label">{T.labelJalur}</Teks>
         <View style={s.daftarPil} accessibilityRole="radiogroup">
           <PilihanRadioKecilV2
             label={T.tanpaJalur}
+            ikon="jalur"
             aktif={jalurId === null}
             onPilih={() => {
               setJalurId(null);
@@ -1120,6 +1154,7 @@ export function FormTujuanV2({
           {awalJalurDraf && nilaiDrafAwal ? (
             <PilihanRadioKecilV2
               label={T.jalurBelumTersedia}
+              ikon="jalur"
               aktif={jalurId === nilaiDrafAwal}
               onPilih={() => {
                 setJalurId(nilaiDrafAwal);
@@ -1134,6 +1169,7 @@ export function FormTujuanV2({
               <PilihanRadioKecilV2
                 key={j.id}
                 label={namaAman}
+                ikon={IKON_PER_JALUR[j.id] ?? 'jalur'}
                 aktif={jalurId === j.id}
                 onPilih={() => {
                   setJalurId(j.id);
@@ -1182,14 +1218,8 @@ export function FormTujuanV2({
           bersihkanGalatSimpan();
           setGalat((g) => ({ ...g, _: undefined }));
         }}
-        gaya={({ ditekan, hover }) => [
-          s.barisCheckboxForm,
-          {
-            backgroundColor: ditekan || hover ? warna.permukaanLembut : warna.permukaan,
-            borderColor: prioritas ? warna.aksen : warna.garisKontrol,
-            borderWidth: prioritas ? garis.fokus : garis.tipis,
-          },
-        ]}
+        tekan="baris"
+        gaya={() => s.barisCheckboxForm}
       >
         <View
           style={StyleSheet.flatten([
@@ -1391,14 +1421,21 @@ function ModalPanduanJalurV2({
   );
 }
 
+/**
+ * Satu pilihan pada kelompok radio. Slot ikon di depan selalu ada: ikon jalur saat belum dipilih, centang saat dipilih,
+ * jadi lebar pil tetap dan pil lain tidak berpindah baris saat pilihan berganti. Lebar bingkai juga tetap (hanya
+ * warna, isian, dan tebal huruf yang berganti); centang menjadi penanda non-warna.
+ */
 function PilihanRadioKecilV2({
   label,
   aktif,
   onPilih,
+  ikon,
 }: {
   label: string;
   aktif: boolean;
   onPilih: () => void;
+  ikon?: NamaIkonV2;
 }) {
   const { warna } = useTemaV2();
   return (
@@ -1408,16 +1445,20 @@ function PilihanRadioKecilV2({
       terpilih={aktif}
       dicentang={aktif}
       onPress={onPilih}
-      gaya={({ ditekan, hover }) => [
+      tekan="tombol"
+      gaya={() => [
         s.pil,
         {
-          backgroundColor: aktif || ditekan || hover ? warna.permukaanLembut : warna.permukaan,
+          backgroundColor: aktif ? warna.permukaanLembut : warna.transparan,
           borderColor: aktif ? warna.aksen : warna.garisKontrol,
-          borderWidth: aktif ? garis.fokus : garis.tipis,
         },
       ]}
     >
-      {aktif ? <Ikon nama="centang" ukuran={ukuran.ikon} warna={warna.aksen} /> : null}
+      {aktif ? (
+        <Ikon nama="centang" ukuran={ukuran.ikon} warna={warna.aksen} />
+      ) : ikon ? (
+        <Ikon nama={ikon} ukuran={ukuran.ikon} warna={warna.teksSekunder} />
+      ) : null}
       <Teks varian="badanKecil" gaya={aktif ? s.teksTebal : undefined}>
         {label}
       </Teks>
@@ -1431,6 +1472,8 @@ const s = StyleSheet.create({
     paddingVertical: ruang.r3,
     gap: ruang.r3,
   },
+  /** Isi di dalam lembar HalamanLangit: lembar sudah memberi tepi dan jarak atas. */
+  isi: { gap: ruang.r3 },
   wadahDesktop: {
     paddingVertical: ruang.r4,
     gap: ruang.r3,
@@ -1450,41 +1493,132 @@ const s = StyleSheet.create({
   teksTebal: {
     fontFamily: keluargaHuruf.badanTebal,
   },
-  kartuJalurWrapper: {
-    borderRadius: radius.sedang,
+  barisUbin: {
+    flexDirection: 'row',
+    gap: ruang.r1 / 2,
   },
-  srOnlyWeb: {
+  daftarUbinMendatar: {
+    gap: ruang.r1 / 2,
+  },
+  // Pita bersama tiga jalur: sudut hero = sudut ubin (besar) + padding pita, jadi lengkungnya sejajar.
+  pita: {
+    borderRadius: radius.hero,
+    padding: ruang.r1 / 2,
+    marginHorizontal: -ruang.r1 / 2,
+  },
+  // Tanpa overflow hidden: cincin fokus Sentuh digambar di luar kontrol dan tidak boleh terpotong.
+  // Lebar bingkai tetap (transparan saat belum dipilih), supaya memilih tidak menggeser isi ubin.
+  ubin: {
+    borderRadius: radius.besar,
+    borderWidth: garis.fokus,
+    gap: garis.fokus * 2,
+  },
+  ubinFokus: { zIndex: 1 },
+  ubinTegak: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+  },
+  // Sentuh pilihan memenuhi seluruh ubin (lapisan tekan seluas bentuk yang terlihat); ruang bawahnya dipinjam
+  // tautan Panduan yang diletakkan di atasnya.
+  ubinSentuhTegak: {
+    flexGrow: 1,
+    alignItems: 'center',
+    gap: ruang.r1,
+    paddingTop: ruang.r2,
+    paddingBottom: ukuran.sentuhMin,
+    paddingHorizontal: ruang.r1 / 2,
+    borderRadius: radius.besar - garis.fokus,
+  },
+  ubinSentuhMendatar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ruang.r2,
+    padding: ruang.r2,
+    paddingBottom: ruang.r2 + ukuran.sentuhMin,
+    borderRadius: radius.besar - garis.fokus,
+  },
+  ruangStatus: {
+    minHeight: ukuran.ikonCentang,
+  },
+  isiUbinTegak: {
+    alignSelf: 'stretch',
+    flexGrow: 1,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: ruang.r1 / 2,
+  },
+  judulUbin: {
+    fontFamily: keluargaHuruf.judulTebal,
+  },
+  tandaPilih: {
+    width: UKURAN_KOTAK_PILIH,
+    height: UKURAN_KOTAK_PILIH,
+    borderRadius: radius.pil,
+    borderWidth: garis.fokus,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusUbin: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ruang.r1 / 2,
+    minHeight: ukuran.ikonCentang,
+  },
+  // Tautan Panduan menempel di dasar ubin, di atas Sentuh pilihan; tanpa garis pemisah (satu bentuk, satu bingkai).
+  panduanUbin: {
     position: 'absolute',
-    left: -9999,
-    width: garis.tipis,
-    height: garis.tipis,
-    overflow: 'hidden',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    minHeight: ukuran.sentuhMin,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  penuh: {
+    width: '100%',
+    height: '100%',
+  },
+  tengah: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   konfirmasiBox: {
-    padding: ruang.r2,
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
-    gap: ruang.r2,
-  },
-  kartuJalurSentuh: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: ruang.r2,
-    padding: ruang.r2,
-  },
-  barisPanduanKartu: {
+    paddingTop: ruang.r2,
     borderTopWidth: garis.tipis,
-    paddingHorizontal: ruang.r2,
-    paddingVertical: ruang.r1,
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
+    gap: ruang.r2,
   },
-  barisIkonJudul: {
+  // Satu tujuan = blok terbuka dengan satu garis tipis di atasnya (garis pertama dibuang oleh jarak seksi).
+  blokTujuan: {
+    paddingTop: ruang.r2,
+    borderTopWidth: garis.tipis,
+    gap: ruang.r1,
+  },
+  judulTujuanBaris: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: ukuran.sentuhMin * 3,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: ruang.r1,
-    flex: 1,
-    minWidth: 0,
+  },
+  penandaFokus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ruang.r1 / 2,
+  },
+  barisMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ruang.r1,
+  },
+  // Belum ada tujuan: jalan kosong menuju bendera, tanpa kotak.
+  kosongTujuan: {
+    gap: ruang.r1,
+    paddingHorizontal: ruang.r1,
   },
   barisLencanaTujuan: {
     flexDirection: 'row',
@@ -1492,11 +1626,14 @@ const s = StyleSheet.create({
     flexWrap: 'wrap',
     gap: ruang.r1,
   },
+  // Baris pilihan terbuka: kotak centang dan kalimatnya sejajar dengan kolom isian; sorot tekan memeluk baris.
   barisCheckboxForm: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: ruang.r2,
-    padding: ruang.r2,
+    paddingVertical: ruang.r1,
+    paddingHorizontal: ruang.r1,
+    marginHorizontal: -ruang.r1,
     borderRadius: radius.sedang,
   },
   kotakPilih: {
@@ -1527,37 +1664,20 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: ruang.r2,
     padding: ruang.r2,
-    borderRadius: radius.sedang,
+    borderRadius: radius.besar,
     borderWidth: garis.tipis,
   },
+  // Keadaan kosong terbuka: ilustrasi dan kalimat langsung di halaman, tanpa kotak.
   kosongKartu: {
     alignItems: 'center',
     gap: ruang.r2,
-    padding: ruang.r3,
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
-  },
-  lingkaranMaskot: {
-    width: ukuran.lingkaranIkon,
-    height: ukuran.lingkaranIkon,
-    borderRadius: radius.pil,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  maskot: {
-    width: ukuran.ikonBesar,
-    height: ukuran.ikonBesar,
+    paddingVertical: ruang.r2,
   },
   barisJudulSeksi: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: ruang.r2,
-  },
-  kartuTujuanKosong: {
-    padding: ruang.r2,
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
     gap: ruang.r2,
   },
   barisAksiKiri: {
@@ -1566,14 +1686,16 @@ const s = StyleSheet.create({
   },
   kartuTujuan: {
     padding: ruang.r2,
-    borderRadius: radius.sedang,
+    borderRadius: radius.besar,
     borderWidth: garis.tipis,
     gap: ruang.r2,
   },
-  lencanaStatus: {
-    paddingHorizontal: ruang.r1,
+  tombolOpsi: {
+    width: ukuran.sentuhMin,
+    height: ukuran.sentuhMin,
     borderRadius: radius.pil,
-    borderWidth: garis.tipis,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   barisAksiTujuan: {
     flexDirection: 'row',
@@ -1581,28 +1703,26 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: ruang.r2,
   },
+  // Aksi utama tujuan aktif: tautan teks membawa bantalan sendiri, jadi jarak antartombol kecil dan tepi kiri disejajarkan dengan judul.
+  barisAksiAktif: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: ruang.r1 / 2,
+    marginLeft: -ruang.r2,
+  },
   riwayatWadah: {
     borderTopWidth: garis.tipis,
     paddingTop: ruang.r2,
     gap: ruang.r1,
   },
+  // Pembuka-lipat: baris terbuka dengan satu garis tipis di atasnya, bukan kotak berbingkai.
   lipatTombol: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: ruang.r2,
-    paddingHorizontal: ruang.r2,
     paddingVertical: ruang.r1,
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
-  },
-  perjalananWadah: {
-    borderRadius: radius.sedang,
-    borderWidth: garis.tipis,
-    paddingHorizontal: ruang.r2,
-  },
-  peristiwaBaris: {
-    paddingVertical: ruang.r2,
-    gap: ruang.r1,
+    borderTopWidth: garis.tipis,
   },
   modalAkar: {
     flex: 1,
@@ -1644,6 +1764,7 @@ const s = StyleSheet.create({
     paddingHorizontal: ruang.r2,
     paddingVertical: ruang.r1,
     borderRadius: radius.pil,
+    borderWidth: garis.tipis,
   },
   barisSimpanForm: {
     flexDirection: 'row',

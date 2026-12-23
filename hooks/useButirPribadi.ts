@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
-import { apiFetch, type ApiError } from '../api/client';
+import { ApiError, apiFetch } from '../api/client';
 import type { ButirPribadi, SimpanButirPribadi, UbahButirPribadi } from '../api/types';
 import { useSesi } from '../providers/AuthProvider';
 
@@ -8,12 +8,27 @@ import { useSesi } from '../providers/AuthProvider';
 // sama seperti ['kemajuan'] — butir akun A tidak boleh terlihat di akun B.
 export const KUNCI_BUTIR_PRIBADI = ['butir_pribadi'] as const;
 
+// Jejak Waktu memuat penyelesaian langkah dari GET /tujuan/perjalanan (REAL05-02, dihitung dari status langkah saat ini):
+// setiap perubahan yang memengaruhi "selesai" (centang, batal, tunda, hapus, ubah judul) menyegarkan kunci ini juga.
+export const KUNCI_PERJALANAN = ['jalur_tujuan', 'perjalanan'] as const;
+const segarkanButirDanPerjalanan = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: KUNCI_BUTIR_PRIBADI }),
+    queryClient.invalidateQueries({ queryKey: KUNCI_PERJALANAN }),
+  ]);
+
 // LANJUT_034 — butir Daftar Periksa milik akun (butir-pribadi.rute.js, wajibLogin).
 export function useButirPribadi() {
   const { token } = useSesi();
   return useQuery<ButirPribadi[], ApiError>({
     queryKey: KUNCI_BUTIR_PRIBADI,
-    queryFn: () => apiFetch<ButirPribadi[]>('/butir-pribadi', { token: token! }),
+    queryFn: async () => {
+      const data = await apiFetch<ButirPribadi[]>('/butir-pribadi', { token: token! });
+      if (!Array.isArray(data) || data.some((item) => !item || typeof item !== 'object' || Array.isArray(item) || typeof item.id !== 'string' || typeof item.judul !== 'string')) {
+        throw new ApiError(502, 'Data langkah belum bisa dibaca. Coba lagi.', 'RESPONS_TIDAK_SAH');
+      }
+      return data;
+    },
     enabled: !!token,
   });
 }
@@ -59,7 +74,7 @@ export function useTandaiButirPribadi() {
     onError: (_err, _var, konteks) => {
       if (konteks) queryClient.setQueryData(KUNCI_BUTIR_PRIBADI, konteks.sebelum);
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: KUNCI_BUTIR_PRIBADI }),
+    onSettled: () => segarkanButirDanPerjalanan(queryClient),
   });
 }
 
@@ -74,7 +89,7 @@ export function useUbahButirPribadi() {
         body: perubahan,
         token: token!,
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: KUNCI_BUTIR_PRIBADI }),
+    onSuccess: () => segarkanButirDanPerjalanan(queryClient),
   });
 }
 
@@ -108,7 +123,7 @@ export function useTundaButirPribadi() {
     onError: (_err, _var, konteks) => {
       if (konteks) queryClient.setQueryData(KUNCI_BUTIR_PRIBADI, konteks.sebelum);
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: KUNCI_BUTIR_PRIBADI }),
+    onSettled: () => segarkanButirDanPerjalanan(queryClient),
   });
 }
 
@@ -119,6 +134,6 @@ export function useHapusButirPribadi() {
   return useMutation({
     mutationFn: (id: string) =>
       apiFetch<{ dihapus: true }>(`/butir-pribadi/${encodeURIComponent(id)}`, { method: 'DELETE', token: token! }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: KUNCI_BUTIR_PRIBADI }),
+    onSettled: () => segarkanButirDanPerjalanan(queryClient),
   });
 }

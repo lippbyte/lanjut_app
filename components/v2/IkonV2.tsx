@@ -10,9 +10,11 @@ import {
   Check,
   Compass,
   DeviceMobile,
+  DotsThree,
   DownloadSimple,
   Eye,
   EyeSlash,
+  Flag,
   FolderSimple,
   GraduationCap,
   ImageSquare,
@@ -22,6 +24,7 @@ import {
   MagnifyingGlass,
   Moon,
   Pause,
+  PawPrint,
   Play,
   Plus,
   ShieldCheck,
@@ -33,6 +36,7 @@ import {
   Sun,
   Target,
   Trash,
+  Trophy,
   User,
   Warning,
   X,
@@ -77,8 +81,13 @@ const IKON_V2 = {
   kamera: Camera,
   tautan: LinkSimple,
   hapus: Trash,
+  lainnya: DotsThree,
   unduh: DownloadSimple,
   keluar: SignOut,
+  // UX Refinement 02: jejak progres (jejak kaki kelinci menuju bendera tujuan) dan pencapaian.
+  jejak: PawPrint,
+  bendera: Flag,
+  piala: Trophy,
 } as const satisfies Record<string, Icon>;
 
 export type NamaIkonV2 = keyof typeof IKON_V2;

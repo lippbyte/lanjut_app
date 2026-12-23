@@ -1,0 +1,16 @@
+Aset resmi  : (1920, 660) {'L': 64575, 'huruf': 303911, 'garis': 0} (jumlah piksel padat per kelas)
+Varian      : (1920, 660) {'L': 64575, 'huruf': 303911, 'garis': 0}
+
+permukaan                                    | resmi: huruf med  resmi: L p10 | varian: huruf med  varian: L p10
+----------------------------------------------------------------------------------------------------------------
+app bar (biruMuda) #B4E1EB                   |           1.41:1        1.87:1 |            5.79:1         3.31:1
+langit atas (kepalaBerandaAtas) #D4EEFE      |           1.20:1        2.19:1 |            6.78:1         3.88:1
+langit bawah (kepalaBerandaBawah) #E4F3F7    |           1.14:1        2.32:1 |            7.17:1         4.10:1
+halaman #F4F7FB                              |           1.07:1        2.45:1 |            7.59:1         4.34:1
+putih #FFFFFF                                |           1.00:1        2.63:1 |            8.15:1         4.66:1
+biru malam #2F5273 (bekas kapsul)            |           8.15:1        3.10:1 |            1.00:1         1.75:1
+gelap: app bar (kepalaAtas) #1E3761          |          11.84:1        4.49:1 |            1.45:1         2.54:1
+gelap: permukaan (sidebar) #16294A           |          14.48:1        5.50:1 |            1.78:1         3.10:1
+gelap: halaman (splash) #0C1B33              |          17.21:1        6.53:1 |            2.11:1         3.69:1
+
+Catatan: pada permukaan terang aset resmi (huruf putih) tidak mencapai 3:1; di atas biru malam (bekas kapsul) ia mencapai 8,15:1 tetapi kapsul dihapus atas permintaan PO. Mode gelap memakai aset resmi di atas permukaan yang lebih gelap lagi (baris "gelap:").

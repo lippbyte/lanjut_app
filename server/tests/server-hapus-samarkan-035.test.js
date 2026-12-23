@@ -555,8 +555,17 @@ describe('Bagian C: Klien v2 (label jujur DELETE, penyamaran tujuan/butir, v1 da
       'server/tests/kompatibel-apk-lama.test.js',
       'docs/persetujuan-teks-rilis.json',
     ];
+    // Task 05D.2 (REAL05-03, keputusan PO): label tanggal perjalanan v1 kini memakai formatTanggalInstan (zona waktu
+    // perangkat). Hanya JalurTujuanScreens.tsx yang dikecualikan, dan hanya untuk perubahan itu.
+    const DIKECUALIKAN_05D2 = new Set(['components/screens/JalurTujuanScreens.tsx']);
     for (const rel of dicek) {
       const st = execFileSync('git', ['status', '--porcelain', rel], { cwd: AKAR_APP, encoding: 'utf8' }).trim();
+      if (DIKECUALIKAN_05D2.has(rel)) {
+        const selisih = execFileSync('git', ['diff', '-U0', '--', rel], { cwd: AKAR_APP, encoding: 'utf8' });
+        const berubah = selisih.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l));
+        assert.ok(berubah.every((l) => /formatTanggal(Instan)?\b/.test(l)), `${rel}: hanya baris formatTanggal yang boleh berubah`);
+        continue;
+      }
       assert.equal(st, '', `${rel} tidak boleh diubah`);
     }
     const stMigrasi = execFileSync('git', ['status', '--porcelain', 'server/src/db/migrasi'], {

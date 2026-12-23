@@ -31,7 +31,7 @@ import {
   type GalatIsianTujuan,
   type KeadaanData,
 } from '../../lib/jalurTujuan';
-import { formatTanggal } from '../../lib/linimasa';
+import { formatTanggal, formatTanggalInstan } from '../../lib/linimasa';
 import { color, font, spacing, teks } from '../../theme/tokens';
 import { Kartu, Kepala, Kosong, Lencana, Memuat, Peringatan, SeksiJudul, Tombol, gaya } from '../ui';
 import { DaftarOpsi, Field, Input, OpsiPil, PesanGalat } from './auth/AuthUI';
@@ -236,7 +236,7 @@ function Perjalanan({ namaJalur, jumlahPilihan }: { namaJalur: (id: string | nul
     <View style={s.daftar}>
       {[...perjalanan.data].reverse().map((p, i) => (
         <View key={`${p.jenis}-${p.pilihan_id ?? p.tujuan_id}-${i}`} style={s.peristiwa}>
-          <Text style={s.tanggal}>{formatTanggal(p.pada)}</Text>
+          <Text style={s.tanggal}>{formatTanggalInstan(p.pada)}</Text>
           <Text style={gaya.teksBody}>{teksPeristiwa(p, namaJalur)}</Text>
         </View>
       ))}

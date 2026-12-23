@@ -1,0 +1,78 @@
+{
+ "kartu-langkah-berikutnya": {
+  "urlSesudahBatal": "/arah-saya",
+  "batalTidakMengaktifkan": true,
+  "urlSesudahKetuk": "/langkah-saya?sorot=97fba7db-bc13-4f0f-ad66-a73ca8690ba3",
+  "ketukMengaktifkan": true,
+  "umpan": {
+   "ditekan": {
+    "maksPerubahanOpasitas": 0.105,
+    "maksPerubahanSkala": 0,
+    "outline": "none 3px",
+    "fokusTerlihat": false,
+    "fokus": false
+   },
+   "sesudahBatal": {
+    "maksPerubahanOpasitas": 0,
+    "maksPerubahanSkala": 0,
+    "outline": "none 3px",
+    "fokusTerlihat": false,
+    "fokus": false
+   },
+   "sesudahKetuk": null
+  }
+ },
+ "baris-pintasan-jelajah": {
+  "urlSesudahBatal": "/arah-saya",
+  "batalTidakMengaktifkan": true,
+  "urlSesudahKetuk": "/discover",
+  "ketukMengaktifkan": true,
+  "umpan": {
+   "ditekan": {
+    "maksPerubahanOpasitas": 0.384,
+    "maksPerubahanSkala": 0,
+    "outline": "none 3px",
+    "fokusTerlihat": false,
+    "fokus": false
+   },
+   "sesudahBatal": {
+    "maksPerubahanOpasitas": 0,
+    "maksPerubahanSkala": 0,
+    "outline": "none 3px",
+    "fokusTerlihat": false,
+    "fokus": false
+   },
+   "sesudahKetuk": null
+  }
+ },
+ "tab-arah-saya": {
+  "urlSesudahBatal": "/arah-saya",
+  "batalTidakMengaktifkan": true,
+  "urlSesudahKetuk": "/arah-saya",
+  "ketukMengaktifkan": null,
+  "umpan": {
+   "ditekan": {
+    "maksPerubahanOpasitas": 0.103,
+    "maksPerubahanSkala": 0.0864,
+    "outline": "none 3px",
+    "fokusTerlihat": false,
+    "fokus": false
+   },
+   "sesudahBatal": {
+    "maksPerubahanOpasitas": 0,
+    "maksPerubahanSkala": 0,
+    "outline": "none 3px",
+    "fokusTerlihat": false,
+    "fokus": false
+   },
+   "sesudahKetuk": {
+    "maksPerubahanOpasitas": 0,
+    "maksPerubahanSkala": 0,
+    "outline": "none 3px",
+    "fokusTerlihat": false,
+    "fokus": true
+   }
+  }
+ },
+ "pageerror": 0
+}
